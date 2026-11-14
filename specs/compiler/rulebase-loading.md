@@ -10,7 +10,7 @@ steps in `rulebase-modes-and-steps.md` (RB-4), dependencies and order in `ruleba
 ## Purpose
 
 `RuleBase(paths, reference=None, *, output_prefixes=None, require_in_graph=False,
-dialect="generic")` reads one or more TriG rule files, resolves every rule, pattern, variable,
+dialect="generic", target="sparql11")` reads one or more TriG rule files, resolves every rule, pattern, variable,
 binding, filter, aggregation, template, rule set and archiving rule they declare, and refuses
 (raises `RuleError`) anything that would silently match nothing or mean something other than it
 says. The constructed object is both the checked model (`rules`, `steps`, ...) and, through its
@@ -53,8 +53,8 @@ base class `emit.Emitter`, the SPARQL writer.
 - **RB-1.9** [since v0.1.0] `require_in_graph=True` refuses any match, negative or construct
   pattern of a rule with no `srul:inGraph` (RB-6.68). It is not applied to the
   `srul:forEach` pattern.
-- **RB-1.10** [since v0.1.0] Construction order (which determines which refusal is reported
-  first): (1) parse files (RB-1.3); (2) reference (RB-1.6); (3) dialect (RB-1.7);
+- **RB-1.10** [since v0.1.0] [changed vNEXT: stage (3) also checks the target (TGT-1.1, 1.2), and stage (19), the SPARQL-RL checks, runs under `srl` (SRL-1.12)] Construction order (which determines which refusal is reported
+  first): (1) parse files (RB-1.3); (2) reference (RB-1.6); (3) dialect (RB-1.7), then target (RB-1.23);
   (4) prefixes; (5) `Expressions(self)`; (6) `_load_variables` (RB-2.1–RB-2.12: variable texts,
   literal variables, namespace, datatypes, enumerations); (7) `_check_terms` (RB-1.13);
   (8) `_templates` (RB-2.15–RB-2.19); (9) rule-set count (RB-4.11); (10) `_load_for_each` (RB-4.16);
@@ -62,7 +62,7 @@ base class `emit.Emitter`, the SPARQL writer.
   RB-1.17) in order; (14) for each rule in order: `_check` (RB-3) then `_dependencies`
   (RB-5.1); (15) `_check_construct_outputs` (RB-4.4); (16) `_check_for_each` if a forEach set
   (RB-4.18); (17) `derived_order` (no rule set) or `_check_set` (RB-5.7; RB-5.8 and RB-4.14);
-  (18) `_order_steps` (RB-4.9).
+  (18) `_order_steps` (RB-4.9); (19) under `target="srl"` only, the SPARQL-RL checks (SRL-1.10 to 1.12).
 - **RB-1.11** [since v0.1.0] Single-valued properties (`_one(s, p, label)`): the values of `p`
   on `s` are sorted; more than one raises RB-6.11 (`{label or s}: {n} values for {q(p)}, which
   takes one`); none returns `None`. `_one` is used for `srul:strategy`, `srul:maxIterations`
@@ -174,6 +174,10 @@ base class `emit.Emitter`, the SPARQL writer.
   fully matches `LOCAL_NAME = [A-Za-z_][A-Za-z0-9_-]*` → `prefix:local` (first matching prefix
   in dict order); anything else → `t.n3()`. `is_var(t)`: `t` is a key of `var_text`, or a
   literal of datatype `spat:var` (declared or not).
+- **RB-1.23** [since vNEXT] `target` must be one of `TARGETS = ("sparql11", "sparql12", "srl")`
+  (exact, case-sensitive), else RB-6.120; under `"srl"` the dialect must be `"generic"`, else RB-6.121.
+  Both are checked right after the dialect (RB-1.10, stage 3). The value is kept as `self.target`. What
+  each target writes and accepts: TGT-1.
 
 - **RB-1.21** [since vNEXT] `Rule.construct` is a read-only property: the rule's one construct
   pattern. For a rule with several it raises `RuleError` `{label}: has {n} construct patterns;
@@ -245,6 +249,7 @@ implements on a rule; it would be ignored`.
 | RB-1.18 | rulebase.py:147–188 | `Rule` |
 | RB-1.19 | rulebase.py:345–354 | `ordered`, `uses_graphs` |
 | RB-1.20 | rulebase.py:608–620 | `is_var`, `term` |
+| RB-1.23 | planned | `TARGETS`, `RuleBase.__init__` |
 
 ## Testing
 
@@ -269,6 +274,7 @@ implements on a rule; it would be ignored`.
 | RB-1.18 | indirectly; `tests/test_compile.py::test_a_minted_graph_is_read_with_a_check_and_written_without_one` (`minted`, `verified`) |
 | RB-1.19 | `uses_graphs`: indirectly through the rdflib backend tests; `ordered`: none |
 | RB-1.20 | `tests/test_compile.py::test_rewrite_keeps_the_interface_and_its_graph` (prefixed output) |
+| RB-1.23 | planned: `tests/test_targets.py` (TGT-1 Testing) |
 
 ## Suspected bugs
 

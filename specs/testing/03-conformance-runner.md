@@ -64,7 +64,7 @@ pytest with one test per case and backend.
   for the backend applies whatever the dialect, and whatever the failure (wrong result, refusal,
   wrong refusal, store error). The entry's reason text is not compared with the actual failure;
   an XFAIL detail is the entry's text, not the real error.
-- **CONF-3.7** `[since v0.1.0]` pytest (`tests/test_conformance.py`): `CASES` is the sorted list
+- **CONF-3.7** `[since v0.1.0]` [changed vNEXT: runs per target too, CONF-3.17, CONF-3.18] pytest (`tests/test_conformance.py`): `CASES` is the sorted list
   of case directories (empty if the suite folder is missing, which skips the test with
   `no conformance suite at <path>`). `RUNS = [(b, "generic") for b in runnable()] + [("fuseki",
   "jena")]` if fuseki is runnable. The test is parametrized over `case` (outer id: the relative
@@ -116,6 +116,32 @@ pytest with one test per case and backend.
 - **CONF-3.15** `[since vNEXT]` At the end of a pytest session, `tests/conftest.py` writes the report
   for the rows recorded in that session to `build/reports/` under the repository root (ignored by git,
   rule R-16) when at least one row was recorded, and nothing otherwise. CI uploads that folder.
+
+### Targets
+
+- **CONF-3.16** `[since vNEXT]` `run_case(d, backend, dialect="generic", target="sparql11")` builds the
+  rule base with `target=` (CONF-3.2, step 4); the report rows (CONF-3.13) gain a key `target`, the
+  files of CONF-3.14 a `target` column after `dialect`, and their sort key (`case`, `backend`,
+  `dialect`, `target`). Under `sparql11` everything else is as before.
+- **CONF-3.17** `[since vNEXT]` Under `sparql12`, a case is run and compared exactly as under
+  `sparql11` (CONF-3.3), with the same `expected.trig` (TGT-1.8). On rdflib it is SKIP with the detail
+  `the rdflib backend reads SPARQL 1.1 only` (TGT-1.9). pytest (CONF-3.7) adds the runs
+  `("oxigraph", "generic", "sparql12")`, and `("fuseki", "generic", "sparql12")` when Fuseki is
+  runnable; the test id adds `-sparql12`.
+- **CONF-3.18** `[since vNEXT]` Under `srl` (compile-only, SRL-1.14) `backend` must be `"srl"`, and no
+  store is used. Per case:
+  - with `expect_error`: building `RuleBase(..., target="srl")` must raise an error containing it:
+    PASS, else FAIL;
+  - else by the case's `[srl]` table (CONF-2.14): `expected`: PASS if `listing()` equals the file
+    after both are *normalized* (every line whose first non-blank character is `#` removed, every run of
+    whitespace made one space, leading and trailing whitespace removed), else FAIL with the first
+    differing token of each; `refuses`: PASS if building raises RB-6.122 containing the substring, else
+    FAIL; `compiles`: PASS if it compiles, else FAIL; no `[srl]` table: FAIL `no [srl] expectation in
+    case.toml`.
+  - The report's `reference` is `"expect_error"`, `"expected.srl"`, `"srl refuses"` or `"compiles"`.
+    `[known_failures]` matches the backend name `srl` (CONF-3.6). pytest adds one run
+    `("srl", "generic", "srl")` per case. The comparison is of text, not of meaning; the coverage
+    matrix records the missing reference for meaning.
 
 ## Specifications
 

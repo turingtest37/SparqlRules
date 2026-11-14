@@ -20,12 +20,12 @@ the retrofit baseline (version 0.1.0).
 
 ### Dialects and the prologue
 
-- **EMIT-2.1** [since v0.1.0] **Dialects.** `RuleBase(..., dialect=)` takes exactly `"generic"` (default),
+- **EMIT-2.1** [since v0.1.0] [changed vNEXT: dialects apply to the `sparql11` and `sparql12` targets; `srl` takes only `generic`, TGT-1.2] **Dialects.** `RuleBase(..., dialect=)` takes exactly `"generic"` (default),
   `"allegrograph"` or `"jena"` (case-sensitive); anything else is refused (see Errors). The dialect
   changes only: the prologue (allegrograph, EMIT-2.2) and the assert/construct INSERT form (jena,
   EMIT-2.6). Rewrite updates, SELECT queries and the WHERE body are identical in all three, apart from
   the prologue.
-- **EMIT-2.2** [since v0.1.0] **Prologue** (`prologue`): one line `PREFIX <p>: <ns>` per output prefix,
+- **EMIT-2.2** [since v0.1.0] [changed vNEXT: under the `sparql12` target the prologue starts with a `VERSION` line, EMIT-2.18] **Prologue** (`prologue`): one line `PREFIX <p>: <ns>` per output prefix,
   sorted by prefix name, each ending in a newline. The output prefixes are the prefixes of the rule
   files' default-graph namespace manager whose name is in `output_prefixes` (default
   `("rdf", "rdfs", "owl", "xsd")`; rdflib binds these four itself, so they are always present by
@@ -267,6 +267,14 @@ the retrofit baseline (version 0.1.0).
   Measured 2026-11-26 on pyoxigraph 0.5.12 and rdflib 7.6.0 (a default-graph group and a named one,
   a triple already there skipped); Fuseki is run through the conformance suite.
 
+### Targets
+
+- **EMIT-2.18** [since vNEXT] **The version line.** Under `target="sparql12"`, `prologue()` returns first
+  the line `VERSION "1.2"` when some pattern of the rule base holds a triple term (TT-1), else
+  `VERSION "1.2-basic"`; then the PREFIX lines and the allegrograph lines as EMIT-2.2 says (TGT-1.6).
+  Under `sparql11` it returns exactly what EMIT-2.2 says (TGT-1.5). Under `srl`, the SPARQL texts of this
+  file are not written (TGT-1.10); the SPARQL-RL document is specified in SRL-1.
+
 ## Specifications
 
 ### Forms by mode and dialect
@@ -464,6 +472,7 @@ CLEAR SILENT GRAPH <http://example.org/shop/graph/prices> ;
 | EMIT-2.13 | `src/sparqlrules/cli.py` | `main`, the `compile` branch (65–77) |
 | EMIT-2.14 | `src/sparqlrules/emit.py` | `Emitter.destination` (464–471) |
 | EMIT-2.15 | `src/sparqlrules/run.py` | `Runner._apply` (127–178), `Runner._text` (211–221) |
+| EMIT-2.18 | `src/sparqlrules/emit.py` | planned: `Emitter.prologue` |
 
 ## Testing
 
@@ -486,6 +495,7 @@ CLEAR SILENT GRAPH <http://example.org/shop/graph/prices> ;
 | EMIT-2.16 | conformance `multiConstruct/*`; `test_two_construct_patterns_in_one_graph_compile_as_one`; one construct pattern's text unchanged: every example and conformance rule compiled on `develop` `ade8489` and on the branch, all three dialects, identical (2026-11-26, by hand, not a test) |
 | EMIT-2.17 | conformance `multiConstruct/*` on Fuseki, generic dialect; on oxigraph with `updates_in_store=True` (`test_multi_construct_generic_update_in_store`); `test_multi_graph_generic_text_shape`; RUN-2.8's sum: `test_in_store_count_sums_every_graph` |
 | EMIT-2.15 | `test_assert_in_store_counts_only_new_triples`; conformance on Fuseki; specified and tested with the runtime |
+| EMIT-2.18 | planned: `tests/test_targets.py` (TGT-1.6, 1.7) |
 
 No independent reference exists for the update text: the only references are the conformance
 suite's `expected.trig`, reached through the text only on Fuseki.

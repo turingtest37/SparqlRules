@@ -25,7 +25,7 @@ inputs with the same words.
 
 ## Requirements
 
-Every row carries `[since v0.1.0]`. "Stage" refers to the construction order (RB-1.10). Within a
+Rows RB-6.1 to RB-6.109 carry `[since v0.1.0]`, and the Targets rows `[since vNEXT]`. "Stage" refers to the construction order (RB-1.10). Within a
 stage, rows are listed in the order the code tests them.
 
 ### Files, options, run time
@@ -81,7 +81,7 @@ stage, rows are listed in the order the code tests them.
 | RB-6.27 [since v0.1.0] | enums | `spat:oneOf` on an undeclared subject | `{iri} has spat:oneOf but is not a declared variable` |
 | RB-6.28 [since v0.1.0] | enums | the value is neither `rdf:nil` nor a blank node with `rdf:first` | `{text}: spat:oneOf must be an rdf:List, not {n3(value)}` |
 | RB-6.29 [since v0.1.0] | enums | empty list | `{text}: spat:oneOf is the empty list, so a rule that uses it could never fire` |
-| RB-6.30 [since v0.1.0] | enums | a member is a blank node, a declared variable or a `^^spat:var` literal | `{text}: spat:oneOf member {n3(member)} is not a constant IRI or literal` |
+| RB-6.30 [since v0.1.0] [changed vNEXT: a triple term too, TT-1.3] | enums | a member is a blank node, a declared variable, a `^^spat:var` literal or a triple term | `{text}: spat:oneOf member {n3(member)} is not a constant IRI or literal` |
 | RB-6.31 [since v0.1.0] | enums | a member fails the variable's required datatype | `{text}: spat:oneOf member {n3(member)} is not a {qa(dt)}, which {text} requires, so it could never match` |
 | RB-6.32 [since v0.1.0] | enums | the variable also has `spat:iriTemplate` or `spat:isMintedBy` | `{text} carries both spat:oneOf and a template: one says its value is enumerated, the other that it is minted` |
 
@@ -209,6 +209,32 @@ stage, rows are listed in the order the code tests them.
 | RB-6.108 [since v0.1.0] | the wrong number of arguments | `{label}: {name} takes {low, or "at least {low}"} argument(s), not {n}`, where `{name}` is the IRI after `_Function_` and `{low}` is used alone when the arity is fixed |
 | RB-6.109 [since v0.1.0] | `Expressions.sparql` meets an unknown function (unreachable after RB-6.107) | `unknown function {iri}` |
 
+### Targets (TGT-1, TT-1, SRL-1)
+
+Rows RB-6.120 to RB-6.135 carry `[since vNEXT]` (request Q-7). The stage "target" runs right after
+"dialect"; the stage "srl" is the last construction stage (RB-1.10). An `srl` reason (RB-6.125 to
+6.135) is never raised alone: every reason found is a line of one RB-6.122. `{set}` is as above;
+`{scope}` is the graph in N3 (`<iri>` or `?g`).
+
+| ID | Stage | Condition | Message |
+|---|---|---|---|
+| RB-6.120 [since vNEXT] | target | `target` not in `TARGETS` | `unknown target {repr(target)}: use one of sparql11, sparql12, srl` |
+| RB-6.121 [since vNEXT] | target | `target == "srl"` and `dialect != "generic"` | `the srl target has no dialects: dialect must be generic, not {repr(dialect)}` |
+| RB-6.122 [since vNEXT] | srl | any reason RB-6.125 to 6.135 (SRL-1.12) | `{set}: cannot be compiled to SPARQL-RL:` then, per reason, a newline and `  - {reason}` |
+| RB-6.123 [since vNEXT] | call | under `srl`, a method that writes SPARQL is called (TGT-1.10), or `compile` is given an item | `{method}() writes SPARQL, and this rule base's target is srl`; for `compile` with an item: `compile() takes no item under the srl target, which has no srul:forEach` |
+| RB-6.124 [since vNEXT] | patterns | under `sparql11`, a pattern triple holds a triple term (TT-1.2) | `{label}: pattern {iri} holds a triple term, which SPARQL 1.1 cannot express; use target sparql12 or srl` (for the forEach pattern, `{label}` is `{set}`) |
+| RB-6.125 [since vNEXT] | srl | a Rewrite rule | `{label}: a Rewrite deletes what it matched, and SPARQL-RL only adds` |
+| RB-6.126 [since vNEXT] | srl | a Construct rule | `{label}: a Construct rule writes a graph of its own, and SPARQL-RL has one graph` |
+| RB-6.127 [since vNEXT] | srl | a match, negative or construct pattern with `srul:inGraph` (one per pattern) | `{label}: pattern {iri} is in a named graph ({scope}), and SPARQL-RL has one graph` |
+| RB-6.128 [since vNEXT] | srl | an archiving rule step | `{archive label}: an archiving rule copies a graph, and SPARQL-RL has one graph` |
+| RB-6.129 [since vNEXT] | srl | the rule set has `srul:forEach` | `{set}: a srul:forEach set runs its members once per item, and SPARQL-RL has no items` |
+| RB-6.130 [since vNEXT] | srl | a variable only its `spat:oneOf` binds (one per variable, sorted) | `{label}: {var} takes its values from spat:oneOf alone, and SPARQL-RL has no VALUES` |
+| RB-6.131 [since vNEXT] | srl | a `srul:bindText` or `srul:filterText` | `{label}: {kind} {repr(text)} is SPARQL text, which may not be SPARQL-RL; write it as an expression tree` (`{kind}` is `srul:bindText` or `srul:filterText`) |
+| RB-6.132 [since vNEXT] | srl | an aggregation whose match has a negative condition (SRL-1.9) | `{label}: aggregates over a match with a negative condition, and a SPARQL-RL GROUP holds no NOT` |
+| RB-6.133 [since vNEXT] | srl | R1 depends on R2 ≠ R1 and R2 does not run before R1 (SRL-1.10) | `{R1 label} reads what {R2 label} writes but runs before it, so SPARQL-RL would give it more to read` |
+| RB-6.134 [since vNEXT] | srl | a closed dependency of a rule on itself (SRL-1.10) | `{label}: reads its own output {where}, which no SPARQL-RL stratification allows` (`{where}`: `in a negative condition`, `in its aggregation`, or `and is run-once in SPARQL-RL, since it computes a value`) |
+| RB-6.135 [since vNEXT] | srl | an open dependency of a rule on itself, and the rule is applied once (SRL-1.10) | `{label}: reads its own output but is applied once; SPARQL-RL would apply it until nothing new is added (make it srul:ToFixpoint)` |
+
 ## Specifications
 
 Exceptions that are not `RuleError` (defects, see Suspected bugs):
@@ -267,6 +293,7 @@ expect_error = "values for srul:strategy"
 | RB-6.96–6.99 | rulebase.py:1102, 1107, 1127, 1130 |
 | RB-6.100–6.103 | expr.py:37, 39, 46, 48 |
 | RB-6.104–6.109 | expr.py:73, 76, 80, 82, 86, 136 |
+| RB-6.120–6.135 | planned (TGT-1, TT-1, SRL-1 implementation maps) |
 
 ## Testing
 
@@ -276,6 +303,9 @@ Conformance cases live in `validation/conformance/<case>` and are run by
 | Row | Verified by |
 |---|---|
 | RB-6.4 | `tests/test_compile.py::test_unknown_dialect_is_refused` |
+| RB-6.120–6.123 | planned: `tests/test_targets.py` (TGT-1 Testing) |
+| RB-6.124 | planned: conformance `triple-terms/refuse-sparql11` (TT-1 Testing) |
+| RB-6.122, 6.125–6.135 | planned: `tests/test_srl.py` and the `[srl] refuses` expectations of the conformance cases (SRL-1 Testing, CONF-3.18) |
 | RB-6.6 | `archive/refuse-undeclared-order` |
 | RB-6.10 | `archive/refuse-template` |
 | RB-6.11 | `refuse/two-strategies` |

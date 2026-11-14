@@ -162,6 +162,34 @@ Retrofit of branch `feature/agent-dev-rules` (package version 0.1.0, nothing rel
 - **CLI-1.24** [since v0.1.0] The shape check locates the vocabularies with gist core version
   `14.1.0` fixed (`locate(suite.parent, "14.1.0")`), whatever any app says; it can download it.
 
+
+### Targets
+
+- **CLI-1.25** [since vNEXT] **`compile --target T`.** Help text: `the language to compile to: sparql11,
+  sparql12 or srl (default: the ruleset's target setting)`. Default `None`: the ruleset's `target`
+  (APP-3.18). Given, it overrides the setting (`rs.rulebase(target=T)`). An unknown `T` is refused by the
+  rule base: `sparqlrules: unknown target '<T>': use one of sparql11, sparql12, srl` (exit 2). Under
+  `srl`, `compile` prints `listing()` (SRL-1.3), and refuses (exit 2) both
+  `--script` (`sparqlrules: --script writes SPARQL Update, and the srl target has none`) and
+  `--item` (`sparqlrules: --item binds a srul:forEach item, and the srl target has none`), before the
+  rule base is built. A rule base the target refuses prints RB-6.122's message, its lines included
+  (exit 2).
+- **CLI-1.26** [since vNEXT] **`conformance --target T`.** Help text: `sparql11, sparql12 or srl: the
+  language the rules compile to (default: sparql11). srl is compiled and compared as text, not run`.
+  Default `sparql11`. `T` is passed to `run_case` (CONF-3.16) for every case. Under `srl` the
+  backends are not used: each case is checked once, reported under the backend name `srl` (CONF-3.18),
+  and `--backend` is refused if given (`sparqlrules: --backend has no meaning for the srl target, which
+  is not run`, exit 2). Under `sparql12`, rdflib is not run and is reported as SKIP for every case
+  (`the rdflib backend reads SPARQL 1.1 only`, TGT-1.9). The output (CLI-1.23) adds `, <target>
+  target` after the backend (and dialect) heading unless the target is `sparql11`.
+- **CLI-1.27** [since vNEXT] **Help.** The module docstring's lines for `compile` and `conformance`
+  become:
+  ```
+      sparqlrules compile [RULESET] [--target T] [--item VAR=VALUE ...] [--script --unroll N --now TIME]
+                                               the compiled rules: every rule's update, one script, or SPARQL-RL
+      sparqlrules conformance [DIR] [--backend B] [--dialect D] [--target T]   run the srul: conformance suite
+  ```
+
 ## Specifications
 
 ### Help text (module docstring, printed by `sparqlrules --help`)
@@ -218,6 +246,11 @@ All `sparqlrules: ...` lines go to stderr; the exit code is 2.
 | `sparqlrules: <label>: an archiving rule names its copy from the run's time; pass script(..., now=)` | error, 2 | `--script` with an archiving rule, no `--now` |
 | `sparqlrules: <file>: not valid TriG: <rdflib message>` | error, 2 | `compile` of an unparsable rule file |
 | `sparqlrules: unknown dialect '<d>': use one of generic, allegrograph, jena` | error, 2 | `compile` with a bad `dialect` setting |
+| `sparqlrules: unknown target '<t>': use one of sparql11, sparql12, srl` | error, 2 | `compile` with a bad `target` setting or `--target` (CLI-1.25) |
+| `sparqlrules: --script writes SPARQL Update, and the srl target has none` | error, 2 | CLI-1.25 |
+| `sparqlrules: --item binds a srul:forEach item, and the srl target has none` | error, 2 | CLI-1.25 |
+| `sparqlrules: <set>: cannot be compiled to SPARQL-RL:` and its reasons | error, 2 | `compile` under `srl` (RB-6.122) |
+| `sparqlrules: --backend has no meaning for the srl target, which is not run` | error, 2 | CLI-1.26 |
 | `sparqlrules: no <SparqlPatterns|SparqlRules> checkout at <dir> (set <ENV> to one)` | error, 2 | LOC-4.3 |
 | `sparqlrules: cannot download gist core <v> from <url>: <err>; set GIST_CORE to a local copy` | error, 2 | LOC-4.8 |
 | `unknown stages [...]: choose from imports, terms, shacl, interface, compile, golden, negatives, extra` | error (SystemExit), 1 | CLI-2.2 |
@@ -237,6 +270,9 @@ cd ~/dev/myapp
 .venv/bin/sparqlrules -C ../other-app vocab
 .venv/bin/sparqlrules pin
 .venv/bin/sparqlrules conformance --backend oxigraph --dialect jena
+.venv/bin/sparqlrules compile billing --target srl > billing.srl
+.venv/bin/sparqlrules conformance --target sparql12 --backend oxigraph
+.venv/bin/sparqlrules conformance --target srl
 ```
 
 ## Implementation map
@@ -259,6 +295,7 @@ No test runs the `sparqlrules` command or `cli.main`. Indirect coverage only:
 | CLI-1.16 | `tests/test_examples.py::test_listing_and_script_are_each_one_request`, `::test_a_comment_only_step_goes_with_the_next_update` | test `listing()` and `script()` themselves, not the CLI's choice between them; the `--item` path (`request` of `rb.rules`) is untested |
 | CLI-1.21 | `tests/test_conformance.py::test_case` | uses `runnable()` and `run_case`, not `conformance.main` |
 | CLI-1.13/1.14 dialect | `tests/test_compile.py::test_unknown_dialect_is_refused` | the RuleBase refusal only |
+| CLI-1.25 to 1.27 | planned: `tests/test_targets.py`, calling `cli.main` | the first test of `cli.main` (TGT-1 Testing) |
 
 **No test** for: CLI-1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14,
 1.15, 1.17, 1.18, 1.19, 1.20, 1.22, 1.23, 1.24.

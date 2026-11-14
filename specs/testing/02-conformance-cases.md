@@ -76,6 +76,18 @@ it; the `sparqlrules` compiler runs it on every backend.
   expected dataset includes the log graph and every added and removed graph (RUN-4.8). Such a case
   names the feature `history`; every `history/*` case has the table, and no other case does. A
   `[history]` table without `run_time` FAILs ("a [history] case needs a run_time").
+- **CONF-2.14** `[since vNEXT]` **`[srl]`** (Q-7, SRL-1.14). Every case that expects a result has an
+  `[srl]` table saying what the `srl` target does with it, with exactly one of:
+  - `expected = "expected.srl"`: a file in the case directory holding the SPARQL-RL document
+    (SRL-1.3) **worked out by hand from SRL-1, never copied from compiler output** (as CONF-2.7 says of
+    `expected.trig`);
+  - `refuses = "<substring>"`: the rule base is refused under `srl` (RB-6.122) with a message
+    containing the substring, normally one reason's text;
+  - `compiles = true`: it compiles, and no expected text is kept (a smoke check, reported as such).
+
+  A case with `expect_error` needs no `[srl]` table: under every target it must be refused with that
+  error, which RB-1 to RB-6 raise before the SPARQL-RL checks (TGT-1.11). The cases are given their
+  tables when the `srl` target is implemented.
 - **CONF-2.12** `[since v0.1.0]` [changed vNEXT: 104 cases at `<feature>/<case>/`, with the eleven `history/*` cases, `assert/copy-graph`, `nac/nac-only-resource-variable` and `rewrite/non-canonical-literals`] Layout as it is: 90 cases sit at `<feature>/<case>/`; 5 sit at
   the feature folder itself (`aggregation`, `filterExpression`, `filterText`, `nac`, `rewrite`),
   and three of those also contain nested cases (`aggregation/ungrouped`,

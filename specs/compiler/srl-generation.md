@@ -1,0 +1,316 @@
+# SRL-1. SPARQL-RL generation (the `srl` target)
+
+ID prefix `SRL-1.`. The developer's request is Q-7 (2026-11-13). This file specifies:
+- what the `srl` target (TGT-1) writes for a rule base;
+- what it refuses;
+- the check that the SPARQL-RL rule set means what the gistr rules mean.
+
+It follows **SPARQL 1.2 RL, W3C Working Draft 12 November 2026** (`.claude/skills/sparql-engines/docs/
+w3c-sparql12-rl.html`, cited below as "SRL §n"). A later draft that changes anything used here is a
+change to these requirements, made with a `[changed …]` tag.
+
+## Purpose
+
+SPARQL-RL is a Datalog-style rules language. A rule is `RULE <iri>? { head } WHERE { body }`. The engine
+does three things:
+- it orders the rules into strata by their dependencies (SRL §4.3, §4.4);
+- it evaluates each stratum until nothing new is inferred;
+- it returns the *inference graph*: the new triples only, of one base graph (SRL §3.10).
+
+There are no named graphs and no deletion. A gistr rule base whose steps all add triples to the default
+graph can be written as one SPARQL-RL rule set, and this file says how. For anything else, the target
+refuses the whole rule base and gives every reason (Q-7). The target is compile-only: no SPARQL-RL engine
+is available (read 2026-11-13: the draft names no implementations, and Jena 5.6.0 has none). The text is
+therefore checked against expected text written by hand, not by running it (SRL-1.14).
+
+## Requirements
+
+### What compiles, and what it means
+
+- **SRL-1.1** [since vNEXT] **Draft.** The output is SPARQL-RL as the WD of 12 November 2026 defines it:
+  the grammar of SRL §7.6, well-formed by SRL §4.2.
+- **SRL-1.2** [since vNEXT] **Scope and meaning.** A rule base compiles when SRL-1.11 finds no refusal.
+  Then every step is a `srul:Rule` in assert mode with every pattern unscoped (the default graph),
+  there is no `srul:forEach`, and the steps' order agrees with SPARQL-RL's dependencies (SRL-1.10).
+  - **Meaning:** for any dataset D, take G, D's default graph with the rule base's reference data
+    added. Evaluate the compiled rule set on base graph G, and add the inference graph to G. The result
+    is the default graph a `sparqlrules` run of the same rule base leaves on D (RUN-1).
+  - Two exceptions: the run-time datatype refusal of SRL-1.15, and the iteration limit of SRL-1.16.
+  - This is a claim about two languages. No engine can check it today, so it is stated in the coverage
+    matrix as an area with a missing reference (SRL-1.14).
+
+### The document
+
+- **SRL-1.3** [since vNEXT] **`listing()` under `srl`** returns, in this order:
+  1. The header, each line starting `# `:
+     ```
+     # SPARQL 1.2 RL (W3C Working Draft 12 November 2026), compiled from <set or "rules">.
+     # The result is the inference graph: the new triples only. Evaluate it on the
+     # default graph of the data with the reference data added, and add it to that graph.
+     # Order the rules run in under sparqlrules, which SPARQL-RL's strata agree with:
+     #   1. <label>
+     #   2. <label>
+     ```
+     `<set>` is the rule set's IRI in angle brackets when there is a `srul:RuleSet`, else the word
+     `rules`. One numbered line follows per step, in `steps` order.
+  2. One line `VERSION "1.2"`.
+  3. The `PREFIX` lines of EMIT-2.2: the same prefixes, sorted. The allegrograph lines never appear
+     (TGT-1.2).
+  4. A blank line, then each step's rule text (SRL-1.4), in `steps` order, separated by one blank line.
+
+  The text ends with one newline.
+- **SRL-1.4** [since vNEXT] **One rule.**
+  - The header lines are those of EMIT-2.3:
+    - `# <label>`;
+    - `# <<iri>>  (assert, <strategy>)`;
+    - for each typed output, the line of SRL-1.15;
+    - for a rule applied to a fixpoint, the line of SRL-1.16.
+  - Then:
+    ```
+    RULE <iri> {
+      <head triple>
+      ...
+    }
+    WHERE {
+      <body element>
+      ...
+    }
+    ```
+  - `<iri>` is the rule's full IRI in angle brackets.
+  - Head triples and body elements are indented two spaces, and the lines of a `NOT` or `GROUP` block
+    two more.
+
+### Head and body
+
+- **SRL-1.5** [since vNEXT] **Head.**
+  - The head is R's triples, one per line, in the order EMIT writes R's INSERT template. Each triple is
+    written by `triple_text` (EMIT-1.1: prefixed names where an output prefix applies, `a` for
+    `rdf:type`, ` .` at the end).
+  - A literal variable `"?x"^^spat:var` is written `?x`.
+  - Triple terms are written as TT-1.7 says.
+- **SRL-1.6** [since vNEXT] **Body order.**
+  - The body elements come in the order the planner (EMIT-1) gives the WHERE body: match triples in join
+    order, and each other element as soon as everything it reads is bound. SPARQL-RL needs that order:
+    a FILTER or SET may read only variables bound by earlier elements (SRL §4.2.3), and `NOT` is tried
+    where it is written (SRL §6.5).
+  - There is one difference. A `spat:oneOf` variable that constrains (EMIT-1, `enum_constraints`) is not
+    bound at the start by `VALUES`. Its `FILTER … IN` (SRL-1.7) is placed as soon as the variable is
+    bound, like any filter.
+- **SRL-1.7** [since vNEXT] **Elements.** Each EMIT element maps to a SPARQL-RL element. The expression
+  texts are those EMIT writes: `expr.py` for trees, `mint_expr`, `datatype_test`.
+
+  | EMIT element (SPARQL) | SPARQL-RL element |
+  |---|---|
+  | a block of match triples (never in GRAPH: SRL-1.11) | the triples, one per line, as `triple_text` writes them |
+  | `BIND(<expr> AS ?v)` of a binding | `SET ( ?v := <expr> )` |
+  | `FILTER<expr>` of a filter condition | `FILTER<expr>` |
+  | `BIND(IRI(CONCAT(...)) AS ?v)`, a mint | `SET ( ?v := IRI(CONCAT(...)) )` |
+  | `FILTER(?v = IRI(CONCAT(...)))`, a verified variable | the same FILTER |
+  | `FILTER(DATATYPE(?v) IN (...))` or `FILTER(isLITERAL(?v))`, a datatype check | the same FILTER |
+  | `VALUES ?v { m1 m2 }`, a `oneOf` constraint | `FILTER(?v IN (m1, m2))`, the members in the order EMIT sorts them |
+  | `# why` + `FILTER NOT EXISTS { [VALUES] [datatype FILTERs] triples }` | `# why`, then `NOT {`, the triples, then for each `oneOf` variable only this condition reads a `FILTER(?v IN (...))`, then the datatype FILTERs, then `}` |
+
+  Inside `NOT`, the FILTERs come after the triples because they read variables those triples bind (SRL
+  §4.2.3). SPARQL-RL's `NOT` holds only triples and FILTERs (SRL §7.6 [19], [20]).
+- **SRL-1.8** [since vNEXT] **Local variables of a negative condition are renamed.**
+  - A negative condition's *local* variables are those it binds and the rest of the rule does not.
+    Each is written `?__n<k>_<name>`, where `<k>` is the condition's 1-based position in the rule's
+    negative conditions and `<name>` is the variable's name without `?`.
+  - Why: after a `NOT`, its local variables are *in use*, and no later element may use them (SRL
+    §4.2.2). Two conditions sharing a local name would otherwise make the rule ill-formed.
+  - Names starting `?__` are the compiler's already (RB-6 refuses them as declared variables), so a
+    renamed variable cannot collide with one.
+- **SRL-1.9** [since vNEXT] **Aggregation.** A rule with `srul:hasAggregation` puts one group element
+  first in its body, then the rule's bindings, filters, mints and outer negative conditions (SRL-1.7) in
+  planned order.
+  - **With keys:** `GROUP BY <keys> { <inner> } [ <assignments> ]`.
+    - `<keys>` are the variables EMIT-1 groups by (`_where`'s `group`), sorted, separated by spaces.
+    - `<inner>` is the planned match with its datatype checks, verified variables and `oneOf`
+      constraints, as SRL-1.6 and SRL-1.7 write them.
+    - `<assignments>` are written in `srul:hasAggregation` order, separated by `, `:
+      `?v := SUM(?o)`, `COUNT(?o)`, `MIN(?o)` or `MAX(?o)`.
+  - **AVG:** SPARQL-RL has no AVG (SRL §7.6 [28]). For the i-th aggregation, an `avg` writes two
+    assignments, `?__avg<i>_sum := SUM(?o), ?__avg<i>_count := COUNT(?o)`. After the group comes
+    `SET ( ?v := (?__avg<i>_sum / ?__avg<i>_count) )`. SPARQL defines Avg(M) as Sum(M) / Count(M)
+    (`w3c-sparql11-query.html` §18.5.1), and SPARQL-RL's SUM and COUNT are SPARQL's (SRL §6.4), so the
+    value and its datatype are the same.
+  - **Without keys:** `GROUP { <inner> } [ <assignments>, ?__matches := COUNT(*) ]`, followed at once by
+    `FILTER(?__matches > 0)`. A SPARQL-RL group with no `BY` always forms one group, even over no match
+    (SRL §6.5). The filter keeps EMIT-1's meaning: no match means no total (`HAVING (COUNT(*) > 0)`).
+  - **Counting matches:** EMIT-1 aggregates over the *distinct* bindings of the matched variables. A
+    SPARQL-RL group pattern's solutions are already distinct over its variables: graph matching gives
+    sets, and no group element duplicates a solution (SRL §6.1, §6.5). So no DISTINCT is needed, and
+    none exists.
+  - **Negative condition:** a SPARQL-RL group pattern cannot hold `NOT` (SRL §7.6 [23], [24]). An
+    aggregation whose match has a negative condition (EMIT-1's inner negative conditions) is refused
+    (RB-6.132).
+
+### The meaning check and the refusals
+
+- **SRL-1.10** [since vNEXT] **Order agreement.** The compiler builds SPARQL-RL's dependency graph of the
+  compiled rules (SRL §4.3).
+  - **Edges:** rule R1 depends on R2 when a triple pattern in R1's body matches a triple template in R2's
+    head. The body pattern may be at the top level, inside `NOT`, or inside the `GROUP` pattern. *Match*
+    means that some values for the variables of both make them equal, with the two rules' variables
+    renamed apart, a repeated variable taking one value, constants equal as RDF terms, and triple terms
+    matched component by component.
+  - **Closed or open:** an edge is *closed* when the pattern is inside `NOT`, inside the `GROUP`, or R1
+    is run-once. Otherwise it is *open*. R1 is run-once when its body has a SET (a binding, a mint or
+    an AVG) or a GROUP, or its head holds a triple term with a variable (SRL §3.5, §4.1).
+  - **What is accepted,** with `pos` the position in `steps`:
+    - R1 ≠ R2: `pos(R2) < pos(R1)`, else RB-6.133;
+    - R1 = R2 and the edge closed: refused (RB-6.134). SPARQL-RL defines no outcome for a cycle through
+      a closed dependency (SRL §4.4.1).
+    - R1 = R2 and the edge open: R1 must be applied to a fixpoint (its own strategy or its rule set's is
+      `srul:ToFixpoint`), else RB-6.135.
+  - **Why this gives SRL-1.2's meaning.** No rule reads a rule that runs after it, so gistr's order is a
+    stratification:
+    - every closed edge goes to a strictly earlier rule;
+    - the only cycles are open self-loops.
+
+    In both languages each rule then runs on the complete output of everything it reads. A self-loop runs
+    to its fixpoint in both, and a srul:ToFixpoint set's later passes add nothing. gistr's own order
+    (RB-5) may differ from SPARQL-RL's dependencies, so this check is needed:
+    - RB-5 compares predicate keys, so F-1 is missed (`?t a ?c` read, `?t a ex:C` written);
+    - RB-5 resolves variable predicates against reference data.
+- **SRL-1.11** [since vNEXT] **What is refused.** A step can be refused for any of these, each a row of
+  RB-6:
+  1. **Rewrite mode** (RB-6.125).
+  2. **Construct mode** (RB-6.126).
+  3. **A pattern in a named graph:** a match, negative or construct pattern with `srul:inGraph`
+     (RB-6.127), one reason per pattern.
+  4. **An archiving rule** (RB-6.128).
+  5. **A `srul:forEach` set** (RB-6.129), once for the set.
+  6. **A `spat:oneOf` generator:** a variable only its `oneOf` binds (`enum_generators`, RB-6.130).
+  7. **SPARQL text:** `srul:bindText` or `srul:filterText` (RB-6.131). The compiler cannot tell
+    whether such text is SPARQL-RL. It might use BOUND, COALESCE, EXISTS, RAND or a hash function, which
+    SPARQL-RL lacks (SRL §5).
+  8. **An aggregation over a match with a negative condition** (RB-6.132).
+  9. **The order checks** of SRL-1.10 (RB-6.133 to 6.135).
+
+  Expression trees need no check: every `srul:Function` and the mint's IRI, CONCAT, ENCODE_FOR_URI and
+  STR are SPARQL-RL built-ins (SRL §7.6 [126]). So are `DATATYPE`, `isLITERAL`, `IN` and `IF`.
+- **SRL-1.12** [since vNEXT] **One refusal for all of it.**
+  - After the checks of RB-1 to RB-6, the SPARQL-RL checks run over every step. Reasons are collected in
+    `steps` order, and within a step in SRL-1.11's order. The forEach reason comes first, before any
+    step's.
+  - If there is any reason, the rule base raises RB-6.122: one `RuleError` whose message is
+    `{set}: cannot be compiled to SPARQL-RL:` followed by one line `  - {reason}` per reason.
+  - Nothing is written, and no partial rule set is offered (Q-7).
+- **SRL-1.13** [since vNEXT] **`compile(r, item=None, prologue=True, assume=None, fanout=None)` under `srl`**
+  returns that rule's text (SRL-1.4). With `prologue`, the `VERSION` and `PREFIX` lines come first. A
+  non-empty `item` is refused with RB-6.123, as `compile(item)`, since there are no items. `assume` and
+  `fanout` act as in EMIT-1.
+
+### What is not checked, and two differences
+
+- **SRL-1.14** [since vNEXT] **No engine.**
+  - **Not checked:** that an engine accepts the text, and that it computes the meaning SRL-1.2 claims.
+  - **Checked:** that the text equals hand-written expected text (CONF-3.18), and that the rule base
+    compiles or is refused as each case says.
+  - When a SPARQL-RL engine is available, it becomes a backend, and the conformance suite runs it like
+    the others. That is a new requirement.
+- **SRL-1.15** [since vNEXT] **Datatypes of computed values.** A `srul:Rule` whose computed variable
+  requires a datatype (`typed_outputs`) is refused at run time by `sparqlrules` when the value has another
+  type. A SPARQL-RL engine does not refuse it. As in the SPARQL text (EMIT-2.3), the header says so,
+  with a line per variable:
+  `# sparqlrules refuses a computed {v} that is not a {dt}; a SPARQL-RL engine does not check it`.
+- **SRL-1.16** [since vNEXT] **Iteration limit** (decided by the agent as a default, 2026-11-13; the
+  developer may decide otherwise, R-19).
+  - A rule applied to a fixpoint always has a `srul:maxIterations` limit (RB-4.2). `sparqlrules` raises
+    an error when the rule is still deriving at the limit, and SPARQL-RL has no limit.
+  - Under SRL-1.10 no rule in a cycle is run-once, so no cycle makes new terms, and the evaluation ends.
+    The two differ only where `sparqlrules` raises that error.
+  - The rule is compiled, and its header says:
+    `# srul:maxIterations {N} is not enforced: SPARQL-RL applies the rule until nothing new is added`.
+  - For a rule set applied to a fixpoint, the header line names the set's limit and goes on every member.
+
+## Specifications
+
+### An example
+
+A rule that totals each customer's orders: `?o ex:customer ?c . ?o ex:amount ?a`, summing `?a` into
+`?t` per `?c`. This example is illustrative, written by hand from SRL-1.3 to 1.9. The conformance suite
+holds the checked expected texts.
+
+```
+# Total each customer's orders
+# <https://example.org/conformance/rules/Total>  (assert, once)
+RULE <https://example.org/conformance/rules/Total> {
+  ?c ex:total ?t .
+}
+WHERE {
+  GROUP BY ?c {
+    ?o ex:customer ?c .
+    ?o ex:amount ?a .
+  } [ ?t := SUM(?a) ]
+}
+```
+
+### Refusal message
+
+```
+rules: cannot be compiled to SPARQL-RL:
+  - Close a matched order: a Rewrite deletes what it matched, and SPARQL-RL only adds
+  - Close a matched order: pattern https://example.org/rules/OrderL is in a named graph (<https://example.org/data>), and SPARQL-RL has one graph
+```
+
+## Errors and warnings
+
+Every message is a row of RB-6, which holds the complete list:
+- RB-6.122: the refusal;
+- RB-6.123: a SPARQL-only method;
+- RB-6.125 to RB-6.135: the reasons.
+
+No warnings.
+
+## Usage
+
+```bash
+sparqlrules compile billing --target srl > billing.srl
+```
+
+```python
+rb = RuleBase(["rules.trig"], target="srl")
+open("rules.srl", "w").write(rb.listing())
+```
+
+## Implementation map
+
+Planned. Nothing is implemented yet.
+
+| ID | File | Symbol |
+|---|---|---|
+| SRL-1.3 to 1.9, 1.13, 1.15, 1.16 | `src/sparqlrules/srl.py` (new) | the SPARQL-RL writer, used by `listing` and `compile` under `srl` |
+| SRL-1.6, 1.7 | `src/sparqlrules/emit.py` | `_plan` refactored to return typed elements that a SPARQL and a SPARQL-RL writer each render. The SPARQL text must stay byte-identical (TGT-1.5). |
+| SRL-1.10 | `src/sparqlrules/srl.py` | SPARQL-RL's dependency graph and the order check |
+| SRL-1.11, 1.12 | `src/sparqlrules/srl.py`, `rulebase.py` | the checks, as the last construction stage (RB-1.10) |
+
+## Testing
+
+Planned:
+- **Conformance, compile-only (CONF-3.18).** Every case runs under `srl`, and each case that expects a
+  result says in its `[srl]` table what to expect (CONF-2.14):
+  - a hand-written `expected.srl`, for at least one case per feature that compiles (assert, aggregation
+    with keys, without keys and with `avg`, `bindExpression`, `filterExpression`, `mint`, `nac` including
+    two conditions sharing a local name, `oneOf` constraint and nac-only, `requiresDatatype`,
+    `ToFixpoint`);
+  - or the reason it is refused.
+- **`tests/test_srl.py`**, each test citing its IDs:
+  - each refusal, RB-6.122 to RB-6.135, by message;
+  - SRL-1.10 on rule bases built to hit F-1;
+  - the open self-loop applied once (RB-6.135) and to a fixpoint (accepted);
+  - a closed self-loop (RB-6.134).
+- **Not tested:** the meaning (SRL-1.2, SRL-1.14). Recorded as missing references in
+  `specs/testing/coverage-matrix.md`.
+
+## Suspected bugs
+
+None in the code (it doesn't exist yet). Three points of the draft are recorded here so that an engine,
+when one is available, tests them first:
+1. Whether a `GROUP` with keys and with no match for an incoming solution gives no solution. SRL §3.6
+   says so; SRL-1.9 relies on it for keyed aggregation.
+2. Whether SPARQL-RL's `NOT`, tried where it is written, means `FILTER NOT EXISTS` once every variable the
+   condition shares with the rule is bound before it. SRL-1.6 places it after those variables.
+3. Whether the draft keeps `IN` in filters. SRL-1.7 uses it for `oneOf` and datatype checks. §7.6 has it
+   in the WD of 12 November 2026.

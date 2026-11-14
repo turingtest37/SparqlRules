@@ -107,6 +107,10 @@ developer names a dataset the tests may empty.
 - **TEST-1.13** `[since v0.1.0]` Expected failures: the suite has no `pytest.mark.xfail` marker.
   The only expected-failure mechanism is the conformance suite's `[known_failures]`, mapped to
   `pytest.xfail()` (CONF-3.8); an XPASS there fails the test.
+- **TEST-1.14** `[since vNEXT]` Targets (Q-7) add two files, each test citing its IDs:
+  `tests/test_targets.py` (TGT-1, the target rows of RB-6, APP-3.18, CLI-1.25 to 1.27, EMIT-2.18) and
+  `tests/test_srl.py` (SRL-1, RB-6.122 to 6.135). They write only under `tmp_path` (R-16). The
+  conformance runs per target are CONF-3.17 and CONF-3.18.
 
 ## Specifications
 

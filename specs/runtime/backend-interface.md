@@ -116,6 +116,11 @@ that can change results. The individual backends are BE-2 (oxigraph, rdflib) and
   `remove`/`add` call each; fuseki: `DELETE DATA` / `INSERT DATA` chunks queued as one update
   (BE-3.11). `apply` is `delta` then `write` (BE-1.3); the history calls them itself so that it can
   write its record with the change (RUN-4.6).
+- **BE-1.18** [since vNEXT] **Target pairing.** Unlike the dialect (BE-1.9), the target is checked
+  against the backend when `Runner` is constructed: an `srl` rule base is refused whatever the backend
+  (TGT-1-E1), and a `sparql12` rule base is refused on rdflib, given by name or as an `RdflibBackend`
+  instance (TGT-1-E2), because rdflib 7.6.0 parses no SPARQL 1.2 (measured 2026-11-13). oxigraph and
+  fuseki run `sparql12` (TGT-1.9; Fuseki to be measured as a server before its suite runs, BE-3).
 
 ## Specifications
 

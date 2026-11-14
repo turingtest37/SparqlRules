@@ -46,6 +46,7 @@ helpers an app's own checks use.
   | `output_prefixes` | list of strings | none (the compiler's default set) | prefixes the compiled SPARQL may use |
   | `require_in_graph` | bool | `false` | refuse a pattern with no `srul:inGraph` |
   | `dialect` | string | `"generic"` | `generic`, `allegrograph` or `jena`; checked only when the rule base is built |
+| `target` | string | `"sparql11"` | `sparql11`, `sparql12` or `srl`: the language the rules compile to (APP-3.18, TGT-1); checked only when the rule base is built |
   | `backend` | string | `"oxigraph"` | `oxigraph`, `rdflib`, `fuseki:<dataset URL>` or `fuseki` (URL from `$SPARQLRULES_FUSEKI`); not used by any subcommand, only by Python callers (`run_graph(..., backend=rs.backend)`) |
   | `listing` | path string | none | file kept equal to `sparqlrules compile <name>` output (CLI-2.14); not globbed |
   | `declared_order_is_derived` | bool | `false` | the rule set's order must equal the derived order (CLI-2.13) |
@@ -65,13 +66,13 @@ helpers an app's own checks use.
 
 ### Objects
 
-- **APP-3.10** [since v0.1.0] `RuleSet` (dataclass): `root`, `name`, `rules` (list of `Path`),
-  `reference`, `output_prefixes`, `require_in_graph`, `dialect`, `backend`, `listing`
+- **APP-3.10** [since v0.1.0] [changed vNEXT: a `target` field, APP-3.18] `RuleSet` (dataclass): `root`, `name`, `rules` (list of `Path`),
+  `reference`, `output_prefixes`, `require_in_graph`, `dialect`, `target`, `backend`, `listing`
   (`root / listing` or `None`), `declared_order_is_derived`, `empty_interface_ok`, `golden`,
   `negative`.
-- **APP-3.11** [since v0.1.0] `RuleSet.rulebase(paths=None, **overrides)` returns
+- **APP-3.11** [since v0.1.0] [changed vNEXT: passes `target` too, APP-3.18] `RuleSet.rulebase(paths=None, **overrides)` returns
   `RuleBase(paths or self.rules, self.reference, output_prefixes=..., require_in_graph=...,
-  dialect=...)` with the ruleset's three settings, overridden by `overrides`.
+  dialect=..., target=...)` with the ruleset's four settings, overridden by `overrides`.
 - **APP-3.12** [since v0.1.0] `Manifest` (dataclass): `root`, `gist_core`, `rulesets`, `checks`.
   `Manifest.ruleset(name=None)`: with no name, the only ruleset, else
   `ManifestError("sparqlrules.toml has <n> rulesets; name one: <names joined by ', '>")`; with a
@@ -99,6 +100,14 @@ helpers an app's own checks use.
   optional `tools/app_checks.py`, optional `ontologies/*.ttl` (domain ontologies the rules import,
   LOC-4.5), and `examples/<name>/{README.md, source/, rules/, golden/, harness/}`. The app sits in
   the same parent directory as `SparqlRules/` and `SparqlPatterns/`.
+
+### Targets
+
+- **APP-3.18** [since vNEXT] **`target`.** A ruleset key (APP-3.6) and a `RuleSet` field, default
+  `"sparql11"`, passed to `RuleBase(target=)` by `RuleSet.rulebase()` and overridden by a `target=`
+  argument to it. Not type-checked here; an unknown value is refused when the rule base is built
+  (RB-6.120). Its meaning: TGT-1. An existing manifest without the key compiles exactly as before
+  (TGT-1.5).
 
 ### Helpers for an app's own checks
 
@@ -133,6 +142,7 @@ reference = ["examples/billing/rules/billing-reference.ttl"]
 output_prefixes = ["rdf", "xsd", "bill"]
 require_in_graph = false
 dialect = "generic"                # generic | allegrograph | jena
+target = "sparql11"                # sparql11 | sparql12 | srl
 backend = "rdflib"                 # oxigraph | rdflib | fuseki | fuseki:<dataset URL>
 listing = "examples/billing/golden/billing-compiled.rq"
 declared_order_is_derived = true
@@ -211,6 +221,7 @@ m = load()                       # or load("../app") / load("../app/sparqlrules.
 rs = m.ruleset("billing")
 rb = rs.rulebase()               # RuleError if refused
 rb2 = rs.rulebase(dialect="jena")
+rb3 = rs.rulebase(target="srl")   # RuleError listing every reason it cannot be SPARQL-RL
 ```
 
 ```python
@@ -241,7 +252,7 @@ sys.exit(t.done())
 ## Testing
 
 No test loads a `sparqlrules.toml`, reads or writes a lock, or uses `sparqlrules.testing`.
-**No test** for APP-3.1 to APP-3.17. (`tests/test_compile.py::test_unknown_dialect_is_refused`
+**No test** for APP-3.1 to APP-3.17. APP-3.18: planned, `tests/test_targets.py` (TGT-1 Testing). (`tests/test_compile.py::test_unknown_dialect_is_refused`
 and `::test_require_in_graph` test the `RuleBase` arguments the `dialect` and `require_in_graph`
 settings feed, not the manifest.)
 

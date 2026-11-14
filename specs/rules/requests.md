@@ -71,6 +71,32 @@ B-4 is built as RUN-4.19 to RUN-4.22, VOC-6.8 to 6.10 and SHP-4.24, on `feature/
 `feature/history`; `History.undo` becomes `History.rollback` (RUN-4.18). "Fuseki" is the cost of
 recording on Fuseki, where every rule then runs as a SELECT (RUN-4.11), to be discussed next.
 
+## Q-7. 2026-11-13, compile to SPARQL 1.2 and to SPARQL-RL
+
+> I learned this week of the existence of a new W3C specification for Sparql-RL, a Sparql 1.2 variant
+> with support for a rules language. Create a plan to support compiling Sparql Rules into Sparql-RL as
+> well as into regular Sparql 1.2. Would any new features be required in the ontology to support these
+> new Sparql versions?
+
+The agent found the specification (SPARQL 1.2 RL, W3C Working Draft 12 November 2026, Data Shapes
+Working Group, formerly "SHACL 1.2 Rules") and answered that no new vocabulary term is required: the
+target is a deployment choice, not part of a rule's meaning. It also named some optional terms the
+developer may decide on later. The developer's answers to its questions, the same day:
+
+| Question | Answer |
+|---|---|
+| A rule set that uses what SPARQL-RL cannot express (named graphs, deletion, VALUES generators) | "Refuse whole set (Recommended)": the compiler names every rule and feature in the way and writes nothing. |
+| How an application chooses the new targets | "New `target` setting (Recommended)": `target = sparql11 \| sparql12 \| srl` in `sparqlrules.toml` and `--target` on the command line, separate from `dialect`. |
+| How SPARQL-RL output is tested, with no engine to run it | "Compile-only for now": the output is checked as text; nothing runs it until an engine appears. |
+| What the SPARQL 1.2 target covers first | "Also triple terms": patterns may hold RDF 1.2 triple terms, which touches SparqlPatterns (R-20). |
+
+Then:
+
+> Start with Phase 0 and make sure to follow the written project change guidelines.
+
+Phase 0 is the reference material (R-12) and the requirements (R-1, R-2): TGT-1, TT-1, SRL-1 and their
+amendments, on `feature/sparql12-targets`.
+
 ## Q-8. 2026-11-14, publish under turingtest37, with namespaces of their own
 
 > I want to publish SparqlPatterns and SparqlRules under my personal github account, turingtest3y.
@@ -233,6 +259,7 @@ developer's Phase 5 request; it was renumbered Q-20 before the merge, and `devel
 | Q-4 | R-1, R-19 | `specs/BACKLOG.md` (B-1 to B-4) |
 | Q-5 | R-19 | `specs/BACKLOG.md` (B-1 approach, B-2 decisions, B-4 decision) |
 | Q-6 | R-1, R-2, R-19 | RUN-4.18 (renamed), RUN-4.19 to 4.22, RUN-4-E7 to E10, VOC-6.3 (changed), VOC-6.8 to 6.12, SHP-4.24; `specs/BACKLOG.md` B-4 |
+| Q-7 | R-1, R-2, R-3, R-7, R-12, R-19, R-20 | `specs/compiler/targets.md` (TGT-1), `specs/compiler/triple-terms.md` (TT-1), `specs/compiler/srl-generation.md` (SRL-1); RB-1.23, RB-1.10 (changed), RB-6.30 (changed), RB-6.120 to RB-6.135, EMIT-2.1 and 2.2 (changed), EMIT-2.18, APP-3.10 and 3.11 (changed), APP-3.18, CLI-1.25 to 1.27, BE-1.18, CONF-2.14, CONF-3.7 (changed), CONF-3.16 to 3.18, TEST-1.14, coverage matrix (Targets); `.claude/skills/sparql-engines/` (docs and measured facts) |
 | Q-9 | R-1, R-2, R-7, R-19, R-20 | VOC-1.9, VOC-1.13, VOC-1.14 (changed), VOC-1.21; SHP-4.3, SHP-4.4 (changed); RB-1.17, RB-1.18 (changed), RB-1.21; RB-3.15, RB-4.1, RB-4.4, RB-4.5, RB-4.6, RB-4.13, RB-5.1, RB-6.56 (changed); EMIT-1.20, EMIT-1.21, EMIT-2.3 to 2.6, EMIT-2.14 (changed), EMIT-2.16, EMIT-2.17; RUN-2.5, RUN-2.8, RUN-3.1, RUN-3.4, RUN-3.5, RUN-4.13 (changed); CONF-2.5 (changed); VOC-5 (§3, §4 and the negative table) |
 | Q-10 | R-1, R-2, R-7, R-19, R-20 | VOC-1.4 (changed), VOC-1.22; SHP-4.8 (changed), SHP-4.25; RB-1.15 (changed), RB-1.22; RB-3.3 (changed), RB-3.24; RB-6.110 to 6.119; EMIT-1.5 (changed), EMIT-1.22; CONF-2.5 (changed); VOC-5 (the example and the negative) |
 | Q-8 | R-6, R-7, R-19, R-20 | `tools/migrate_namespaces.py`, `specs/tools/migrate-namespaces.md` (MIG-1), LOC-4.17, `LICENSE`, `LICENSE-CC-BY-4.0`, `NOTICE`, `CLAUDE.md` (Naming), every spec and file naming a namespace |

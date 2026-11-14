@@ -2,7 +2,40 @@
 
 After any interruption, read this file and `git log --oneline -20` first (R-13).
 
-## Current: check reports an unresolved import (fix/unresolved-import), Q-13, F-20
+## Current: compile to SPARQL 1.2 and SPARQL-RL (Q-7, 2026-11-13)
+
+- **Branch:** `feature/sparql12-targets` from `develop` `744bd4e`. SparqlPatterns: untouched so far, on
+  `develop` `55c577e`; it is implicated by Phase 3 (TT-1, section "SparqlPatterns"), which branches it
+  under the same name.
+- **Plan** (agreed with the developer, Q-7): a `target` setting (`sparql11` | `sparql12` | `srl`) separate
+  from `dialect`; `srl` refuses a whole rule base it cannot express; `srl` is compile-only; `sparql12`
+  includes triple terms.
+
+| # | Phase | State |
+|---|---|---|
+| 0 | Reference docs (R-12) and requirements (R-1, R-2): TGT-1, TT-1, SRL-1, amendments, Q-7 | done (this commit): no code changed |
+| 1 | The target setting, `sparql11` byte-identical (TGT-1.1 to 1.5, APP-3.18, CLI-1.25/1.26) | not started |
+| 2 | `sparql12` without triple terms: `VERSION`, runner pairing, suite under `sparql12` (TGT-1.6 to 1.9, CONF-3.17); measure the Fuseki 5.6.0 server first | not started |
+| 3 | Triple terms (TT-1): **spike, then the developer decides TT-1.9** (how TriG 1.2 is loaded); SparqlPatterns branch | not started |
+| 4 | `srl`: `_plan` into typed elements (SPARQL unchanged), `srl.py`, the order check, refusals, `[srl]` in every case, hand-written `expected.srl` (SRL-1, CONF-2.14, CONF-3.18) | not started |
+| 5 | Skills (R-11), the sparql-engines skill, reviewer (R-10) | not started |
+
+Open for the developer (R-19), with the default the specs take:
+- SRL-1.16: under `srl`, a `srul:maxIterations` limit is compiled with a comment, not refused.
+- TGT-1.6: `sparql12` announces `VERSION "1.2-basic"` when no triple term is used, `"1.2"` otherwise.
+- TGT-1.2: `srl` refuses any dialect other than `generic`.
+- TT-1.9: how rule files with triple terms are read (decided after the Phase 3 spike).
+- Not specified, offered only: new `srul:Function` members for the SPARQL 1.2 built-ins.
+
+Verified facts (2026-11-13; also in the sparql-engines skill):
+- pyoxigraph 0.5.12 parses TriG 1.2 and runs `VERSION`, the 1.2 built-ins and triple-term patterns and
+  updates; rdflib 7.6.0 parses none of them; Jena 5.6.0's `arq`/`riot`/`update` (CLI, not a Fuseki
+  server) run them all.
+- Neither oxigraph nor Jena checks a `VERSION` label (`"9.9"` runs).
+- No SPARQL-RL engine is known: the WD of 12 November 2026 names none; Jena 5.6.0's `jena-shacl` has no
+  rules package.
+
+## Earlier: check reports an unresolved import (fix/unresolved-import), Q-13, F-20
 
 - **Branch:** `fix/unresolved-import` from `develop` `7b932a6`, worked in an application's
   `.deps/SparqlRules`. SparqlPatterns not implicated (no `spat:` term or shape involved; R-20).
@@ -25,8 +58,9 @@ The sparql-engines skill was read (R-12): nothing engine-specific in an import w
   (`SparqlPatternsDefinitions` → `SparqlPatternDefinitions`, cherry-picked from `feature/sparql12-targets` as `ad56e42`), at the
   developer's request. Checked on that state with SparqlPatterns `develop` `2bb8722`: pytest 540
   passed, 8 skipped; the application's `sparqlrules check` all pass. `feature/sparql12-targets` stays unmerged
-  (phases 3 to 5 not started); it and `feature/multiple-construct-patterns` both claim RB-1.21,
-  which must be renumbered on that branch before it merges. The Q-9 defaults are still open (R-19).
+  (phases 3 to 5 not started); it and `feature/multiple-construct-patterns` both claimed RB-1.21 (and
+  EMIT-2.16, RB-6.110 to 6.119); that branch renumbered its own on 2026-11-28 (RB-1.23, EMIT-2.18,
+  RB-6.120 to 6.135). The Q-9 defaults are still open (R-19).
 
 - **Branch:** `feature/pattern-id-text`, **stacked on `feature/multiple-construct-patterns`** (at
   `da2c49e`, not merged): the application that asked needs both. Worked in the worktree at
@@ -64,7 +98,7 @@ Verified facts (2026-11-26):
   triple already there skipped.
 - No application (three checked) reads `Rule.construct`.
 
-## Earlier: history (feature/history)
+## Earlier: B-4, revert and rollback (feature/revert, stacked on feature/history), Q-6
 
 - **Branch:** `feature/history`, **stacked on `feature/agent-dev-rules`** (as of 2026-10-30, not yet merged into
   `develop`), at the developer's choice (Q-3): the specs and rules this work follows exist only there. It merges
@@ -72,7 +106,6 @@ Verified facts (2026-11-26):
   term changes), on its `develop` of 2026-10-27.
 - **Task:** an opt-in history of every change a run makes (request Q-3, 2026-11-05): RUN-4, VOC-6.
 
-## Current: B-4, revert and rollback (feature/revert, stacked on feature/history), Q-6
 
 | # | Step | State |
 |---|---|---|
