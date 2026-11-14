@@ -26,7 +26,7 @@ compile-only for now, because no SPARQL-RL engine is available to run it.
   `"sparql12"` or `"srl"` (case-sensitive), the members of `TARGETS = ("sparql11", "sparql12", "srl")`
   in `rulebase.py` beside `DIALECTS`. Anything else is refused (RB-6.120). The check runs right after
   the dialect check (RB-1.10, stage 3). The value is kept as `RuleBase.target`.
-- **TGT-1.2** [since vNEXT] **Target and dialect.**
+- **TGT-1.2** [since vNEXT] **Target and dialect** (accepted by the developer, 2026-11-14, Q-7).
   - Under `sparql11` and `sparql12`, every dialect is accepted and means what EMIT-2.1 says.
   - Under `srl`, only `"generic"` is accepted, because the dialects only change SPARQL text. Anything else
     is refused (RB-6.121) right after the target check.
@@ -48,7 +48,7 @@ compile-only for now, because no SPARQL-RL engine is available to run it.
 
 ### `sparql12`
 
-- **TGT-1.6** [since vNEXT] **The version line.** The prologue (EMIT-2.2) starts with one line
+- **TGT-1.6** [since vNEXT] **The version line** (labels accepted by the developer, 2026-11-14, Q-7). The prologue (EMIT-2.2) starts with one line
   `VERSION "<label>"`. It comes before the `PREFIX` lines and before the allegrograph lines (EMIT-2.18).
   - `<label>` is `1.2` when some pattern of the rule base holds a triple term (TT-1), the `srul:forEach`
     pattern included.

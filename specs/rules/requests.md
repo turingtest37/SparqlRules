@@ -97,6 +97,15 @@ Then:
 Phase 0 is the reference material (R-12) and the requirements (R-1, R-2): TGT-1, TT-1, SRL-1 and their
 amendments, on `feature/sparql12-targets`.
 
+On 2026-11-14, after the agent reported Phase 0 with the defaults its specs took:
+
+> Accept the defaults and start Phase 1
+
+That decided: SRL-1.16 (an iteration limit is compiled with a comment, not refused); TGT-1.6 (`VERSION
+"1.2-basic"` without a triple term, `"1.2"` with one); TGT-1.2 (`srl` takes only the `generic` dialect);
+and no `gistr:Function` members for the SPARQL 1.2 built-ins for now. TT-1.9 stays open until the Phase 3
+spike. Phase 1 is the target setting (TGT-1.1 to 1.5, APP-3.18, CLI-1.25, CLI-1.26, CONF-3.16).
+
 ## Q-8. 2026-11-14, publish under turingtest37, with namespaces of their own
 
 > I want to publish SparqlPatterns and SparqlRules under my personal github account, turingtest3y.
@@ -259,6 +268,8 @@ developer's Phase 5 request; it was renumbered Q-20 before the merge, and `devel
 | Q-4 | R-1, R-19 | `specs/BACKLOG.md` (B-1 to B-4) |
 | Q-5 | R-19 | `specs/BACKLOG.md` (B-1 approach, B-2 decisions, B-4 decision) |
 | Q-6 | R-1, R-2, R-19 | RUN-4.18 (renamed), RUN-4.19 to 4.22, RUN-4-E7 to E10, VOC-6.3 (changed), VOC-6.8 to 6.12, SHP-4.24; `specs/BACKLOG.md` B-4 |
+| Q-7 | R-1, R-2, R-3, R-7, R-12, R-19, R-20 | `specs/compiler/targets.md` (TGT-1), `specs/compiler/triple-terms.md` (TT-1), `specs/compiler/srl-generation.md` (SRL-1); RB-1.23, RB-1.10 (changed), RB-6.30 (changed), RB-6.120 to RB-6.135, EMIT-2.1 and 2.2 (changed), EMIT-2.18, APP-3.10 and 3.11 (changed), APP-3.18, CLI-1.25 to 1.27, BE-1.18, CONF-2.14, CONF-3.7 (changed), CONF-3.16 to 3.18, TEST-1.14, coverage matrix (Targets); `.claude/skills/sparql-engines/` (docs and measured facts); the decisions of 2026-11-14 in SRL-1.16, TGT-1.2, TGT-1.6 |
+
 | Q-7 | R-1, R-2, R-3, R-7, R-12, R-19, R-20 | `specs/compiler/targets.md` (TGT-1), `specs/compiler/triple-terms.md` (TT-1), `specs/compiler/srl-generation.md` (SRL-1); RB-1.23, RB-1.10 (changed), RB-6.30 (changed), RB-6.120 to RB-6.135, EMIT-2.1 and 2.2 (changed), EMIT-2.18, APP-3.10 and 3.11 (changed), APP-3.18, CLI-1.25 to 1.27, BE-1.18, CONF-2.14, CONF-3.7 (changed), CONF-3.16 to 3.18, TEST-1.14, coverage matrix (Targets); `.claude/skills/sparql-engines/` (docs and measured facts) |
 | Q-9 | R-1, R-2, R-7, R-19, R-20 | VOC-1.9, VOC-1.13, VOC-1.14 (changed), VOC-1.21; SHP-4.3, SHP-4.4 (changed); RB-1.17, RB-1.18 (changed), RB-1.21; RB-3.15, RB-4.1, RB-4.4, RB-4.5, RB-4.6, RB-4.13, RB-5.1, RB-6.56 (changed); EMIT-1.20, EMIT-1.21, EMIT-2.3 to 2.6, EMIT-2.14 (changed), EMIT-2.16, EMIT-2.17; RUN-2.5, RUN-2.8, RUN-3.1, RUN-3.4, RUN-3.5, RUN-4.13 (changed); CONF-2.5 (changed); VOC-5 (§3, §4 and the negative table) |
 | Q-10 | R-1, R-2, R-7, R-19, R-20 | VOC-1.4 (changed), VOC-1.22; SHP-4.8 (changed), SHP-4.25; RB-1.15 (changed), RB-1.22; RB-3.3 (changed), RB-3.24; RB-6.110 to 6.119; EMIT-1.5 (changed), EMIT-1.22; CONF-2.5 (changed); VOC-5 (the example and the negative) |

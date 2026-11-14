@@ -215,8 +215,8 @@ therefore checked against expected text written by hand, not by running it (SRL-
   type. A SPARQL-RL engine does not refuse it. As in the SPARQL text (EMIT-2.3), the header says so,
   with a line per variable:
   `# sparqlrules refuses a computed {v} that is not a {dt}; a SPARQL-RL engine does not check it`.
-- **SRL-1.16** [since vNEXT] **Iteration limit** (decided by the agent as a default, 2026-11-13; the
-  developer may decide otherwise, R-19).
+- **SRL-1.16** [since vNEXT] **Iteration limit** (proposed by the agent, 2026-11-13; accepted by the
+  developer, 2026-11-14, Q-7).
   - A rule applied to a fixpoint always has a `srul:maxIterations` limit (RB-4.2). `sparqlrules` raises
     an error when the rule is still deriving at the limit, and SPARQL-RL has no limit.
   - Under SRL-1.10 no rule in a cycle is run-once, so no cycle makes new terms, and the evaluation ends.

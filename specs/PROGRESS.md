@@ -20,12 +20,12 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 | 4 | `srl`: `_plan` into typed elements (SPARQL unchanged), `srl.py`, the order check, refusals, `[srl]` in every case, hand-written `expected.srl` (SRL-1, CONF-2.14, CONF-3.18) | not started |
 | 5 | Skills (R-11), the sparql-engines skill, reviewer (R-10) | not started |
 
-Open for the developer (R-19), with the default the specs take:
-- SRL-1.16: under `srl`, a `srul:maxIterations` limit is compiled with a comment, not refused.
-- TGT-1.6: `sparql12` announces `VERSION "1.2-basic"` when no triple term is used, `"1.2"` otherwise.
-- TGT-1.2: `srl` refuses any dialect other than `generic`.
+Decided by the developer, 2026-11-14 ("Accept the defaults", Q-7): SRL-1.16 (an iteration limit is
+compiled with a comment), TGT-1.6 (`"1.2-basic"` / `"1.2"`), TGT-1.2 (`srl` takes `generic` only), and no
+`srul:Function` members for the SPARQL 1.2 built-ins for now.
+
+Open for the developer (R-19):
 - TT-1.9: how rule files with triple terms are read (decided after the Phase 3 spike).
-- Not specified, offered only: new `srul:Function` members for the SPARQL 1.2 built-ins.
 
 Verified facts (2026-11-13; also in the sparql-engines skill):
 - pyoxigraph 0.5.12 parses TriG 1.2 and runs `VERSION`, the 1.2 built-ins and triple-term patterns and
