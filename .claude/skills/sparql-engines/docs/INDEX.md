@@ -21,6 +21,15 @@ To add a page, fetch it into this folder, check its `<title>` is not a 404 page,
 | `jena-fuseki-protocol.html` | https://jena.apache.org/documentation/fuseki2/fuseki-server-protocol.html | Jena 5.x site | Fuseki admin protocol |
 | `jena-tdb-datasets.html` | https://jena.apache.org/documentation/tdb/datasets.html | Jena 5.x site | TDB default graph and `unionDefaultGraph` |
 | `jena-arq-extensions.html` | https://jena.apache.org/documentation/query/library-function.html | Jena 5.x site | ARQ functions (the `jena` dialect) |
+| `w3c-sparql12-query.html` | https://www.w3.org/TR/sparql12-query/ | W3C WD 12 November 2026 (fetched 2026-11-13) | the `sparql12` target (TGT-1): §4.4 `VERSION` and the labels `"1.2"`, `"1.2-basic"`, `"1.1"`; triple terms in patterns; TRIPLE, SUBJECT, PREDICATE, OBJECT, isTRIPLE, hasLANG, LANGDIR |
+| `w3c-sparql12-update.html` | https://www.w3.org/TR/sparql12-update/ | W3C WD 25 October 2026 (fetched 2026-11-13) | update forms under the `sparql12` target |
+| `w3c-rdf12-concepts.html` | https://www.w3.org/TR/rdf12-concepts/ | W3C CR Draft 13 November 2026 (fetched 2026-11-13) | triple terms (object position only), reifiers, `rdf:reifies`, directional language strings (TT-1) |
+| `w3c-rdf12-trig.html` | https://www.w3.org/TR/rdf12-trig/ | W3C WD 13 November 2026 (fetched 2026-11-13) | `<<( s p o )>>`, `<< s p o ~ r >>`, `{\| … \|}` in rule files (TT-1) |
+| `w3c-sparql12-rl.html` | https://www.w3.org/TR/sparql12-rl/ | W3C WD 12 November 2026 (fetched 2026-11-13); formerly "SHACL 1.2 Rules" | the `srl` target (SRL-1): §4.2 well-formedness (in-scope, in-use), §4.3 dependency, §4.4 stratification, §6.5 rule evaluation (NOT, SET, GROUP), §7.6 grammar |
+
+The SPARQL 1.2 and SPARQL-RL documents are drafts that change: re-fetch before relying on a detail, and
+say in a spec which draft it follows. "What's New in SPARQL 1.2" (Group Note Draft, 14 July 2026) was
+fetched on 2026-11-13 and not kept: it lists the documents and nothing else.
 
 Not fetched (404 on 2026-10-29): versioned pyoxigraph 0.5.12 pages; rdflib's plugin-stores page; Fuseki's
 `fuseki-main.html`.

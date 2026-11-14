@@ -1,6 +1,6 @@
 ---
 name: sparql-engines
-description: What SparqlRules knows about SPARQL 1.1 semantics and the engines it targets (pyoxigraph, rdflib, Apache Jena Fuseki) and about SHACL/pyshacl, with offline copies of the specs. Read before changing src/sparqlrules/emit.py, run.py, backends/, expr.py or validate.py (rule R-12), and add what you learn afterwards.
+description: What SparqlRules knows about SPARQL 1.1 and 1.2 semantics, SPARQL 1.2 RL, and the engines it targets (pyoxigraph, rdflib, Apache Jena Fuseki) and about SHACL/pyshacl, with offline copies of the specs. Read before changing src/sparqlrules/emit.py, run.py, backends/, expr.py or validate.py (rule R-12), and add what you learn afterwards.
 ---
 
 > Facts here were measured or read in the docs, with the date; never assumed. Installed versions on
@@ -34,6 +34,49 @@ description: What SparqlRules knows about SPARQL 1.1 semantics and the engines i
 | zero × fractional decimal | unbound in 0.4.11 to 0.5.11; fixed in 0.5.12 (`bindExpression/multiply-zero` guards it) | correct | README, read |
 | an `xsd:dateTime` written `"2026-11-05T12:00:00.25Z"` | kept as written (`.25Z`), and Fuseki 5.6.0 (mem) too, when the rdflib `Literal` is built with `normalize=False` | **rewritten** to `2026-11-05T12:00:00.250000+00:00` when a `Literal` is built or parsed (`NORMALIZE_LITERALS`), and again when any backend's result is turned back into rdflib terms | 2026-11-05. So a term written in another form than rdflib's does not equal itself read back: the history writes rdflib's form (RUN-4.9) |
 | cost per `srul:forEach` item (`forEach/order` rules) | ~0.4 ms (200 and 1000 items) | ~1.0 ms (200 items) | 2026-10-29, retrofit (BE-2) |
+
+### SPARQL 1.2 and RDF 1.2 (measured 2026-11-13)
+
+Jena here is the Jena 5.6.0 command line (`~/apache-jena-5.6.0/bin`: `riot`, `arq`, `update`), the engine
+Fuseki 5.6.0 runs, **not** a Fuseki server; measure the server before relying on it (TGT-1, TT-1).
+
+| Fact | oxigraph 0.5.12 | rdflib 7.6.0 | Jena 5.6.0 ARQ (CLI) |
+|---|---|---|---|
+| parses TriG 1.2: `:s :p <<( :a :b :c )>>` and `<< :a :b :c ~ :r >> :q 1` | yes (3 quads: the reifier form is `:r rdf:reifies <<( … )>>` plus `:r :q 1`) | **no**: `BadSyntax` | yes (`riot --validate`) |
+| a query or update starting `VERSION "1.2"` | runs | **parse error** (`parseQuery`, `parseUpdate`) | runs |
+| `VERSION` after a `PREFIX` | runs | — | runs |
+| `VERSION "9.9"`, or `VERSION "1.1"` followed by 1.2 syntax | **runs**: the label is not checked | — | **runs**: the label is not checked |
+| hasLANG, LANGDIR, TRIPLE, isTRIPLE in a SELECT | yes (`LANGDIR("a"@en--ltr)` = `"ltr"`) | **parse error** | yes |
+| a triple-term pattern `?s ?p <<( ?a ?b ?c )>>` | matches | **parse error** | matches |
+| `INSERT DATA` with a triple term | stores it | — | stores it |
+| `<< ?a ?b ?c ~ ?r >> ?p ?o` | — | — | expands to `?r rdf:reifies <<( ?a ?b ?c )>> . ?r ?p ?o`, so `?p` also matches `rdf:reifies` itself: one reifier gives two rows |
+
+So a rule file with a triple term cannot be loaded by `RuleBase` today (it parses with rdflib), nor
+validated by pyshacl, nor compared by `conformance.quads` (TT-1). The SPARQL 1.2 labels
+(`w3c-sparql12-query.html` §4.4): `"1.2"`; `"1.2-basic"`, which is 1.2 without triple terms; and `"1.1"`,
+which the spec discourages in a `VERSION` because it needlessly breaks 1.1 parsers.
+
+### SPARQL 1.2 RL (read 2026-11-13, WD 12 November 2026)
+
+No engine for it is installed or known: the draft names no implementations, and the Jena 5.6.0
+`jena-shacl` jar has no rules package. What the `srl` target (SRL-1) depends on, from
+`w3c-sparql12-rl.html`:
+- one base graph, no named graphs, no GRAPH, no deletion; the result is the *inference graph* (new
+  triples only), and merging it into the data is left to the user (§3.10);
+- a body is a sequence read left to right: a FILTER or SET may read only variables bound earlier, a SET
+  variable must be new, and a variable used inside a `NOT` or a `GROUP` and not bound outside is
+  *in use* and may not be used again later in the rule (§4.2);
+- `NOT { }` holds only triples and FILTERs and is tried where it is written (§6.5); a `GROUP` pattern
+  holds only triples, FILTERs and SETs, sees only its keys from outside, and its aggregates are COUNT,
+  SUM, MIN, MAX (no AVG); a GROUP with no `BY` always makes one group, so `COUNT(*)` over no match is 0
+  (§6.5);
+- no OPTIONAL, UNION, MINUS, VALUES, BIND, EXISTS, subqueries, `*`/`+` paths, BOUND, COALESCE, RAND or
+  hashes; `IN` and the other SPARQL built-ins are there (§5, §7.6);
+- a rule with SET, GROUP, a blank node in its head or a triple term with a variable in its head is
+  *run-once*: everything it reads is a closed dependency, as is a pattern inside `NOT`; a cycle through a
+  closed dependency has no defined outcome (§4.3, §4.4.1);
+- dependency is by matching a body pattern against a head template, variables matching anything
+  (§4.3), not by predicate keys as in RB-5.
 
 On Fuseki/TDB2 (README, measured by the developer earlier): one request per rule for 200 forEach items took
 30 s, batched 0.5 s; 100,000 drugs: 18.6 s generic dialect, 4.1 s jena plain INSERT, 65 s SELECT-and-apply.
