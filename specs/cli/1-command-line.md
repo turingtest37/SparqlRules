@@ -176,7 +176,9 @@ Retrofit of branch `feature/agent-dev-rules` (package version 0.1.0, nothing rel
   (exit 2).
 - **CLI-1.26** [since vNEXT] **`conformance --target T`.** Help text: `sparql11, sparql12 or srl: the
   language the rules compile to (default: sparql11). srl is compiled and compared as text, not run`.
-  Default `sparql11`. `T` is passed to `run_case` (CONF-3.16) for every case. Under `srl` the
+  Default `sparql11`. An unknown `T` (RB-6.120), or `srl` with a `--dialect` other than `generic`
+  (RB-6.121), is refused before any case runs (`sparqlrules: <message>`, exit 2, nothing on stdout).
+  `T` is passed to `run_case` (CONF-3.16) for every case. Under `srl` the
   backends are not used: each case is checked once, reported under the backend name `srl` (CONF-3.18),
   and `--backend` is refused if given (`sparqlrules: --backend has no meaning for the srl target, which
   is not run`, exit 2). Under `sparql12`, rdflib is not run and is reported as SKIP for every case
@@ -282,20 +284,20 @@ cd ~/dev/myapp
 | Package metadata, entry point | `pyproject.toml` lines 5-19; `src/sparqlrules/__init__.py` `__version__` (line 10) |
 | Parser and dispatch | `src/sparqlrules/cli.py` `main` lines 26-94; docstring lines 1-12 |
 | Caught exceptions, exit 2 | `cli.py` lines 91-93 |
-| `compile` item / script / listing | `cli.py` lines 65-77; `emit.py` `Emitter.compile` 310, `script` 424, `request` 447, `listing` 473; `rulebase.py` `normalize_item` 1116, `archive_stamp` 204, `DIALECTS` 239 |
+| `compile` item / script / listing | `cli.py` lines 69-86 (the `srl` refusals of CLI-1.25 at 72-75); `emit.py` `Emitter.compile` 310, `script` 424, `request` 447, `listing` 473; `rulebase.py` `normalize_item` 1116, `archive_stamp` 204, `DIALECTS` 239 |
 | `pin`, `vocab` | `cli.py` lines 78-90; `vocab.py` `locate` 168, `Vocab.pins` 135, `write_lock` 205 |
-| `conformance` | `cli.py` lines 54-57; `conformance.py` `main` 146, `find_suite` 66, `run_case` 75, `check_shapes` 127; `backends/__init__.py` `runnable` 31, `make_backend` 17 |
+| `conformance` | `cli.py` lines 46-61; `conformance.py` `main` 208, `find_suite` 68, `run_case` 81, `check_shapes` 189; `backends/__init__.py` `runnable` 31, `make_backend` 17 |
 
 ## Testing
 
-No test runs the `sparqlrules` command or `cli.main`. Indirect coverage only:
+No test runs the `sparqlrules` command. Only `tests/test_targets.py` calls `cli.main` (CLI-1.25, 1.26). Otherwise indirect coverage only:
 
 | ID | Test | Note |
 |---|---|---|
 | CLI-1.16 | `tests/test_examples.py::test_listing_and_script_are_each_one_request`, `::test_a_comment_only_step_goes_with_the_next_update` | test `listing()` and `script()` themselves, not the CLI's choice between them; the `--item` path (`request` of `rb.rules`) is untested |
 | CLI-1.21 | `tests/test_conformance.py::test_case` | uses `runnable()` and `run_case`, not `conformance.main` |
 | CLI-1.13/1.14 dialect | `tests/test_compile.py::test_unknown_dialect_is_refused` | the RuleBase refusal only |
-| CLI-1.25 to 1.27 | planned: `tests/test_targets.py`, calling `cli.main` | the first test of `cli.main` (TGT-1 Testing) |
+| CLI-1.25, 1.26 | `tests/test_targets.py` (`test_compile_*`, `test_conformance_refuses_an_unknown_target_before_any_case`), calling `cli.main` | the `srl` and `sparql12` paths of `compile` and `conformance` beyond their refusals are planned with those targets; CLI-1.27 (help text) has no test |
 
 **No test** for: CLI-1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14,
 1.15, 1.17, 1.18, 1.19, 1.20, 1.22, 1.23, 1.24.

@@ -251,8 +251,8 @@ sys.exit(t.done())
 
 ## Testing
 
-No test loads a `sparqlrules.toml`, reads or writes a lock, or uses `sparqlrules.testing`.
-**No test** for APP-3.1 to APP-3.17. APP-3.18: planned, `tests/test_targets.py` (TGT-1 Testing). (`tests/test_compile.py::test_unknown_dialect_is_refused`
+Only `tests/test_targets.py` loads a `sparqlrules.toml` (APP-3.18). No test reads or writes a lock, or uses `sparqlrules.testing`.
+**No test** for APP-3.1 to APP-3.17. APP-3.18: `tests/test_targets.py` (`test_a_manifest_*`, `test_an_override_wins_over_the_manifest`), which load a `sparqlrules.toml` written under `tmp_path`. (`tests/test_compile.py::test_unknown_dialect_is_refused`
 and `::test_require_in_graph` test the `RuleBase` arguments the `dialect` and `require_in_graph`
 settings feed, not the manifest.)
 

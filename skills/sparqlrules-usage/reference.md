@@ -23,10 +23,10 @@ above. `check`, `golden`, `compile`, `pin` and `vocab` act on an app; `conforman
 |---|---|---|
 | `check` | `--only STAGE,...` (`imports, terms, shacl, interface, compile, golden, negatives, extra`), `--write` | every check `sparqlrules.toml` asks for; `--write` regenerates out-of-date generated files. Prints `PASS`/`FAIL` lines and ends with `N checks: ALL PASS` or failures; exit 1 on failure. An `owl:imports` that does not resolve is a `FAIL` in `imports` (with `the vocabularies have <IRI>` when one is close), and `terms`/`shacl` fail as `not checked` until it does; a rule file that is not TriG fails its ruleset only |
 | `golden` | `--write` | only the generated-files check; `--write` regenerates them |
-| `compile` | `[RULESET] [--item VAR=VALUE ...] [--script] [--unroll N] [--now TIME]` | the compiled SPARQL: every rule's update; `--script` one SPARQL Update request with every rule in order, `--unroll N` repetitions of a `ToFixpoint` rule, `--now 2026-10-24T22:15:30Z` names an archive copy; `--item` binds a `srul:forEach` item (an IRI), repeatable |
+| `compile` | `[RULESET] [--target T] [--item VAR=VALUE ...] [--script] [--unroll N] [--now TIME]`; `--target` overrides the ruleset's `target` (unreleased; only `sparql11` works yet) | the compiled SPARQL: every rule's update; `--script` one SPARQL Update request with every rule in order, `--unroll N` repetitions of a `ToFixpoint` rule, `--now 2026-10-24T22:15:30Z` names an archive copy; `--item` binds a `srul:forEach` item (an IRI), repeatable |
 | `pin` | | writes `sparqlrules.lock`: each repo's commit, whether it was dirty, a hash of every file read |
 | `vocab` | | prints where the vocabularies and gist core were found |
-| `conformance` | `[DIR] [--backend B ...] [--dialect D]`: `--backend` is repeatable (`oxigraph`, `rdflib`, `fuseki`); `--dialect` is one of `generic` (default), `allegrograph`, `jena` | runs the suite (default `validation/conformance` of the SparqlRules checkout) on each runnable backend; prints `PASS/FAIL/XFAIL/XPASS/SKIP` per case, then a shapes check; exit 1 on any FAIL or XPASS. `fuseki` uses `$SPARQLRULES_FUSEKI_TEST`, which each case empties |
+| `conformance` | `[DIR] [--backend B ...] [--dialect D] [--target T]`: `--backend` is repeatable (`oxigraph`, `rdflib`, `fuseki`); `--dialect` is one of `generic` (default), `allegrograph`, `jena`; `--target` is `sparql11` (default; unreleased: `sparql12` and `srl` are refused as not implemented yet) | runs the suite (default `validation/conformance` of the SparqlRules checkout) on each runnable backend; prints `PASS/FAIL/XFAIL/XPASS/SKIP` per case, then a shapes check; exit 1 on any FAIL or XPASS. `fuseki` uses `$SPARQLRULES_FUSEKI_TEST`, which each case empties |
 
 ## Python API
 
@@ -118,6 +118,8 @@ rules = ["examples/billing/rules/billing-rules.trig"]
 reference = ["examples/billing/rules/billing-reference.ttl"]
 output_prefixes = ["rdf", "xsd", "bill"]
 listing = "examples/billing/golden/billing-compiled.rq"
+# target = "sparql11"   # unreleased (TGT-1): the language compiled to. sparql12 and srl are specified
+#                       # but refused as "not implemented yet" for now; leave it out
 
 [[ruleset.negative]]
 label = "a filter with a prefixed name"

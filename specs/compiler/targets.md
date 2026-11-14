@@ -158,16 +158,24 @@ print(rb.listing())          # starts: VERSION "1.2-basic"
 
 ## Implementation map
 
-Planned. Nothing is implemented yet; this section is filled in by the commit that implements it.
+TGT-1.1 to 1.5 are implemented (Phase 1, 2026-11-14). The rest is planned.
 
 | ID | File | Symbol |
 |---|---|---|
-| TGT-1.1, 1.2 | `src/sparqlrules/rulebase.py` | `TARGETS`, `RuleBase.__init__` |
-| TGT-1.3 | `src/sparqlrules/manifest.py` | `SETTINGS`, `RuleSet.rulebase` |
+| TGT-1.1, 1.2 | `src/sparqlrules/rulebase.py` | `TARGETS`, `check_target`, `RuleBase.__init__` |
+| TGT-1.3 | `src/sparqlrules/manifest.py` | `SETTINGS`, `RuleSet.target`, `RuleSet.rulebase`, `load` |
 | TGT-1.4 | `src/sparqlrules/cli.py`, `conformance.py` | `main`, `conformance.main`, `run_case` |
-| TGT-1.5 to 1.7 | `src/sparqlrules/emit.py` | `Emitter.prologue` |
-| TGT-1.9, 1.12 | `src/sparqlrules/run.py` | `Runner.__init__` |
-| TGT-1.10, 1.11 | `src/sparqlrules/srl.py` (new), `rulebase.py` | the SPARQL-RL writer and checks (SRL-1) |
+| TGT-1.5 | (nothing reads the target yet, so the text is unchanged) | |
+| TGT-1.6, 1.7 | planned: `src/sparqlrules/emit.py` | `Emitter.prologue` |
+| TGT-1.9, 1.12 | planned: `src/sparqlrules/run.py` | `Runner.__init__` |
+| TGT-1.10, 1.11 | planned: `src/sparqlrules/srl.py` (new), `rulebase.py` | the SPARQL-RL writer and checks (SRL-1) |
+
+**Until their phases land, `sparql12` and `srl` are refused.** After RB-6.120 and RB-6.121, `check_target`
+refuses a target not in `IMPLEMENTED_TARGETS` (today `("sparql11",)`) with the `RuleError`
+`target '<t>' is not implemented yet: use target sparql11`. The same check runs at the start of
+`conformance.main` (CLI-1.26). This is a state of the feature branch, never released: `sparql12` is
+added to `IMPLEMENTED_TARGETS` with TGT-1.6 to 1.9 (Phase 2), `srl` with SRL-1 (Phase 4), and the
+refusal is removed with the last of them.
 
 ## Testing
 
@@ -175,9 +183,9 @@ Planned, in `tests/test_targets.py`, each test citing its IDs (R-3):
 
 | ID | Test | Reference |
 |---|---|---|
-| TGT-1.1, 1.2 | an unknown target and `srl` with `jena` are refused with RB-6.120 and RB-6.121 | A |
-| TGT-1.3, 1.4 | a manifest `target`, a `rulebase(target=)` override, `compile --target`, `conformance --target` | A |
-| TGT-1.5 | for every example and dialect, the `listing()` and `script()` with `target="sparql11"` equal those with no target, and hold no `VERSION` | A (default vs explicit; that the text equals the previous version's is checked by the reviewer's diff, since this repository keeps no golden files) |
+| TGT-1.1, 1.2 | `test_targets`, `test_an_unknown_target_is_refused`, `test_srl_takes_only_the_generic_dialect`, `test_the_dialect_is_checked_before_the_target`; the interim refusal: `test_the_other_targets_are_not_implemented_yet` | A |
+| TGT-1.3, 1.4 | `test_a_manifest_without_target_compiles_to_sparql11`, `test_a_manifest_target_reaches_the_rule_base`, `test_an_override_wins_over_the_manifest`, `test_compile_target_*`, `test_compile_srl_refuses_script_and_item`, `test_conformance_refuses_an_unknown_target_before_any_case` | A |
+| TGT-1.5 | `test_sparql11_writes_what_no_target_writes`: for every example and dialect, every text (`listing`, `prologue`, `compile` with and without prologue, `select`, `construct`, `archive_text`, `script` or `item_query`) with `target="sparql11"` equals that with no target, and holds no `VERSION` | A (default vs explicit; that the text equals the previous version's is checked by a diff, since this repository keeps no golden files: on 2026-11-14 every such text of every example, every conformance case and lab-safety, in all three dialects, was identical before and after Phase 1) |
 | TGT-1.6, 1.7 | under `sparql12`, every text starts with `VERSION "1.2-basic"`, and with that line removed equals the `sparql11` text; a rule base with a triple term gives `"1.2"` | A |
 | TGT-1.8 | the conformance suite under `sparql12` on oxigraph (and Fuseki when set) | H |
 | TGT-1.9, 1.12 | `Runner` refuses `srl` (E1) and rdflib under `sparql12` (E2) | A |

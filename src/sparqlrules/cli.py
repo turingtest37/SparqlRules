@@ -2,11 +2,11 @@
 
     sparqlrules check [--only STAGE,...] [--write]   every check sparqlrules.toml asks for (see check.py)
     sparqlrules golden [--write]                     only the generated-files check; --write regenerates them
-    sparqlrules compile [RULESET] [--item VAR=VALUE ...] [--script --unroll N --now TIME]
-                                             the compiled SPARQL: every rule's update, or one script
+    sparqlrules compile [RULESET] [--target T] [--item VAR=VALUE ...] [--script --unroll N --now TIME]
+                                             the compiled rules: every rule's update, one script, or SPARQL-RL
     sparqlrules pin                                  record the vocabulary versions in sparqlrules.lock
     sparqlrules vocab                                where the vocabularies were found
-    sparqlrules conformance [DIR] [--backend B] [--dialect D]   run the srul: conformance suite
+    sparqlrules conformance [DIR] [--backend B] [--dialect D] [--target T]   run the srul: conformance suite
 
 Run from the app's directory (or below it): sparqlrules.toml is found there or above.
 """
@@ -34,6 +34,8 @@ def main(argv=None):
     g.add_argument("--write", action="store_true")
     k = sub.add_parser("compile")
     k.add_argument("ruleset", nargs="?")
+    k.add_argument("--target", help="the language to compile to: sparql11, sparql12 or srl "
+                   "(default: the ruleset's target setting)")
     k.add_argument("--item", action="append", default=[], metavar="VAR=VALUE",
                    help="a srul:forEach item's value (an IRI), repeatable")
     k.add_argument("--script", action="store_true", help="one SPARQL Update request, every rule in order")
@@ -48,13 +50,15 @@ def main(argv=None):
                         "the dataset at $SPARQLRULES_FUSEKI_TEST, which each case empties")
     f.add_argument("--dialect", default="generic", help="generic, allegrograph or jena: the SPARQL the rules "
                    "compile to, which a backend running rules in the store executes (default: generic)")
+    f.add_argument("--target", default="sparql11", help="sparql11, sparql12 or srl: the language the rules "
+                   "compile to (default: sparql11). srl is compiled and compared as text, not run")
     args = ap.parse_args(argv)
 
     try:
         if args.command == "conformance":
             from . import conformance
             from .backends import runnable
-            return conformance.main(args.dir, args.backend or runnable(), args.dialect)
+            return conformance.main(args.dir, args.backend or runnable(), args.dialect, args.target)
         m = load(args.manifest)
         if args.command == "check":
             ok = checks.run(m, only=args.only.split(",") if args.only else None, write=args.write)
@@ -64,7 +68,12 @@ def main(argv=None):
             return 0 if ok else 1
         if args.command == "compile":
             rs = m.ruleset(args.ruleset)
-            rb = rs.rulebase()
+            target = rs.target if args.target is None else args.target
+            if target == "srl" and args.script:        # CLI-1.25: refused before the rule base is built
+                raise RuleError("--script writes SPARQL Update, and the srl target has none")
+            if target == "srl" and args.item:
+                raise RuleError("--item binds a srul:forEach item, and the srl target has none")
+            rb = rs.rulebase() if args.target is None else rs.rulebase(target=args.target)
             item = dict(kv.split("=", 1) for kv in args.item)
             if args.script:
                 from datetime import datetime

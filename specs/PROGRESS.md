@@ -14,7 +14,7 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 | # | Phase | State |
 |---|---|---|
 | 0 | Reference docs (R-12) and requirements (R-1, R-2): TGT-1, TT-1, SRL-1, amendments, Q-7 | done (this commit): no code changed |
-| 1 | The target setting, `sparql11` byte-identical (TGT-1.1 to 1.5, APP-3.18, CLI-1.25/1.26) | not started |
+| 1 | The target setting, `sparql11` byte-identical (TGT-1.1 to 1.5, APP-3.18, CLI-1.25/1.26, CONF-3.16) | done (this commit): pytest 495 passed, 8 skipped; conformance 109 PASS on oxigraph and rdflib; verify.py ALL CHECKS PASSED; every text of every example, conformance case and lab-safety, in all three dialects, identical to the previous commit's. `sparql12` and `srl` are refused as not implemented yet (TGT-1, Implementation map) |
 | 2 | `sparql12` without triple terms: `VERSION`, runner pairing, suite under `sparql12` (TGT-1.6 to 1.9, CONF-3.17); measure the Fuseki 5.6.0 server first | not started |
 | 3 | Triple terms (TT-1): **spike, then the developer decides TT-1.9** (how TriG 1.2 is loaded); SparqlPatterns branch | not started |
 | 4 | `srl`: `_plan` into typed elements (SPARQL unchanged), `srl.py`, the order check, refusals, `[srl]` in every case, hand-written `expected.srl` (SRL-1, CONF-2.14, CONF-3.18) | not started |

@@ -293,7 +293,8 @@ expect_error = "values for srul:strategy"
 | RB-6.96–6.99 | rulebase.py:1102, 1107, 1127, 1130 |
 | RB-6.100–6.103 | expr.py:37, 39, 46, 48 |
 | RB-6.104–6.109 | expr.py:73, 76, 80, 82, 86, 136 |
-| RB-6.120–6.135 | planned (TGT-1, TT-1, SRL-1 implementation maps) |
+| RB-6.120, 6.121 | rulebase.py `check_target` |
+| RB-6.122–6.135 | planned (TGT-1, TT-1, SRL-1 implementation maps) |
 
 ## Testing
 
@@ -303,7 +304,8 @@ Conformance cases live in `validation/conformance/<case>` and are run by
 | Row | Verified by |
 |---|---|
 | RB-6.4 | `tests/test_compile.py::test_unknown_dialect_is_refused` |
-| RB-6.120–6.123 | planned: `tests/test_targets.py` (TGT-1 Testing) |
+| RB-6.120, 6.121 | `tests/test_targets.py::test_an_unknown_target_is_refused`, `::test_srl_takes_only_the_generic_dialect` |
+| RB-6.123 | planned: `tests/test_targets.py` (TGT-1 Testing) |
 | RB-6.124 | planned: conformance `triple-terms/refuse-sparql11` (TT-1 Testing) |
 | RB-6.122, 6.125–6.135 | planned: `tests/test_srl.py` and the `[srl] refuses` expectations of the conformance cases (SRL-1 Testing, CONF-3.18) |
 | RB-6.6 | `archive/refuse-undeclared-order` |

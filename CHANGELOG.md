@@ -64,6 +64,10 @@ before this file was started (2026-10-28) are not listed; the published history 
 - Conformance feature `history` and a `[history] base` key in `case.toml`; nine `history/*` cases, plus
   `assert/copy-graph` (an unconstrained predicate variable) and `nac/nac-only-resource-variable`, which had
   no case.
+- A `target` setting for the language rules compile to (TGT-1): `RuleBase(target=)`, `target` in
+  `sparqlrules.toml`, `compile --target` and `conformance --target`; the conformance report gains a `target`
+  column. Only `sparql11`, the default, is implemented: its output is unchanged, and `sparql12` and `srl` are
+  refused as not implemented yet.
 
 - Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
   its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct
@@ -129,4 +133,4 @@ before this file was started (2026-10-28) are not listed; the published history 
   file could change from one run to the next; only such rules' listings change (every example and
   conformance case compared under eight hash seeds). Results are unchanged.
 
-Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only)
+Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; a `target` setting; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only)

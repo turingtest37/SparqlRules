@@ -249,6 +249,20 @@ def load_reference(paths) -> Dataset:
 
 
 DIALECTS = ("generic", "allegrograph", "jena")
+#  TGT-1.1: the languages a rule base compiles to. Only sparql11 is implemented yet; the others are
+#  refused as not implemented until their phases land (TGT-1, Implementation map).
+TARGETS = ("sparql11", "sparql12", "srl")
+IMPLEMENTED_TARGETS = ("sparql11",)
+
+
+def check_target(target, dialect="generic") -> None:
+    """Refuse a target RuleBase does not take (RB-1.23: RB-6.120, RB-6.121), or one not implemented yet."""
+    if target not in TARGETS:
+        raise RuleError(f"unknown target {target!r}: use one of {', '.join(TARGETS)}")
+    if target == "srl" and dialect != "generic":
+        raise RuleError(f"the srl target has no dialects: dialect must be generic, not {dialect!r}")
+    if target not in IMPLEMENTED_TARGETS:
+        raise RuleError(f"target {target!r} is not implemented yet: use target sparql11")
 
 
 class RuleBase(Emitter):
@@ -260,10 +274,11 @@ class RuleBase(Emitter):
     output_prefixes: the prefixes (declared in the rule files) the compiled SPARQL may use;
     anything else is written as a full IRI. require_in_graph: refuse a pattern with no
     srul:inGraph. dialect: "allegrograph" adds the pragma that keeps AllegroGraph to the
-    compiler's join order; "jena" writes an assert as a plain INSERT, for Jena's set of quads."""
+    compiler's join order; "jena" writes an assert as a plain INSERT, for Jena's set of quads.
+    target: the language the rules compile to, one of TARGETS (TGT-1); only "sparql11" so far."""
 
     def __init__(self, paths, reference=None, *, output_prefixes=None, require_in_graph=False,
-                 dialect="generic"):
+                 dialect="generic", target="sparql11"):
         self.paths = _paths(paths)
         self.ds = Dataset()
         self.declared_prefixes = set()
@@ -279,6 +294,8 @@ class RuleBase(Emitter):
         if dialect not in DIALECTS:
             raise RuleError(f"unknown dialect {dialect!r}: use one of {', '.join(DIALECTS)}")
         self.dialect = dialect
+        check_target(target, dialect)
+        self.target = target
         keep = DEFAULT_OUTPUT_PREFIXES if output_prefixes is None else tuple(output_prefixes)
         self.prefixes = {p: str(ns) for p, ns in self.meta.namespace_manager.namespaces() if p in keep}
         self.ns = {p: ns for p, ns in self.meta.namespace_manager.namespaces() if p}

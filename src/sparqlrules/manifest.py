@@ -13,6 +13,7 @@
     output_prefixes = ["rdf", "xsd", "bill"]   # prefixes the compiled SPARQL may use
     require_in_graph = false                    # refuse a pattern with no srul:inGraph
     dialect = "generic"                         # or "allegrograph", or "jena" (Apache Jena / Fuseki)
+    target = "sparql11"                         # the language compiled to (only sparql11 so far)
     backend = "rdflib"                          # which store runs it: oxigraph, rdflib, or
                                                 # fuseki:<dataset URL> (fuseki alone: $SPARQLRULES_FUSEKI)
     listing = "examples/billing/golden/billing-compiled.rq"     # `sparqlrules compile` output, kept current
@@ -46,7 +47,7 @@ from .rulebase import RuleBase
 
 NAME = "sparqlrules.toml"
 LOCK = "sparqlrules.lock"
-SETTINGS = ("output_prefixes", "require_in_graph", "dialect", "backend")
+SETTINGS = ("output_prefixes", "require_in_graph", "dialect", "target", "backend")
 
 
 class ManifestError(RuntimeError):
@@ -62,6 +63,7 @@ class RuleSet:
     output_prefixes: list | None = None
     require_in_graph: bool = False
     dialect: str = "generic"
+    target: str = "sparql11"
     backend: str = "oxigraph"
     listing: Path | None = None
     declared_order_is_derived: bool = False
@@ -70,7 +72,7 @@ class RuleSet:
     negative: list = field(default_factory=list)
 
     def rulebase(self, paths=None, **overrides) -> RuleBase:
-        kw = {k: getattr(self, k) for k in ("output_prefixes", "require_in_graph", "dialect")}
+        kw = {k: getattr(self, k) for k in ("output_prefixes", "require_in_graph", "dialect", "target")}
         kw.update(overrides)
         return RuleBase(paths or self.rules, self.reference, **kw)
 
@@ -139,7 +141,8 @@ def load(path=None) -> Manifest:
             reference=_expand(root, merged.get("reference")),
             output_prefixes=merged.get("output_prefixes"),
             require_in_graph=merged.get("require_in_graph", False),
-            dialect=merged.get("dialect", "generic"), backend=merged.get("backend", "oxigraph"),
+            dialect=merged.get("dialect", "generic"), target=merged.get("target", "sparql11"),
+            backend=merged.get("backend", "oxigraph"),
             listing=root / merged["listing"] if "listing" in merged else None,
             declared_order_is_derived=merged.get("declared_order_is_derived", False),
             empty_interface_ok=merged.get("empty_interface_ok", []),

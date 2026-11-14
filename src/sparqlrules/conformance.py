@@ -30,7 +30,7 @@ from .backends import StoreError
 from .expr import RuleError
 from .history import History
 from .ns import AGGREGATES, ARITY
-from .rulebase import RuleBase, default_graph
+from .rulebase import RuleBase, check_target, default_graph
 from .run import Runner
 from .vocab import locate, repo_dirs
 
@@ -79,13 +79,15 @@ def find_suite(arg: str | None) -> Path:
 REPORT: list = []
 
 
-def run_case(d: Path, backend: str, dialect: str = "generic", supported=SUPPORTED) -> tuple:
+def run_case(d: Path, backend: str, dialect: str = "generic", supported=SUPPORTED,
+             target: str = "sparql11") -> tuple:
     """(status, detail): PASS, FAIL, XFAIL, XPASS or SKIP. dialect: the SPARQL the rules compile
-    to, which a backend that runs rules as updates in the store (fuseki) executes. Each call adds
-    a row to REPORT."""
-    status, detail, reference, missing, unexpected = _run_case(d, backend, dialect, supported)
-    REPORT.append({"case": _case_name(d), "backend": backend, "dialect": dialect, "reference": reference,
-                   "status": status, "detail": detail, "missing": missing, "unexpected": unexpected})
+    to, which a backend that runs rules as updates in the store (fuseki) executes. target: the
+    language they compile to (CONF-3.16). Each call adds a row to REPORT."""
+    status, detail, reference, missing, unexpected = _run_case(d, backend, dialect, supported, target)
+    REPORT.append({"case": _case_name(d), "backend": backend, "dialect": dialect, "target": target,
+                   "reference": reference, "status": status, "detail": detail, "missing": missing,
+                   "unexpected": unexpected})
     return status, detail
 
 
@@ -98,7 +100,7 @@ def _case_name(d: Path) -> str:
     return str(d)
 
 
-def _run_case(d: Path, backend: str, dialect: str, supported) -> tuple:
+def _run_case(d: Path, backend: str, dialect: str, supported, target: str = "sparql11") -> tuple:
     """(status, detail, reference, missing, unexpected), as CONF-3.13 defines them."""
     case = tomllib.loads((d / "case.toml").read_text())
     features = case.get("features", [])
@@ -117,7 +119,7 @@ def _run_case(d: Path, backend: str, dialect: str, supported) -> tuple:
     try:
         # CONF-2.13: a [history] case records, every record stamped with the run time
         history = History(case["history"]["base"], clock=lambda: now) if "history" in case else None
-        rb = RuleBase([d / "rules.trig"], dialect=dialect)
+        rb = RuleBase([d / "rules.trig"], dialect=dialect, target=target)
         if backend == "fuseki":         # a server: start each case from an empty scratch dataset
             from .backends.fuseki import scratch
             runner = Runner(rb, scratch(), history=history)
@@ -158,21 +160,21 @@ def write_report(rows: list, directory) -> Path:
     Returns the JSON file's path."""
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    rows = sorted(rows, key=lambda r: (r["case"], r["backend"], r["dialect"]))
+    rows = sorted(rows, key=lambda r: (r["case"], r["backend"], r["dialect"], r["target"]))
     out = directory / "reference-comparisons.json"
     out.write_text(json.dumps(rows, indent=1, sort_keys=True) + "\n")
     counts = {}
     for r in rows:
-        key = (r["backend"], r["dialect"], r["status"])
+        key = (r["backend"], r["dialect"], r["target"], r["status"])
         counts[key] = counts.get(key, 0) + 1
 
     def cell(v) -> str:
         return "" if v is None else str(v).replace("|", "\\|").replace("\n", " ")
 
-    columns = ("case", "backend", "dialect", "reference", "status", "missing", "unexpected", "detail")
+    columns = ("case", "backend", "dialect", "target", "reference", "status", "missing", "unexpected", "detail")
     lines = ["# Reference comparisons", "", f"{len(rows)} comparisons", "",
-             "| backend | dialect | status | count |", "|---|---|---|---|"]
-    lines += [f"| {b} | {d} | {s} | {n} |" for (b, d, s), n in sorted(counts.items())]
+             "| backend | dialect | target | status | count |", "|---|---|---|---|---|"]
+    lines += [f"| {b} | {d} | {t} | {s} | {n} |" for (b, d, t, s), n in sorted(counts.items())]
     lines += ["", "| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     lines += ["| " + " | ".join(cell(r[k]) for k in columns) + " |" for r in rows]
     (directory / "reference-comparisons.md").write_text("\n".join(lines) + "\n")
@@ -204,16 +206,18 @@ def check_shapes(suite: Path, cases: list) -> list:
     return bad
 
 
-def main(suite_arg: str | None, backends: list, dialect: str = "generic") -> int:
+def main(suite_arg: str | None, backends: list, dialect: str = "generic", target: str = "sparql11") -> int:
+    check_target(target, dialect)       # CLI-1.26: an unknown target is refused before any case runs
     suite = find_suite(suite_arg)
     cases = sorted(p.parent for p in suite.rglob("case.toml"))
     print(f"{len(cases)} cases in {suite}\n")
     failed = False
     counts = {}
     for backend in backends:
-        print(f"== {backend}" + ("" if dialect == "generic" else f", {dialect} dialect"))
+        print(f"== {backend}" + ("" if dialect == "generic" else f", {dialect} dialect")
+              + ("" if target == "sparql11" else f", {target} target"))
         for d in cases:
-            status, detail = run_case(d, backend, dialect)
+            status, detail = run_case(d, backend, dialect, target=target)
             counts[(backend, status)] = counts.get((backend, status), 0) + 1
             failed |= status in ("FAIL", "XPASS")
             print(f"  {status:5}  {d.relative_to(suite)}{'  ' + detail if detail else ''}")

@@ -119,7 +119,7 @@ pytest with one test per case and backend.
 
 ### Targets
 
-- **CONF-3.16** `[since vNEXT]` `run_case(d, backend, dialect="generic", target="sparql11")` builds the
+- **CONF-3.16** `[since vNEXT]` `run_case(d, backend, dialect="generic", supported=SUPPORTED, target="sparql11")` builds the
   rule base with `target=` (CONF-3.2, step 4); the report rows (CONF-3.13) gain a key `target`, the
   files of CONF-3.14 a `target` column after `dialect`, and their sort key (`case`, `backend`,
   `dialect`, `target`). Under `sparql11` everything else is as before.
@@ -217,7 +217,7 @@ status, detail = run_case(Path("validation/conformance/forEach/order"), "oxigrap
 | Quad display | `src/sparqlrules/conformance.py` `_show` |
 | Shapes check | `src/sparqlrules/conformance.py` `check_shapes` |
 | Suite run, summary | `src/sparqlrules/conformance.py` `main` |
-| CLI options | `src/sparqlrules/cli.py:44–57` |
+| CLI options | `src/sparqlrules/cli.py:46–61` |
 | pytest | `tests/test_conformance.py`; the session report: `tests/conftest.py` `pytest_sessionfinish` (CONF-3.15) |
 
 ## Testing
@@ -227,7 +227,7 @@ status, detail = run_case(Path("validation/conformance/forEach/order"), "oxigrap
 of their own. Behaviour stated above for those paths was confirmed on 2026-10-29 by running
 `run_case` on modified copies of cases in a scratch directory (not in the repository).
 
-- CONF-3.13, CONF-3.14: `tests/test_report.py`. CONF-3.15: the pytest run itself (the report in
+- CONF-3.13, CONF-3.14, CONF-3.16 (the `target` key and column): `tests/test_report.py`. CONF-3.15: the pytest run itself (the report in
   `build/reports/`); no test asserts the file's presence.
 
 ## Suspected bugs

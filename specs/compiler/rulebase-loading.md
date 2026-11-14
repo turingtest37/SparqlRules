@@ -249,7 +249,7 @@ implements on a rule; it would be ignored`.
 | RB-1.18 | rulebase.py:147–188 | `Rule` |
 | RB-1.19 | rulebase.py:345–354 | `ordered`, `uses_graphs` |
 | RB-1.20 | rulebase.py:608–620 | `is_var`, `term` |
-| RB-1.23 | planned | `TARGETS`, `RuleBase.__init__` |
+| RB-1.23 | rulebase.py `TARGETS`, `check_target` | `RuleBase.__init__` |
 
 ## Testing
 
@@ -274,7 +274,7 @@ implements on a rule; it would be ignored`.
 | RB-1.18 | indirectly; `tests/test_compile.py::test_a_minted_graph_is_read_with_a_check_and_written_without_one` (`minted`, `verified`) |
 | RB-1.19 | `uses_graphs`: indirectly through the rdflib backend tests; `ordered`: none |
 | RB-1.20 | `tests/test_compile.py::test_rewrite_keeps_the_interface_and_its_graph` (prefixed output) |
-| RB-1.23 | planned: `tests/test_targets.py` (TGT-1 Testing) |
+| RB-1.23 | `tests/test_targets.py` (TGT-1 Testing) |
 
 ## Suspected bugs
 

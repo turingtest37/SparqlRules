@@ -27,9 +27,11 @@ def test_a_result_case_records_its_comparison(rows):
     status, detail = run_case(case, "oxigraph")
     assert len(rows) == 1
     row = rows[0]
-    assert set(row) == {"case", "backend", "dialect", "reference", "status", "detail", "missing", "unexpected"}
+    assert set(row) == {"case", "backend", "dialect", "target", "reference", "status", "detail", "missing",
+                        "unexpected"}
     assert row["case"] == case.relative_to(SUITE).as_posix()
-    assert (row["backend"], row["dialect"], row["reference"]) == ("oxigraph", "generic", "expected.trig")
+    assert (row["backend"], row["dialect"], row["target"], row["reference"]) == \
+        ("oxigraph", "generic", "sparql11", "expected.trig")
     assert (row["status"], row["detail"]) == (status, detail) == ("PASS", "")
     assert (row["missing"], row["unexpected"]) == (0, 0)
 
@@ -57,18 +59,24 @@ def test_a_wrong_result_counts_the_differences(rows, tmp_path):
 
 
 def test_write_report_writes_sorted_json_and_markdown(tmp_path):
-    """CONF-3.14: both files, rows sorted by case, backend, dialect; counts per backend, dialect, status."""
+    """CONF-3.14, CONF-3.16: both files, rows sorted by case, backend, dialect, target; counts per backend,
+    dialect, target, status."""
     data = [
-        {"case": "b/x", "backend": "rdflib", "dialect": "generic", "reference": "expected.trig", "status": "FAIL",
-         "detail": "missing a | b", "missing": 1, "unexpected": 0},
-        {"case": "a/y", "backend": "oxigraph", "dialect": "generic", "reference": None, "status": "SKIP",
-         "detail": "needs x", "missing": None, "unexpected": None},
+        {"case": "b/x", "backend": "rdflib", "dialect": "generic", "target": "sparql11", "reference": "expected.trig",
+         "status": "FAIL", "detail": "missing a | b", "missing": 1, "unexpected": 0},
+        {"case": "a/y", "backend": "oxigraph", "dialect": "generic", "target": "sparql12", "reference": None,
+         "status": "SKIP", "detail": "needs x", "missing": None, "unexpected": None},
+        {"case": "a/y", "backend": "oxigraph", "dialect": "generic", "target": "sparql11", "reference": None,
+         "status": "SKIP", "detail": "needs x", "missing": None, "unexpected": None},
     ]
     out = write_report(data, tmp_path / "r" / "s")
     assert out == tmp_path / "r" / "s" / "reference-comparisons.json"
-    assert [r["case"] for r in json.loads(out.read_text())] == ["a/y", "b/x"]
+    assert [(r["case"], r["target"]) for r in json.loads(out.read_text())] == \
+        [("a/y", "sparql11"), ("a/y", "sparql12"), ("b/x", "sparql11")]
     md = (out.parent / "reference-comparisons.md").read_text().splitlines()
-    assert md[:3] == ["# Reference comparisons", "", "2 comparisons"]
-    assert "| oxigraph | generic | SKIP | 1 |" in md and "| rdflib | generic | FAIL | 1 |" in md
-    assert "| b/x | rdflib | generic | expected.trig | FAIL | 1 | 0 | missing a \\| b |" in md
+    assert md[:3] == ["# Reference comparisons", "", "3 comparisons"]
+    assert "| backend | dialect | target | status | count |" in md
+    assert "| oxigraph | generic | sparql11 | SKIP | 1 |" in md and "| oxigraph | generic | sparql12 | SKIP | 1 |" in md
+    assert "| rdflib | generic | sparql11 | FAIL | 1 |" in md
+    assert "| b/x | rdflib | generic | sparql11 | expected.trig | FAIL | 1 | 0 | missing a \\| b |" in md
 
