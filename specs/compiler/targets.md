@@ -71,9 +71,9 @@ compile-only for now, because no SPARQL-RL engine is available to run it.
   - **rdflib** cannot parse any SPARQL 1.2 syntax: rdflib 7.6.0 rejects `VERSION` in queries and updates,
     the 1.2 built-ins and triple terms (measured 2026-11-13). `Runner` therefore refuses an rdflib
     backend for a `sparql12` rule base when it is constructed, before any step runs (TGT-1-E2).
-  - **fuseki** is accepted. The Jena 5.6.0 ARQ engine accepts `VERSION` and triple terms (measured
-    2026-11-13 with its command line, not a Fuseki server). Before `sparql12` runs on Fuseki in the
-    suite, the Fuseki 5.6.0 server is measured and the result recorded in BE-3.
+  - **fuseki** is accepted. A Fuseki 5.6.0 server (in memory, `--mem --update`) runs `VERSION` in
+    queries sent by POST or GET and in updates, including a `VERSION` line after a `;`, which is how the
+    backend joins compiled updates into one request (BE-3.16; measured 2026-11-14).
 
 ### `srl`
 

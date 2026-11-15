@@ -72,8 +72,9 @@ files, cannot parse TriG 1.2. Everything else in this file is decided.
   - **oxigraph** stores them (measured 2026-11-13: `INSERT DATA` with a triple term).
   - **rdflib** is refused for a `sparql12` rule base anyway (TGT-1-E2).
   - **fuseki:** a SPARQL 1.2 JSON result of type `triple` is read as a triple term, where BE-3.5 refuses
-    it today (BE-3-E5). This is a `[changed vNEXT]` of BE-3.5 in the commit that implements it, after
-    the format is measured on Fuseki 5.6.0.
+    it today (BE-3-E5). This is a `[changed vNEXT]` of BE-3.5 in the commit that implements it. The
+    format was measured on a Fuseki 5.6.0 server on 2026-11-14 (BE-3.16). The N-Quads `dataset()`
+    downloads hold `<<( … )>>`, which rdflib cannot parse: TT-1.9 covers them.
   - The history (RUN-4) records such quads like any other.
 
 ### Open: how rule files with triple terms are read
@@ -84,7 +85,9 @@ files, cannot parse TriG 1.2. Everything else in this file is decided.
   - reference data (RB-1.6);
   - conformance inputs and expected results (CONF-3.3);
   - SHACL validation, since pyshacl works on rdflib graphs (VAL-5);
-  - `validation/verify.py`.
+  - `validation/verify.py`;
+  - the Fuseki backend's `dataset()` and `default_graph()`, which parse the server's N-Quads (BE-3.14,
+    BE-3.16).
 
   pyoxigraph 0.5.12 and Jena 5.6.0 parse it (measured). Before TT-1.1 to TT-1.8 are implemented, a
   spike answers two questions:

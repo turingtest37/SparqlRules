@@ -42,7 +42,7 @@ Specifications, Errors and warnings, Usage, Implementation map, Testing, Suspect
 | | [`construct-and-archive.md`](runtime/construct-and-archive.md) | RUN-3 | Construct clearing, archive steps | 8 |
 | | [`backend-interface.md`](runtime/backend-interface.md) | BE-1 | the backend interface, selection, target pairing, measured differences | 18 |
 | | [`local-backends.md`](runtime/local-backends.md) | BE-2 | oxigraph and rdflib backends | 14 |
-| | [`fuseki-backend.md`](runtime/fuseki-backend.md) | BE-3 | the Fuseki backend over HTTP | 15 |
+| | [`fuseki-backend.md`](runtime/fuseki-backend.md) | BE-3 | the Fuseki backend over HTTP | 16 |
 | | [`history.md`](runtime/history.md) | RUN-4 | the opt-in record of every change a run makes, reading it, revert, rollback | 22 |
 | `cli/` | [`1-command-line.md`](cli/1-command-line.md) | CLI-1 | the `sparqlrules` command, `compile`, `pin`, `vocab`, `conformance`, `--target` | 27 |
 | | [`2-check.md`](cli/2-check.md) | CLI-2 | `check` and `golden` | 21 |

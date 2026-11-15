@@ -152,7 +152,10 @@ repeated.
   - two adjacent rows with equal tuples raise RB-6.97.
 
   `items(g)` runs `item_query()` on an rdflib graph or dataset with `initNs=self.ns` and
-  returns the sorted rows as `{"?var": term}`.
+  returns the sorted rows as `{"?var": term}`. [changed vNEXT: it runs `item_query(version=False)`,
+  the text without the `VERSION` line of EMIT-2.18, since rdflib parses no SPARQL 1.2 (TGT-1.9); under
+  `sparql11` the two texts are the same] `item_query(version=True)` is the text with the prologue of
+  EMIT-2.2/2.18.
 - **RB-4.21** [since v0.1.0] `normalize_item(item)`:
   - `None` or `{}` gives `{}`;
   - a key without `?` gets one;

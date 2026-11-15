@@ -272,6 +272,9 @@ the retrofit baseline (version 0.1.0).
 - **EMIT-2.18** [since vNEXT] **The version line.** Under `target="sparql12"`, `prologue()` returns first
   the line `VERSION "1.2"` when some pattern of the rule base holds a triple term (TT-1), else
   `VERSION "1.2-basic"`; then the PREFIX lines and the allegrograph lines as EMIT-2.2 says (TGT-1.6).
+  `prologue(version=False)` leaves the version line out, for a query run by rdflib (RB-4.20). Until
+  TT-1.9 is decided, no rule file can hold a triple term (RB-6.3), so the line is always
+  `VERSION "1.2-basic"`.
   Under `sparql11` it returns exactly what EMIT-2.2 says (TGT-1.5). Under `srl`, the SPARQL texts of this
   file are not written (TGT-1.10); the SPARQL-RL document is specified in SRL-1.
 

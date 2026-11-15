@@ -38,7 +38,7 @@ description: What SparqlRules knows about SPARQL 1.1 and 1.2 semantics, SPARQL 1
 ### SPARQL 1.2 and RDF 1.2 (measured 2026-11-13)
 
 Jena here is the Jena 5.6.0 command line (`~/apache-jena-5.6.0/bin`: `riot`, `arq`, `update`), the engine
-Fuseki 5.6.0 runs, **not** a Fuseki server; measure the server before relying on it (TGT-1, TT-1).
+Fuseki 5.6.0 runs, **not** a Fuseki server; the server is measured below the table.
 
 | Fact | oxigraph 0.5.12 | rdflib 7.6.0 | Jena 5.6.0 ARQ (CLI) |
 |---|---|---|---|
@@ -50,6 +50,16 @@ Fuseki 5.6.0 runs, **not** a Fuseki server; measure the server before relying on
 | a triple-term pattern `?s ?p <<( ?a ?b ?c )>>` | matches | **parse error** | matches |
 | `INSERT DATA` with a triple term | stores it | — | stores it |
 | `<< ?a ?b ?c ~ ?r >> ?p ?o` | — | — | expands to `?r rdf:reifies <<( ?a ?b ?c )>> . ?r ?p ?o`, so `?p` also matches `rdf:reifies` itself: one reifier gives two rows |
+
+**The Fuseki 5.6.0 server** (`fuseki-server.jar`, `FusekiServerCmd --mem --update /ds`), measured
+2026-11-14 over HTTP (BE-3.16):
+- `VERSION "1.2-basic"` runs in a query (POST and GET) and an update, also after the `PREFIX` lines, and
+  in each of two updates joined by `;` in one request (how `flush` batches compiled updates);
+- `VERSION "9.9"` runs: the server does not check the label either;
+- `INSERT DATA` with a triple term stores it. In SPARQL JSON results a triple term is
+  `{"type": "triple", "value": {"subject": {…}, "predicate": {…}, "object": {…}}}` (components in the
+  usual JSON term form); in XML results `<triple><subject>…</subject>…</triple>`; in the graph store's
+  N-Quads `<<( s p o )>>`, which rdflib 7.6.0 cannot parse.
 
 So a rule file with a triple term cannot be loaded by `RuleBase` today (it parses with rdflib), nor
 validated by pyshacl, nor compared by `conformance.quads` (TT-1). The SPARQL 1.2 labels

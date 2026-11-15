@@ -117,6 +117,25 @@ and from `tests/test_fuseki.py`.
   changes nothing); the generic dialect's `NOT EXISTS`/unpivot form also works. The test suite
   runs fuseki in both (`tests/test_conformance.py`, `RUNS`).
 
+### Targets
+
+- **BE-3.16** [since vNEXT] **SPARQL 1.2 text.** Under the `sparql12` target (TGT-1) every compiled
+  text starts with a `VERSION` line (EMIT-2.18), and the backend sends it as is. `flush` joins queued
+  updates with `" ;\n"`, so a request holds one `VERSION` line per update, each after a `;`; SPARQL 1.2
+  allows that, since every update in a request may start with its own prologue
+  (`w3c-sparql12-update.html`). Measured on a Fuseki 5.6.0 server (`--mem --update`), 2026-11-14:
+  - a query starting `VERSION "1.2-basic"`, sent by POST or GET, runs; so does one with `VERSION` after
+    its `PREFIX` lines;
+  - an update starting `VERSION "1.2-basic"` runs, and so do two updates joined by `;`, each with its
+    own `VERSION` and `PREFIX` lines;
+  - the label is not checked: `VERSION "9.9"` runs, in a query and in an update;
+  - triple terms, for TT-1.8: `INSERT DATA` with `<<( … )>>` stores them; a query returns one in
+    SPARQL JSON results as `{"type": "triple", "value": {"subject": …, "predicate": …, "object": …}}`,
+    each component in the usual JSON term form (a language literal as `"xml:lang"`), and in XML results
+    as `<triple><subject>…</subject><predicate>…</predicate><object>…</object></triple>`; the graph
+    store protocol returns them in N-Quads as `<<( s p o )>>`, which rdflib 7.6.0 cannot parse, so
+    `dataset()` and `default_graph()` (BE-3.14) need TT-1.9's decision too.
+
 ## Specifications
 
 | Constant | Value |
@@ -181,6 +200,7 @@ run.run()            # updates queued, sent in requests of up to 100, flushed at
 | BE-3.13 | `src/sparqlrules/backends/fuseki.py`; `base.py` | `drop_all`; `Backend.clear`, `copy` | 272–276; 31–37 |
 | BE-3.14 | `src/sparqlrules/backends/fuseki.py` | `default_graph`, `dataset` | 278–286 |
 | BE-3.15 | `src/sparqlrules/emit.py`; `tests/test_conformance.py` | `Emitter._insert`; `RUNS` | 369–378; 16 |
+| BE-3.16 | `src/sparqlrules/backends/fuseki.py` (unchanged: the text is sent as is) | `flush` | |
 
 ## Testing
 
@@ -205,6 +225,7 @@ of the suite) only then. In this retrofit's run (294 passed, 8 skipped) none ran
 | BE-3.13 | via `scratch()` in every fuseki test; clear/copy via conformance `construct/*`, `archive/*` |
 | BE-3.14 | `tests/test_fuseki.py::test_terms_survive_the_round_trip` (`default_graph`), conformance (`dataset`) |
 | BE-3.15 | `tests/test_conformance.py` (fuseki × generic, jena) |
+| BE-3.16 | planned: `tests/test_fuseki.py::test_sparql12_updates_go_in_one_request`; the suite under `sparql12` on fuseki (CONF-3.17). The triple-term facts: measured only (TT-1.8 will test them) |
 | BE-3-E6 | **no test**; BE-3-E7: `tests/test_fuseki.py::test_make_backend_takes_the_url` |
 
 ## Suspected bugs

@@ -120,7 +120,7 @@ that can change results. The individual backends are BE-2 (oxigraph, rdflib) and
   against the backend when `Runner` is constructed: an `srl` rule base is refused whatever the backend
   (TGT-1-E1), and a `sparql12` rule base is refused on rdflib, given by name or as an `RdflibBackend`
   instance (TGT-1-E2), because rdflib 7.6.0 parses no SPARQL 1.2 (measured 2026-11-13). oxigraph and
-  fuseki run `sparql12` (TGT-1.9; Fuseki to be measured as a server before its suite runs, BE-3).
+  fuseki run `sparql12` (TGT-1.9; the Fuseki 5.6.0 server measured 2026-11-14, BE-3.16).
 
 ## Specifications
 
