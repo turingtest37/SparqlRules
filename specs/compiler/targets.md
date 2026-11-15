@@ -158,7 +158,8 @@ print(rb.listing())          # starts: VERSION "1.2-basic"
 
 ## Implementation map
 
-TGT-1.1 to 1.5 are implemented (Phase 1, 2026-11-14). The rest is planned.
+TGT-1.1 to 1.5 are implemented (Phase 1, 2026-11-14), and TGT-1.6 to 1.9 (Phase 2, 2026-11-14). The
+rest is planned.
 
 | ID | File | Symbol |
 |---|---|---|
@@ -166,16 +167,17 @@ TGT-1.1 to 1.5 are implemented (Phase 1, 2026-11-14). The rest is planned.
 | TGT-1.3 | `src/sparqlrules/manifest.py` | `SETTINGS`, `RuleSet.target`, `RuleSet.rulebase`, `load` |
 | TGT-1.4 | `src/sparqlrules/cli.py`, `conformance.py` | `main`, `conformance.main`, `run_case` |
 | TGT-1.5 | (nothing reads the target yet, so the text is unchanged) | |
-| TGT-1.6, 1.7 | planned: `src/sparqlrules/emit.py` | `Emitter.prologue` |
-| TGT-1.9, 1.12 | planned: `src/sparqlrules/run.py` | `Runner.__init__` |
+| TGT-1.6, 1.7 | `src/sparqlrules/emit.py`, `rulebase.py` | `Emitter.prologue`; `item_query`, `items` (RB-4.20) |
+| TGT-1.8 | `tests/test_conformance.py`, `src/sparqlrules/conformance.py` | `RUNS`; `_run_case` (the rdflib SKIP) |
+| TGT-1.9 | `src/sparqlrules/run.py` | `Runner.__init__` (TGT-1-E2) |
+| TGT-1.12 | planned: `src/sparqlrules/run.py` | `Runner.__init__` (TGT-1-E1) |
 | TGT-1.10, 1.11 | planned: `src/sparqlrules/srl.py` (new), `rulebase.py` | the SPARQL-RL writer and checks (SRL-1) |
 
-**Until their phases land, `sparql12` and `srl` are refused.** After RB-6.120 and RB-6.121, `check_target`
-refuses a target not in `IMPLEMENTED_TARGETS` (today `("sparql11",)`) with the `RuleError`
+**Until its phase lands, `srl` is refused.** After RB-6.120 and RB-6.121, `check_target` refuses a target
+not in `IMPLEMENTED_TARGETS` (today `("sparql11", "sparql12")`) with the `RuleError`
 `target '<t>' is not implemented yet: use target sparql11`. The same check runs at the start of
-`conformance.main` (CLI-1.26). This is a state of the feature branch, never released: `sparql12` is
-added to `IMPLEMENTED_TARGETS` with TGT-1.6 to 1.9 (Phase 2), `srl` with SRL-1 (Phase 4), and the
-refusal is removed with the last of them.
+`conformance.main` (CLI-1.26). This is a state of the feature branch, never released: `srl` is added
+to `IMPLEMENTED_TARGETS` with SRL-1 (Phase 4), and the refusal is removed then.
 
 ## Testing
 
@@ -183,12 +185,13 @@ Planned, in `tests/test_targets.py`, each test citing its IDs (R-3):
 
 | ID | Test | Reference |
 |---|---|---|
-| TGT-1.1, 1.2 | `test_targets`, `test_an_unknown_target_is_refused`, `test_srl_takes_only_the_generic_dialect`, `test_the_dialect_is_checked_before_the_target`; the interim refusal: `test_the_other_targets_are_not_implemented_yet` | A |
+| TGT-1.1, 1.2 | `test_targets`, `test_an_unknown_target_is_refused`, `test_srl_takes_only_the_generic_dialect`, `test_the_dialect_is_checked_before_the_target`; the interim refusal: `test_srl_is_not_implemented_yet` | A |
 | TGT-1.3, 1.4 | `test_a_manifest_without_target_compiles_to_sparql11`, `test_a_manifest_target_reaches_the_rule_base`, `test_an_override_wins_over_the_manifest`, `test_compile_target_*`, `test_compile_srl_refuses_script_and_item`, `test_conformance_refuses_an_unknown_target_before_any_case` | A |
 | TGT-1.5 | `test_sparql11_writes_what_no_target_writes`: for every example and dialect, every text (`listing`, `prologue`, `compile` with and without prologue, `select`, `construct`, `archive_text`, `script` or `item_query`) with `target="sparql11"` equals that with no target, and holds no `VERSION` | A (default vs explicit; that the text equals the previous version's is checked by a diff, since this repository keeps no golden files: on 2026-11-14 every such text of every example, every conformance case and lab-safety, in all three dialects, was identical before and after Phase 1) |
-| TGT-1.6, 1.7 | under `sparql12`, every text starts with `VERSION "1.2-basic"`, and with that line removed equals the `sparql11` text; a rule base with a triple term gives `"1.2"` | A |
-| TGT-1.8 | the conformance suite under `sparql12` on oxigraph (and Fuseki when set) | H |
-| TGT-1.9, 1.12 | `Runner` refuses `srl` (E1) and rdflib under `sparql12` (E2) | A |
+| TGT-1.6, 1.7 | `test_sparql12_is_sparql11_announced_as_1_2_basic` (every example, every dialect: one `VERSION "1.2-basic"` line in each text with a prologue, before its PREFIX lines, after comments only; with it removed, every text is the `sparql11` text), `test_compile_target_sparql12`, `test_items_under_sparql12_run_on_rdflib`; a rule base with a triple term giving `"1.2"`: planned with TT-1 | A |
+| TGT-1.8 | `tests/test_conformance.py::test_case[*-oxigraph-sparql12]`, `[*-fuseki-sparql12]` (Fuseki when set): on 2026-11-14, 109 PASS on oxigraph and on a Fuseki 5.6.0 server, and 109 PASS on Fuseki with the `jena` dialect by `sparqlrules conformance` | H |
+| TGT-1.9 | `test_the_runner_refuses_rdflib_under_sparql12` (E2), `test_oxigraph_parses_every_sparql12_request`, `test_conformance_target_sparql12` (the rdflib SKIP); `tests/test_fuseki.py::test_sparql12_updates_go_in_one_request` | A |
+| TGT-1.12 | planned: `Runner` refuses `srl` (E1) | A |
 | TGT-1.10 | under `srl` each SPARQL-only method raises RB-6.123 | A |
 | TGT-1.11 | SRL-1's tests | see SRL-1 |
 

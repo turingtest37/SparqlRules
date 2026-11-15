@@ -1,15 +1,20 @@
-"""Compile targets: TGT-1 (specs/compiler/targets.md), RB-1.23, RB-6.120, RB-6.121, APP-3.18, CLI-1.25,
-CLI-1.26, CONF-3.16.
+"""Compile targets: TGT-1 (specs/compiler/targets.md), RB-1.23, RB-4.20, RB-6.120, RB-6.121, APP-3.18,
+EMIT-2.18, BE-1.18, CLI-1.25, CLI-1.26, CONF-3.16, CONF-3.17.
 
-Only sparql11 is implemented so far; sparql12 and srl are refused as not implemented yet (TGT-1,
-Implementation map). The reference for TGT-1.5 is the text the same rule base gives with no target.
+srl is refused as not implemented yet (TGT-1, Implementation map). The reference for TGT-1.5 is the
+text the same rule base gives with no target; for TGT-1.6 and 1.7, the sparql11 text.
 """
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 
-from sparqlrules import RuleBase, RuleError
+from pyoxigraph import Store
+from rdflib import Dataset
+
+from sparqlrules import RuleBase, RuleError, Runner
+from sparqlrules.backends.oxigraph import OxigraphBackend
+from sparqlrules.backends.rdflib_ import RdflibBackend
 from sparqlrules.cli import main
 from sparqlrules.manifest import load
 from sparqlrules.rulebase import DIALECTS, TARGETS
@@ -48,19 +53,19 @@ def test_the_dialect_is_checked_before_the_target():
         RuleBase([RULE], dialect="x", target="y")
 
 
-@pytest.mark.parametrize("target", ["sparql12", "srl"])
-def test_the_other_targets_are_not_implemented_yet(target):
-    """TGT-1, Implementation map: refused until their phases land."""
+def test_srl_is_not_implemented_yet():
+    """TGT-1, Implementation map: refused until its phase lands."""
     with pytest.raises(RuleError) as e:
-        RuleBase([RULE], target=target)
-    assert str(e.value) == f"target {target!r} is not implemented yet: use target sparql11"
+        RuleBase([RULE], target="srl")
+    assert str(e.value) == "target 'srl' is not implemented yet: use target sparql11"
 
 
 def texts(rb) -> list:
     """Every text the rule base writes (TGT-1.5)."""
     out = [rb.listing(), rb.prologue()]
     for r in rb.rules:
-        out += [rb.compile(r), rb.compile(r, prologue=False), rb.select(r)]
+        query, projection = rb.select(r)
+        out += [rb.compile(r), rb.compile(r, prologue=False), query, " ".join(projection)]
         try:
             out.append(rb.construct(r))
         except RuleError as e:          # a rule CONSTRUCT cannot express: the refusal is the text
@@ -105,9 +110,9 @@ def test_a_manifest_target_reaches_the_rule_base(tmp_path):
     with pytest.raises(RuleError, match="^unknown target 'bogus'"):
         rs.rulebase()
     rs = load(app(tmp_path, defaults='target = "sparql12"')).ruleset()
-    assert rs.target == "sparql12"
-    with pytest.raises(RuleError, match="^target 'sparql12' is not implemented yet"):
-        rs.rulebase()
+    assert rs.target == "sparql12" and rs.rulebase().target == "sparql12"
+    rs = load(app(tmp_path, defaults='target = "sparql12"', ruleset='target = "sparql11"')).ruleset()
+    assert rs.target == "sparql11"
 
 
 def test_an_override_wins_over_the_manifest(tmp_path):
@@ -156,3 +161,98 @@ def test_conformance_refuses_an_unknown_target_before_any_case(tmp_path, capsys)
     """CLI-1.26: refused up front, nothing run."""
     code, out, err = run(["conformance", str(tmp_path), "--target", "sparql13"], capsys)
     assert (code, out, err) == (2, "", "sparqlrules: unknown target 'sparql13': use one of sparql11, sparql12, srl\n")
+
+
+# -- sparql12 ------------------------------------------------------------------------------------
+
+VERSION = 'VERSION "1.2-basic"\n'
+
+
+def prologued(rb) -> list:
+    """The texts that carry the prologue (TGT-1.6), each once."""
+    out = [rb.listing(), rb.prologue()]
+    for r in rb.rules:
+        out += [rb.compile(r), rb.select(r)[0]]
+    if rb.for_each is None:
+        out.append(rb.script({}, unroll=2, now=NOW))
+    else:
+        out.append(rb.item_query())
+    out.append(rb.request([rb.compile(r, prologue=False) for r in rb.rules]))
+    return out
+
+
+@pytest.mark.parametrize("dialect", DIALECTS)
+@pytest.mark.parametrize("name", COMPILES)
+def test_sparql12_is_sparql11_announced_as_1_2_basic(name, dialect):
+    """TGT-1.6, TGT-1.7, EMIT-2.18: every text with a prologue has one VERSION "1.2-basic" line, before
+    every PREFIX line (and the allegrograph lines); with it removed, the text is the sparql11 text.
+    Texts without a prologue are the same in both."""
+    old = RuleBase([EXAMPLES / name], dialect=dialect)
+    new = RuleBase([EXAMPLES / name], dialect=dialect, target="sparql12")
+    for text in prologued(new):
+        assert text.count(VERSION) == 1 and text.count("VERSION") == 1
+        assert text.index(VERSION) < text.index("PREFIX ")
+        lines = text.splitlines()
+        assert all(not line.strip() or line.startswith("#") for line in lines[:lines.index(VERSION.strip())])
+    assert [t.replace(VERSION, "", 1) for t in texts(new)] == texts(old)
+    assert new.prologue(version=False) == old.prologue()
+    assert [new.compile(r, prologue=False) for r in new.rules] == [old.compile(r, prologue=False) for r in old.rules]
+
+
+@pytest.mark.parametrize("name", COMPILES)
+def test_oxigraph_parses_every_sparql12_request(name):
+    """TGT-1.9: oxigraph runs sparql12 text; here each listing and script as one update request."""
+    rb = RuleBase([EXAMPLES / name], target="sparql12")
+    Store().update(rb.listing())
+    if rb.for_each is None:
+        Store().update(rb.script({}, unroll=2, now=NOW))
+    else:
+        list(Store().query(rb.item_query()))
+
+
+def test_items_under_sparql12_run_on_rdflib():
+    """RB-4.20: items(g) leaves the VERSION line out, so rdflib can run it, and finds what sparql11 finds."""
+    name = EXAMPLES / "example_for_each_rule_set.trig"
+    old, new = RuleBase([name]), RuleBase([name], target="sparql12")
+    assert new.item_query().startswith(VERSION) and new.item_query(version=False) == old.item_query()
+    g = Dataset()
+    g.parse(str(name), format="trig")
+    assert new.items(g) == old.items(g)
+
+
+def test_the_runner_refuses_rdflib_under_sparql12():
+    """TGT-1.9, TGT-1-E2, BE-1.18: by name or instance, when the Runner is built; oxigraph is accepted,
+    and rdflib under sparql11."""
+    rb = RuleBase([RULE], target="sparql12")
+    message = "the rdflib backend reads SPARQL 1.1 only; run target sparql12 on oxigraph or fuseki"
+    for backend in ("rdflib", RdflibBackend(None)):
+        with pytest.raises(RuleError) as e:
+            Runner(rb, backend)
+        assert str(e.value) == message
+    Runner(rb, "oxigraph")
+    Runner(rb, OxigraphBackend(None))
+    Runner(RuleBase([RULE]), "rdflib")
+
+
+def test_compile_target_sparql12(tmp_path, capsys):
+    """CLI-1.25: compile --target sparql12 prints the listing announced as 1.2-basic."""
+    m = str(app(tmp_path))
+    _, plain, _ = run(["-C", m, "compile"], capsys)
+    code, out, err = run(["-C", m, "compile", "--target", "sparql12"], capsys)
+    assert (code, err) == (0, "") and out.count(VERSION) == 1 and out.replace(VERSION, "", 1) == plain
+
+
+def test_conformance_target_sparql12(tmp_path, capsys, monkeypatch):
+    """CLI-1.26, CONF-3.17: the heading names the target, and rdflib is SKIP for every case."""
+    from sparqlrules import conformance
+    suite = Path(__file__).resolve().parent.parent / "validation" / "conformance"
+    case = tmp_path / "conformance" / "assert" / "basic"
+    case.mkdir(parents=True)
+    for f in (suite / "assert" / "basic").iterdir():
+        (case / f.name).write_bytes(f.read_bytes())
+    monkeypatch.setattr(conformance, "check_shapes", lambda suite, cases: [])
+    code, out, err = run(["conformance", str(tmp_path / "conformance"), "--target", "sparql12",
+                          "--backend", "oxigraph", "--backend", "rdflib"], capsys)
+    assert code == 0 and err == ""
+    assert "== oxigraph, sparql12 target\n  PASS   assert/basic\n" in out
+    assert "== rdflib, sparql12 target\n  SKIP   assert/basic  the rdflib backend reads SPARQL 1.1 only\n" in out

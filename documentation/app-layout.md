@@ -71,6 +71,9 @@ most often needed:
 - `dialect = "jena"` and `backend = "fuseki:<dataset URL>"`: for rules that run on Apache Jena
   Fuseki. The dialect writes each assert as a plain INSERT, which Jena runs several times
   faster; the backend runs the rules in the server.
+- `target = "sparql12"` (unreleased): the compiled text announces SPARQL 1.2
+  (`VERSION "1.2-basic"`) and is otherwise today's SPARQL 1.1 text. It runs on oxigraph and
+  Fuseki; the rdflib backend reads SPARQL 1.1 only and is refused. The default is `"sparql11"`.
 - `declared_order_is_derived`: the rule set's order must be the one derived from the
   dependencies.
 - `[[ruleset.golden]]`: any other generated file, given as a command whose output is kept.

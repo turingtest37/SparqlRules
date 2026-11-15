@@ -463,7 +463,7 @@ CLEAR SILENT GRAPH <http://example.org/shop/graph/prices> ;
 | ID | File | Symbol (lines) |
 |---|---|---|
 | EMIT-2.1 | `src/sparqlrules/rulebase.py` | `DIALECTS` (239), `RuleBase.__init__` (267–269) |
-| EMIT-2.2 | `src/sparqlrules/emit.py`, `rulebase.py` | `Emitter.prologue` (41–48); `DEFAULT_OUTPUT_PREFIXES` (47), `self.prefixes` (270–271) |
+| EMIT-2.2 | `src/sparqlrules/emit.py`, `rulebase.py` | `Emitter.prologue` (41–51); `DEFAULT_OUTPUT_PREFIXES` (47), `self.prefixes` (270–271) |
 | EMIT-2.3 | `src/sparqlrules/emit.py` | `Emitter.compile` (310–324); `RuleBase._q_any` (rulebase.py 489–494) |
 | EMIT-2.4, 2.5, 2.6 | `src/sparqlrules/emit.py` | `Emitter._insert` (369–404) |
 | EMIT-2.7 | `src/sparqlrules/emit.py` | `Emitter.rewrite_templates` (293–308), `Emitter._rewrite` (360–367) |
@@ -475,7 +475,7 @@ CLEAR SILENT GRAPH <http://example.org/shop/graph/prices> ;
 | EMIT-2.13 | `src/sparqlrules/cli.py` | `main`, the `compile` branch (65–77) |
 | EMIT-2.14 | `src/sparqlrules/emit.py` | `Emitter.destination` (464–471) |
 | EMIT-2.15 | `src/sparqlrules/run.py` | `Runner._apply` (127–178), `Runner._text` (211–221) |
-| EMIT-2.18 | `src/sparqlrules/emit.py` | planned: `Emitter.prologue` |
+| EMIT-2.18 | `src/sparqlrules/emit.py` | `Emitter.prologue` (41–51) |
 
 ## Testing
 
@@ -498,7 +498,7 @@ CLEAR SILENT GRAPH <http://example.org/shop/graph/prices> ;
 | EMIT-2.16 | conformance `multiConstruct/*`; `test_two_construct_patterns_in_one_graph_compile_as_one`; one construct pattern's text unchanged: every example and conformance rule compiled on `develop` `ade8489` and on the branch, all three dialects, identical (2026-11-26, by hand, not a test) |
 | EMIT-2.17 | conformance `multiConstruct/*` on Fuseki, generic dialect; on oxigraph with `updates_in_store=True` (`test_multi_construct_generic_update_in_store`); `test_multi_graph_generic_text_shape`; RUN-2.8's sum: `test_in_store_count_sums_every_graph` |
 | EMIT-2.15 | `test_assert_in_store_counts_only_new_triples`; conformance on Fuseki; specified and tested with the runtime |
-| EMIT-2.18 | planned: `tests/test_targets.py` (TGT-1.6, 1.7) |
+| EMIT-2.18 | `tests/test_targets.py::test_sparql12_is_sparql11_announced_as_1_2_basic`, `::test_sparql11_writes_what_no_target_writes` |
 
 No independent reference exists for the update text: the only references are the conformance
 suite's `expected.trig`, reached through the text only on Fuseki.

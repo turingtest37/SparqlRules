@@ -227,7 +227,9 @@ status, detail = run_case(Path("validation/conformance/forEach/order"), "oxigrap
 of their own. Behaviour stated above for those paths was confirmed on 2026-10-29 by running
 `run_case` on modified copies of cases in a scratch directory (not in the repository).
 
-- CONF-3.13, CONF-3.14, CONF-3.16 (the `target` key and column): `tests/test_report.py`. CONF-3.15: the pytest run itself (the report in
+- CONF-3.13, CONF-3.14, CONF-3.16 (the `target` key and column): `tests/test_report.py`. CONF-3.17: the
+  `-sparql12` runs of `tests/test_conformance.py`, and `tests/test_targets.py::test_conformance_target_sparql12`
+  (the rdflib SKIP and the heading, CLI-1.26). CONF-3.15: the pytest run itself (the report in
   `build/reports/`); no test asserts the file's presence.
 
 ## Suspected bugs

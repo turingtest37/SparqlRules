@@ -297,7 +297,7 @@ No test runs the `sparqlrules` command. Only `tests/test_targets.py` calls `cli.
 | CLI-1.16 | `tests/test_examples.py::test_listing_and_script_are_each_one_request`, `::test_a_comment_only_step_goes_with_the_next_update` | test `listing()` and `script()` themselves, not the CLI's choice between them; the `--item` path (`request` of `rb.rules`) is untested |
 | CLI-1.21 | `tests/test_conformance.py::test_case` | uses `runnable()` and `run_case`, not `conformance.main` |
 | CLI-1.13/1.14 dialect | `tests/test_compile.py::test_unknown_dialect_is_refused` | the RuleBase refusal only |
-| CLI-1.25, 1.26 | `tests/test_targets.py` (`test_compile_*`, `test_conformance_refuses_an_unknown_target_before_any_case`), calling `cli.main` | the `srl` and `sparql12` paths of `compile` and `conformance` beyond their refusals are planned with those targets; CLI-1.27 (help text) has no test |
+| CLI-1.25, 1.26 | `tests/test_targets.py` (`test_compile_*`, `test_conformance_refuses_an_unknown_target_before_any_case`, `test_conformance_target_sparql12`), calling `cli.main` | the `srl` paths of `compile` and `conformance` beyond their refusals are planned with that target; CLI-1.27 (help text) has no test |
 
 **No test** for: CLI-1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14,
 1.15, 1.17, 1.18, 1.19, 1.20, 1.22, 1.23, 1.24.

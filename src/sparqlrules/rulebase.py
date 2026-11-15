@@ -249,10 +249,10 @@ def load_reference(paths) -> Dataset:
 
 
 DIALECTS = ("generic", "allegrograph", "jena")
-#  TGT-1.1: the languages a rule base compiles to. Only sparql11 is implemented yet; the others are
-#  refused as not implemented until their phases land (TGT-1, Implementation map).
+#  TGT-1.1: the languages a rule base compiles to. srl is refused as not implemented until its
+#  phase lands (TGT-1, Implementation map).
 TARGETS = ("sparql11", "sparql12", "srl")
-IMPLEMENTED_TARGETS = ("sparql11",)
+IMPLEMENTED_TARGETS = ("sparql11", "sparql12")
 
 
 def check_target(target, dialect="generic") -> None:
@@ -275,7 +275,7 @@ class RuleBase(Emitter):
     anything else is written as a full IRI. require_in_graph: refuse a pattern with no
     srul:inGraph. dialect: "allegrograph" adds the pragma that keeps AllegroGraph to the
     compiler's join order; "jena" writes an assert as a plain INSERT, for Jena's set of quads.
-    target: the language the rules compile to, one of TARGETS (TGT-1); only "sparql11" so far."""
+    target: the language the rules compile to, one of TARGETS (TGT-1); "srl" is not implemented yet."""
 
     def __init__(self, paths, reference=None, *, output_prefixes=None, require_in_graph=False,
                  dialect="generic", target="sparql11"):
@@ -1203,12 +1203,13 @@ class RuleBase(Emitter):
 
     # -- items --------------------------------------------------------------------------
 
-    def item_query(self) -> str:
+    def item_query(self, version: bool = True) -> str:
+        """The srul:forEach pattern as a SELECT; version=False leaves out the VERSION line (RB-4.20)."""
         names = " ".join(self.item_vars)
         lines = self.enum_values(set(self.item_vars) & set(self.enum_text), "  ") + [self.group(self.for_each, "  ")]
         lines += [f"  FILTER({self.datatype_test(v)})" for v in sorted(set(self.item_vars) & set(self.datatypes))]
         body = "\n".join(lines)
-        return f"{self.prologue()}SELECT DISTINCT {names} WHERE {{\n{body}\n}}"
+        return f"{self.prologue(version)}SELECT DISTINCT {names} WHERE {{\n{body}\n}}"
 
     def sort_items(self, rows: list) -> list:
         """Items ({"?var": term}) sorted by srul:orderBy. Refused if two tie, or a key mixes
@@ -1227,7 +1228,8 @@ class RuleBase(Emitter):
     def items(self, g) -> list:
         """The srul:forEach pattern's matches in an rdflib Graph or Dataset, sorted."""
         names = self.item_vars
-        rows = [dict(zip(names, row)) for row in g.query(self.item_query(), initNs=self.ns)]
+        # rdflib parses no SPARQL 1.2, so no VERSION line (RB-4.20)
+        rows = [dict(zip(names, row)) for row in g.query(self.item_query(version=False), initNs=self.ns)]
         return self.sort_items(rows)
 
     def normalize_item(self, item: dict | None) -> dict:

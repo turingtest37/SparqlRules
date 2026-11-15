@@ -111,6 +111,8 @@ def _run_case(d: Path, backend: str, dialect: str, supported, target: str = "spa
     missing = sorted(set(features) - set(supported))
     if missing:
         return "SKIP", f"needs {', '.join(missing)}", None, None, None
+    if target == "sparql12" and backend == "rdflib":    # CONF-3.17, TGT-1.9
+        return "SKIP", "the rdflib backend reads SPARQL 1.1 only", None, None, None
     known = case.get("known_failures", {}).get(backend)
     # run_time: the run's time, which names an archive's copy, so expected.trig can name it
     now = datetime.fromisoformat(case["run_time"].replace("Z", "+00:00")) if "run_time" in case else None

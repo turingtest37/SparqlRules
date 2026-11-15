@@ -12,15 +12,22 @@ SUITE = ROOT / "validation" / "conformance"
 CASES = sorted(p.parent for p in SUITE.rglob("case.toml")) if SUITE.is_dir() else []
 
 
-# fuseki runs each rule's compiled update, so it runs the suite in both dialects that apply to it
-RUNS = [(b, "generic") for b in runnable()] + [(b, "jena") for b in runnable() if b == "fuseki"]
+# fuseki runs each rule's compiled update, so it runs the suite in both dialects that apply to it;
+# sparql12 runs on the backends that read SPARQL 1.2 (CONF-3.17), with the same expected results
+RUNS = [(b, "generic", "sparql11") for b in runnable()] + \
+    [(b, "jena", "sparql11") for b in runnable() if b == "fuseki"] + \
+    [(b, "generic", "sparql12") for b in runnable() if b in ("oxigraph", "fuseki")]
+
+
+def run_id(backend, dialect, target) -> str:
+    return backend + ("" if dialect == "generic" else f"-{dialect}") + ("" if target == "sparql11" else f"-{target}")
 
 
 @pytest.mark.skipif(not CASES, reason=f"no conformance suite at {SUITE}")
-@pytest.mark.parametrize("backend,dialect", RUNS, ids=[b if d == "generic" else f"{b}-{d}" for b, d in RUNS])
+@pytest.mark.parametrize("backend,dialect,target", RUNS, ids=[run_id(*r) for r in RUNS])
 @pytest.mark.parametrize("case", CASES, ids=[str(c.relative_to(SUITE)) for c in CASES])
-def test_case(case, backend, dialect):
-    status, detail = run_case(case, backend, dialect)
+def test_case(case, backend, dialect, target):
+    status, detail = run_case(case, backend, dialect, target=target)
     if status == "XFAIL":
         pytest.xfail(detail)
     if status == "SKIP":

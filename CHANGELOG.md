@@ -66,8 +66,9 @@ before this file was started (2026-10-28) are not listed; the published history 
   no case.
 - A `target` setting for the language rules compile to (TGT-1): `RuleBase(target=)`, `target` in
   `sparqlrules.toml`, `compile --target` and `conformance --target`; the conformance report gains a `target`
-  column. Only `sparql11`, the default, is implemented: its output is unchanged, and `sparql12` and `srl` are
-  refused as not implemented yet.
+  column. `sparql11`, the default, writes exactly the text it wrote before. `sparql12` writes the same text
+  after a `VERSION "1.2-basic"` line; it runs on oxigraph and Fuseki, and `Runner` refuses rdflib for it.
+  The conformance suite runs under `sparql12` too. `srl` is refused as not implemented yet.
 
 - Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
   its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct

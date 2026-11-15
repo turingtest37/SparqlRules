@@ -153,7 +153,8 @@ Runner(rb, be)                                # or Runner(rb, "oxigraph")
 | BE-1.6 | `src/sparqlrules/backends/__init__.py` | `make_backend` | 17–28 |
 | BE-1.7 | `src/sparqlrules/backends/__init__.py` | `runnable` | 31–34 |
 | BE-1.8 | `tests/conftest.py` | `_fresh_fuseki` | 7–15 |
-| BE-1.9 | `src/sparqlrules/emit.py`; `rulebase.py` | `Emitter._insert`, `prologue`; `DIALECTS` | 369–405, 41–48; 239 |
+| BE-1.9 | `src/sparqlrules/emit.py`; `rulebase.py` | `Emitter._insert`, `prologue`; `DIALECTS` | 369–405, 41–51; 239 |
+| BE-1.18 | `src/sparqlrules/run.py` | `Runner.__init__` (TGT-1-E2; E1 planned) | 46–48 |
 | BE-1.10–1.15 | `backends/oxigraph.py`, `backends/rdflib_.py`, `backends/fuseki.py` | `to_ox`/`from_ox`, `RdflibBackend._target`, `from_json` | see BE-2, BE-3 |
 
 ## Testing
@@ -166,6 +167,7 @@ Runner(rb, be)                                # or Runner(rb, "oxigraph")
 | BE-1.6 | fuseki branch: `tests/test_fuseki.py::test_make_backend_takes_the_url` (skipped without the variable); BE-1-E1: **no test** |
 | BE-1.7, 1.8 | **no test** (used by the tests themselves) |
 | BE-1.9 | `tests/test_compile.py::test_jena_dialect_writes_a_plain_insert`, `::test_assert_in_store_counts_only_new_triples`, `::test_unknown_dialect_is_refused`, `tests/test_conformance.py` (`RUNS`) |
+| BE-1.18 | `tests/test_targets.py::test_the_runner_refuses_rdflib_under_sparql12` (E2); E1 planned |
 | BE-1.10–1.15 | **no test**; the differences were measured for this spec with scratch scripts, and the conformance suite (hand-written `expected.trig`, compared quad by quad with numeric literals compared by value, `conformance.quads`) does not exercise them |
 
 ## Suspected bugs

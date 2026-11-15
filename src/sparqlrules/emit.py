@@ -38,8 +38,12 @@ class Emitter:
 
     # -- text pieces ----------------------------------------------------------------
 
-    def prologue(self) -> str:
-        text = "".join(f"PREFIX {p}: <{ns}>\n" for p, ns in sorted(self.prefixes.items()))
+    def prologue(self, version: bool = True) -> str:
+        """The PREFIX lines (EMIT-2.2), after a VERSION line under the sparql12 target (EMIT-2.18)
+        unless version=False. No rule file can hold a triple term yet (TT-1.9), so the label is
+        always 1.2-basic: SPARQL 1.2 without triple terms."""
+        text = 'VERSION "1.2-basic"\n' if version and self.target == "sparql12" else ""
+        text += "".join(f"PREFIX {p}: <{ns}>\n" for p, ns in sorted(self.prefixes.items()))
         if self.dialect == "allegrograph":
             text += ("# AllegroGraph: join the patterns in the order written, which the compiler chose (see\n"
                      "# _join_order). Its own order can start from a pattern with no link to the rest. To\n"

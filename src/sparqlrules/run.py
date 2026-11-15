@@ -43,6 +43,9 @@ class Runner:
     def __init__(self, rb: RuleBase, backend="oxigraph", store=None, history: History | None = None):
         self.rb = rb
         self.history = history
+        from .backends.rdflib_ import RdflibBackend
+        if rb.target == "sparql12" and (backend == "rdflib" or isinstance(backend, RdflibBackend)):  # TGT-1-E2
+            raise RuleError("the rdflib backend reads SPARQL 1.1 only; run target sparql12 on oxigraph or fuseki")
         if history is not None:
             history.check(rb)          # RUN-4.15: nothing may read or write the history's graphs
         # a history is kept in named graphs, so the store must have them (RUN-4.2)

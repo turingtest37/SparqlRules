@@ -79,3 +79,13 @@ def test_term_text_is_ntriples():
     assert term_text(Literal("a\nb")) == '"a\\nb"'
     assert term_text(Literal("1", datatype=XSD.integer)) == f'"1"^^<{XSD.integer}>'
     assert term_text(Literal("x", datatype=XSD.string)) == '"x"'
+
+
+def test_sparql12_updates_go_in_one_request(be):
+    """BE-3.16: two compiled sparql12 updates, each with its VERSION and PREFIX lines, joined by ';' in
+    one request, both applied."""
+    head = 'VERSION "1.2-basic"\nPREFIX ex: <https://example.org/f/>\n'
+    be.update(f"# Rule one\n{head}INSERT DATA {{ GRAPH ex:g {{ ex:s ex:p 1 }} }}")
+    be.update(f"# Rule two\n{head}INSERT DATA {{ GRAPH ex:g {{ ex:s ex:p 2 }} }}")
+    assert len(be._pending) == 2
+    assert be.count(G) == 2

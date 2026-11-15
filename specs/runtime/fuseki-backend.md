@@ -225,7 +225,7 @@ of the suite) only then. In this retrofit's run (294 passed, 8 skipped) none ran
 | BE-3.13 | via `scratch()` in every fuseki test; clear/copy via conformance `construct/*`, `archive/*` |
 | BE-3.14 | `tests/test_fuseki.py::test_terms_survive_the_round_trip` (`default_graph`), conformance (`dataset`) |
 | BE-3.15 | `tests/test_conformance.py` (fuseki × generic, jena) |
-| BE-3.16 | planned: `tests/test_fuseki.py::test_sparql12_updates_go_in_one_request`; the suite under `sparql12` on fuseki (CONF-3.17). The triple-term facts: measured only (TT-1.8 will test them) |
+| BE-3.16 | `tests/test_fuseki.py::test_sparql12_updates_go_in_one_request`; the suite under `sparql12` on fuseki (CONF-3.17). The triple-term facts: measured only (TT-1.8 will test them) |
 | BE-3-E6 | **no test**; BE-3-E7: `tests/test_fuseki.py::test_make_backend_takes_the_url` |
 
 ## Suspected bugs

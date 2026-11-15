@@ -23,10 +23,10 @@ above. `check`, `golden`, `compile`, `pin` and `vocab` act on an app; `conforman
 |---|---|---|
 | `check` | `--only STAGE,...` (`imports, terms, shacl, interface, compile, golden, negatives, extra`), `--write` | every check `sparqlrules.toml` asks for; `--write` regenerates out-of-date generated files. Prints `PASS`/`FAIL` lines and ends with `N checks: ALL PASS` or failures; exit 1 on failure. An `owl:imports` that does not resolve is a `FAIL` in `imports` (with `the vocabularies have <IRI>` when one is close), and `terms`/`shacl` fail as `not checked` until it does; a rule file that is not TriG fails its ruleset only |
 | `golden` | `--write` | only the generated-files check; `--write` regenerates them |
-| `compile` | `[RULESET] [--target T] [--item VAR=VALUE ...] [--script] [--unroll N] [--now TIME]`; `--target` overrides the ruleset's `target` (unreleased; only `sparql11` works yet) | the compiled SPARQL: every rule's update; `--script` one SPARQL Update request with every rule in order, `--unroll N` repetitions of a `ToFixpoint` rule, `--now 2026-10-24T22:15:30Z` names an archive copy; `--item` binds a `srul:forEach` item (an IRI), repeatable |
+| `compile` | `[RULESET] [--target T] [--item VAR=VALUE ...] [--script] [--unroll N] [--now TIME]`; `--target` overrides the ruleset's `target` (unreleased: `sparql11` or `sparql12`; `srl` is refused as not implemented yet) | the compiled SPARQL: every rule's update; `--script` one SPARQL Update request with every rule in order, `--unroll N` repetitions of a `ToFixpoint` rule, `--now 2026-10-24T22:15:30Z` names an archive copy; `--item` binds a `srul:forEach` item (an IRI), repeatable |
 | `pin` | | writes `sparqlrules.lock`: each repo's commit, whether it was dirty, a hash of every file read |
 | `vocab` | | prints where the vocabularies and gist core were found |
-| `conformance` | `[DIR] [--backend B ...] [--dialect D] [--target T]`: `--backend` is repeatable (`oxigraph`, `rdflib`, `fuseki`); `--dialect` is one of `generic` (default), `allegrograph`, `jena`; `--target` is `sparql11` (default; unreleased: `sparql12` and `srl` are refused as not implemented yet) | runs the suite (default `validation/conformance` of the SparqlRules checkout) on each runnable backend; prints `PASS/FAIL/XFAIL/XPASS/SKIP` per case, then a shapes check; exit 1 on any FAIL or XPASS. `fuseki` uses `$SPARQLRULES_FUSEKI_TEST`, which each case empties |
+| `conformance` | `[DIR] [--backend B ...] [--dialect D] [--target T]`: `--backend` is repeatable (`oxigraph`, `rdflib`, `fuseki`); `--dialect` is one of `generic` (default), `allegrograph`, `jena`; `--target` is `sparql11` (default) or `sparql12` (unreleased; rdflib is SKIP under it); `srl` is refused as not implemented yet | runs the suite (default `validation/conformance` of the SparqlRules checkout) on each runnable backend; prints `PASS/FAIL/XFAIL/XPASS/SKIP` per case, then a shapes check; exit 1 on any FAIL or XPASS. `fuseki` uses `$SPARQLRULES_FUSEKI_TEST`, which each case empties |
 
 ## Python API
 
@@ -86,7 +86,7 @@ pattern's identifier triples are not in `r.match` (unreleased, `feature/pattern-
 | `backend =` | Runs | Notes |
 |---|---|---|
 | `oxigraph` (default) | in-process pyoxigraph store | fast; decimals to 18 fraction digits, division truncates |
-| `rdflib` | in-process rdflib Dataset | slow; more decimal digits than oxigraph (`1/3` has 28, against 18); a plain `"x"` does not match `"x"^^xsd:string` |
+| `rdflib` | in-process rdflib Dataset | slow; more decimal digits than oxigraph (`1/3` has 28, against 18); a plain `"x"` does not match `"x"^^xsd:string`; under `target = "sparql12"` `Runner` refuses it (`the rdflib backend reads SPARQL 1.1 only; run target sparql12 on oxigraph or fuseki`) |
 | `fuseki:<dataset URL>` or `fuseki` (URL from `$SPARQLRULES_FUSEKI`) | in the server, each rule as its compiled update, batched into one request before the next read | use `dialect = "jena"`; tests use only `$SPARQLRULES_FUSEKI_TEST`, which they empty |
 
 `srul:_Function_roundHalfAwayFromZero` compiles to `IF(x < 0, -ROUND(-x), ROUND(x))`, the same on every
@@ -118,8 +118,9 @@ rules = ["examples/billing/rules/billing-rules.trig"]
 reference = ["examples/billing/rules/billing-reference.ttl"]
 output_prefixes = ["rdf", "xsd", "bill"]
 listing = "examples/billing/golden/billing-compiled.rq"
-# target = "sparql11"   # unreleased (TGT-1): the language compiled to. sparql12 and srl are specified
-#                       # but refused as "not implemented yet" for now; leave it out
+# target = "sparql12"   # unreleased (TGT-1): the language compiled to. sparql11 (default) is today's text;
+#                       # sparql12 is the same text after VERSION "1.2-basic", and runs on oxigraph and
+#                       # fuseki, not rdflib; srl is refused as "not implemented yet" for now
 
 [[ruleset.negative]]
 label = "a filter with a prefixed name"

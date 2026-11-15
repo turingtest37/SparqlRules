@@ -211,7 +211,7 @@ All are `RuleError`. Exact texts: RB-6.1, 6.5–6.16, 6.47–6.54, 6.62–6.64, 
 | RB-4.14, 4.15 | rulebase.py:299, 960–983 | `_check_set` |
 | RB-4.16, 4.17 | rulebase.py:742–758 | `_load_for_each` |
 | RB-4.18 | rulebase.py:947–958 | `_check_for_each` |
-| RB-4.19–4.21 | rulebase.py:1089–1132 | `item_query`, `sort_items`, `items`, `normalize_item` |
+| RB-4.19–4.21 | rulebase.py:1111–1150 | `item_query`, `sort_items`, `items`, `normalize_item` |
 
 ## Testing
 
@@ -234,7 +234,7 @@ All are `RuleError`. Exact texts: RB-6.1, 6.5–6.16, 6.47–6.54, 6.62–6.64, 
 | RB-4.16, 4.17 | conformance `forEach/order`, `forEach/graphs`; RB-6.54, 6.63, 6.64: none |
 | RB-4.18 | conformance `archive/refuse-forEach`, `construct/refuse-forEach`; RB-6.90: none |
 | RB-4.19 | conformance `oneOf/forEach-items`, `requiresDatatype/forEach-items` |
-| RB-4.20 | conformance `forEach/tie`, `forEach/order`; RB-6.96: none |
+| RB-4.20 | conformance `forEach/tie`, `forEach/order`; RB-6.96: none; the text without `VERSION`: `tests/test_targets.py::test_items_under_sparql12_run_on_rdflib` |
 | RB-4.21 | none (RB-6.98, 6.99 untested) |
 
 ## Suspected bugs
