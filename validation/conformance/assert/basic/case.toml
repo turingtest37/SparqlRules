@@ -1,0 +1,2 @@
+description = """An assert rule adds R for every match of L, and leaves L in place."""
+features = ["assert"]

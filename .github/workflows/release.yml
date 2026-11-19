@@ -1,0 +1,62 @@
+# Cut a release from CHANGELOG.md (rules R-6 and R-8).
+#
+# When a push to develop brings a new `## [vX.Y.Z] - title - YYYY-MM-DD` heading whose tag does not exist yet,
+# run the tests, then create tag vX.Y.Z and a GitHub release whose notes are that changelog section. The
+# version must equal pyproject.toml's. Nobody tags by hand; merging the version heading into develop (on the
+# developer's request) is what releases.
+name: release
+
+on:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.info.outputs.version }}
+      title: ${{ steps.info.outputs.title }}
+      tagged: ${{ steps.tag.outputs.tagged }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Read the newest version heading
+        id: info
+        run: python3 .github/scripts/release_info.py CHANGELOG.md pyproject.toml notes.md >> "$GITHUB_OUTPUT"
+      - name: Is it tagged already
+        id: tag
+        if: steps.info.outputs.version != ''
+        run: |
+          if git rev-parse -q --verify "refs/tags/v${{ steps.info.outputs.version }}" >/dev/null; then
+            echo "tagged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tagged=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    needs: find
+    if: needs.find.outputs.version != '' && needs.find.outputs.tagged == 'false'
+    uses: ./.github/workflows/ci.yml
+    secrets:
+      SPARQLPATTERNS_TOKEN: ${{ secrets.SPARQLPATTERNS_TOKEN }}
+
+  release:
+    needs: [find, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Notes
+        run: python3 .github/scripts/release_info.py CHANGELOG.md pyproject.toml notes.md
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.find.outputs.version }}
+          TITLE: ${{ needs.find.outputs.title }}
+        run: |
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION - $TITLE" --notes-file notes.md

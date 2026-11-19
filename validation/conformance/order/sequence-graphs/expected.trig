@@ -1,0 +1,8 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+ex:source { d:alice a ex:Person ; ex:name "Alice" . d:bob a ex:Person ; ex:name "Bob" . }
+ex:excluded { d:bob a ex:Person . }
+ex:stage { d:alice a ex:Person ; ex:name "Alice" . d:bob a ex:Person ; ex:name "Bob" . }
+ex:final { d:alice a ex:Person ; ex:name "Alice" . }

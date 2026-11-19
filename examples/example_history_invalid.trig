@@ -1,0 +1,78 @@
+#  History records the shape must reject (VOC-6.7, SHP-4.23), each named for what is wrong.
+#  validation/verify.py checks that every one is reported.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix bad:   <http://example.org/badhistory/> .
+
+bad:log {
+    # no gist:sequence
+    bad:NoSequence rdf:type srul:RuleApplication ;
+        srul:appliedRule bad:SomeRule ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        gist:actualEndDateTime   "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        srul:addedGraph bad:g1 .
+    bad:g1 srul:targetGraph bad:data .
+
+    # a sequence that is not an integer
+    bad:TextSequence rdf:type srul:RuleApplication ;
+        gist:sequence "2" ;
+        srul:appliedRule bad:SomeRule ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        gist:actualEndDateTime   "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        srul:addedGraph bad:g2 .
+    bad:g2 srul:targetGraph bad:data .
+
+    # two applied rules
+    bad:TwoRules rdf:type srul:RuleApplication ;
+        gist:sequence 3 ;
+        srul:appliedRule bad:SomeRule , bad:OtherRule ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        gist:actualEndDateTime   "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        srul:addedGraph bad:g3 .
+    bad:g3 srul:targetGraph bad:data .
+
+    # a time that is a date, not a dateTime
+    bad:DateOnly rdf:type srul:RuleApplication ;
+        gist:sequence 4 ;
+        srul:appliedRule bad:SomeRule ;
+        gist:actualStartDateTime "2026-11-05"^^xsd:date ;
+        gist:actualEndDateTime   "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        srul:addedGraph bad:g4 .
+    bad:g4 srul:targetGraph bad:data .
+
+    # changed nothing: no added or removed graph
+    bad:NoChange rdf:type srul:RuleApplication ;
+        gist:sequence 5 ;
+        srul:appliedRule bad:SomeRule ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        gist:actualEndDateTime   "2026-11-05T12:00:00Z"^^xsd:dateTime .
+
+    # a reversion that names no record it reverts
+    bad:RevertsNothing rdf:type srul:Reversion ;
+        gist:sequence 7 ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        gist:actualEndDateTime   "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        srul:addedGraph bad:g7 .
+    bad:g7 srul:targetGraph bad:data .
+
+    # a reversion that claims to apply a rule
+    bad:RevertWithRule rdf:type srul:Reversion ;
+        gist:sequence 8 ;
+        srul:reverts bad:TwoRules ;
+        srul:appliedRule bad:SomeRule ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        gist:actualEndDateTime   "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        srul:removedGraph bad:g8 .
+    bad:g8 srul:targetGraph bad:data .
+
+    # an added graph that names no target
+    bad:NoTarget rdf:type srul:RuleApplication ;
+        gist:sequence 6 ;
+        srul:appliedRule bad:SomeRule ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        gist:actualEndDateTime   "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        srul:addedGraph bad:g6 .
+}

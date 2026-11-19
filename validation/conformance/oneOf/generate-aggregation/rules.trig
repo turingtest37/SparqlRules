@@ -1,0 +1,33 @@
+# oneOf/generate-aggregation: A generator applies after the fold: each customer's single total is written once per listed team, not counted once per team.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Review a srul:Rule ;
+    skos:prefLabel "Each team reviews each customer's order count" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Review_L ;
+    srul:hasConstructPattern :Review_R ;
+    srul:hasAggregation :Review_A .
+:Review_L a spat:SparqlPattern .
+:Review_R a spat:SparqlPattern .
+
+:Review_L { v:o a ex:Order ; ex:customer v:c . }
+:Review_A a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_count ;
+    srul:aggregatesVariable v:o ; srul:bindsVariable v:n .
+:Review_R { v:c ex:orders "?n"^^spat:var ; ex:reviewedBy v:team . }
+v:team a spat:SparqlVariable ; spat:variableText "?team" ; spat:oneOf ( ex:Audit ex:Sales ) .
+
+v:o a spat:SparqlVariable ; spat:variableText "?o" .
+v:c a spat:SparqlVariable ; spat:variableText "?c" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:integer .

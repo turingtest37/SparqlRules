@@ -1,0 +1,2 @@
+description = """A resource variable that only a negative condition mentions means "there is none": a drug is current unless some event withdraws it, whichever event that is."""
+features = ["assert", "nac"]

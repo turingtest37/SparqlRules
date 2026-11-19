@@ -1,0 +1,6 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:t1 ex:amount 50 ; ex:limit 100 .
+d:t2 ex:amount 150 ; ex:limit 100 .

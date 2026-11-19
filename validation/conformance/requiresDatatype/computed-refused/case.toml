@@ -1,0 +1,3 @@
+description = """A computed value of the wrong datatype is an error naming the rule, not silently written or dropped: 6 divided by 4 is an xsd:decimal, and ?r requires xsd:integer."""
+features = ["assert", "requiresDatatype", "bindExpression", "fn/divide"]
+expect_error = "requires xsd:integer"

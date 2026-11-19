@@ -1,0 +1,42 @@
+# order/sequence-graphs: A chain of rules that pass the same shape from graph to graph: each rule reads the graph the one before it wrote, and no rule reads what a later one writes, though all of them use the same properties. The declared order runs.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:A_Stage a srul:Rule ;
+    skos:prefLabel "Stage the people" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :A_Stage_L ;
+    srul:hasConstructPattern :A_Stage_R .
+:A_Stage_L a spat:SparqlPattern ; srul:inGraph ex:source .
+:A_Stage_L { v:p a ex:Person ; ex:name "?name"^^spat:var . }
+:A_Stage_R a spat:SparqlPattern ; srul:inGraph ex:stage .
+:A_Stage_R { v:p a ex:Person ; ex:name "?name"^^spat:var . }
+:B_Publish a srul:Rule ;
+    skos:prefLabel "Publish the staged people who are not excluded" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :B_Publish_L ;
+    srul:hasNegativeCondition :B_Publish_N ;
+    srul:hasConstructPattern :B_Publish_R .
+:B_Publish_L a spat:SparqlPattern ; srul:inGraph ex:stage .
+:B_Publish_L { v:p a ex:Person ; ex:name "?name"^^spat:var . }
+:B_Publish_N a spat:SparqlPattern ; srul:inGraph ex:excluded .
+:B_Publish_N { v:p a ex:Person . }
+:B_Publish_R a spat:SparqlPattern ; srul:inGraph ex:final .
+:B_Publish_R { v:p a ex:Person ; ex:name "?name"^^spat:var . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:name a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?name" ;
+    spat:requiresDatatype xsd:string .
+:Set a srul:RuleSet ; skos:prefLabel "Stage, then publish" ; srul:strategy srul:Once .
+:Set_1 a gist:OrderedMember ; gist:isMemberOf :Set ; gist:providesOrderFor :A_Stage ; gist:sequence 1 .
+:Set_2 a gist:OrderedMember ; gist:isMemberOf :Set ; gist:providesOrderFor :B_Publish ; gist:sequence 2 .

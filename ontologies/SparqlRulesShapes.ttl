@@ -1,0 +1,641 @@
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix sruls: <https://w3id.org/sparqlrules/ontology/SparqlRulesShapes/> .
+@base <https://w3id.org/sparqlrules/ontology/SparqlRulesShapes/> .
+
+<https://w3id.org/sparqlrules/ontology/SparqlRulesShapes>
+    rdf:type owl:Ontology ;
+    owl:imports <https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions> ;
+    skos:definition "Validation shapes for the SparqlRules rule and graph-rewrite vocabulary." ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:rightsHolder "Doug Beeson" ;
+    skos:prefLabel "SparqlRules Shapes" .
+
+
+#################################################################
+#    Rule
+#################################################################
+
+sruls:RuleShape
+    rdf:type sh:NodeShape ;
+    sh:targetClass srul:Rule ;
+
+    sh:property [
+        sh:path srul:hasMatchPattern ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:name "match pattern" ;
+        # No maxCount: several match patterns are one L, their conjunction, each in its own
+        # srul:inGraph. Several construct patterns are not -- which R would be a guess.
+        sh:message "A Rule must have at least one srul:hasMatchPattern (its L; several are a conjunction)." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:hasConstructPattern ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:name "construct pattern" ;
+        sh:message "A Rule must have exactly one srul:hasConstructPattern (its R)." ;
+    ] ;
+
+    # Zero or more, unlike the two patterns above. Each compiles to its own
+    # FILTER NOT EXISTS, so several are conjunctive.
+    sh:property [
+        sh:path srul:hasNegativeCondition ;
+        sh:nodeKind sh:IRI ;
+        sh:message "srul:hasNegativeCondition must name a SparqlPattern by IRI; the pattern IS its named graph." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:strategy ;
+        sh:maxCount 1 ;
+        # Same reasoning as rewriteMode below: a closed enumeration that lives in the
+        # vocabulary rather than the data, so sh:in avoids forcing every validation run to
+        # load SparqlRulesDefinitions.ttl, and stops anyone inventing a third strategy
+        # the driver has no implementation for.
+        sh:in ( srul:Once srul:ToFixpoint ) ;
+        sh:message "srul:strategy must be srul:Once or srul:ToFixpoint." ;
+    ] ;
+
+    # xsd:integer plus a bound, NOT sh:datatype xsd:positiveInteger. A bare `10` in Turtle
+    # is an xsd:integer, and sh:datatype is exact-IRI matching with no notion of derived
+    # types -- so demanding positiveInteger would reject the literal everybody actually
+    # writes and force "10"^^xsd:positiveInteger. Same trap as sh:datatype xsd:string
+    # against a spat:var literal. The bound is also the stronger check: it constrains the
+    # value rather than the spelling.
+    sh:property [
+        sh:path srul:maxIterations ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:message "srul:maxIterations must be a single integer of at least 1. Zero or a negative bound cannot be satisfied by any run." ;
+    ] ;
+
+    # sh:in rather than sh:class srul:RewriteMode: the enumeration is closed and lives in
+    # the vocabulary, not the data, so sh:class would force every validation run to also
+    # load SparqlRulesDefinitions.ttl as an ontology graph. Enumerating is also stricter
+    # -- it stops anyone inventing a fourth mode the compiler has no backend for.
+    sh:property [
+        sh:path srul:rewriteMode ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( srul:_RewriteMode_construct srul:_RewriteMode_assert srul:_RewriteMode_rewrite ) ;
+        sh:name "rewrite mode" ;
+        sh:message "A Rule must state exactly one srul:rewriteMode, one of srul:_RewriteMode_construct, srul:_RewriteMode_assert or srul:_RewriteMode_rewrite. The fork between f(G), G union f(G) and DELETE/INSERT is semantic and must not be left implied." ;
+    ] .
+
+
+# A Construct rule's result is f(G) alone, kept in a graph of its own that a runner clears and
+# fills again on each run. So R must name that graph, and the rule is applied once: f(G) is
+# not iterated. Whether the graph is a constant rather than a graph variable, and that no other
+# rule writes it, needs a lookup and every rule at once; both are left to the compiler.
+sruls:ConstructModeShape
+    rdf:type sh:NodeShape ;
+    sh:targetClass srul:Rule ;
+    sh:or (
+        [ sh:not [ sh:path srul:rewriteMode ; sh:hasValue srul:_RewriteMode_construct ] ]
+        [ sh:path ( srul:hasConstructPattern srul:inGraph ) ; sh:minCount 1 ; sh:nodeKind sh:IRI ]
+    ) ;
+    sh:message "A srul:_RewriteMode_construct rule writes its own graph, which a runner clears and fills again on each run: its construct pattern needs a srul:inGraph naming that graph." .
+
+sruls:ConstructOnceShape
+    rdf:type sh:NodeShape ;
+    sh:targetClass srul:Rule ;
+    sh:or (
+        [ sh:not [ sh:path srul:rewriteMode ; sh:hasValue srul:_RewriteMode_construct ] ]
+        [ sh:path srul:strategy ; sh:not [ sh:in ( srul:ToFixpoint ) ] ]
+    ) ;
+    sh:message "A srul:_RewriteMode_construct rule computes f(G) once: it cannot be srul:ToFixpoint." .
+
+
+# A construct pattern is a flat graph template. Free-text instruction is typically a FILTER
+# or similar, which has no meaning on the construct side -- so 'carries instructionText' and
+# 'usable as R' are disjoint.
+sruls:ConstructPatternNoInstructionShape
+    rdf:type sh:NodeShape ;
+    sh:targetObjectsOf srul:hasConstructPattern ;
+    sh:property [
+        sh:path spat:instructionText ;
+        sh:maxCount 0 ;
+        sh:severity sh:Violation ;
+        sh:message "A pattern used as srul:hasConstructPattern must not carry spat:instructionText: instruction such as a FILTER is meaningless in a construct template." ;
+    ] .
+
+
+sruls:NegativeConditionShape
+    rdf:type sh:NodeShape ;
+    sh:targetObjectsOf srul:hasNegativeCondition ;
+
+    sh:property [
+        sh:path spat:instructionText ;
+        sh:maxCount 0 ;
+        sh:severity sh:Violation ;
+        sh:message "A negative condition is a Basic Graph Pattern like any other SparqlPattern: no FILTER, OPTIONAL or UNION, and so no instructionText to splice into one. A test needing an inequality is not expressible as a NAC." ;
+    ] .
+
+
+# srul:inGraph names the graph a pattern is evaluated in. Only the arity and the node kind
+# are checkable here. Whether the value is a declared SparqlVariable (a graph variable) or a
+# constant graph IRI is decided by looking it up; whether a graph variable used by R is bound
+# by L needs both pattern graphs at once, which pySHACL cannot do -- see the note at the foot
+# of this file. Both are left to the compiler.
+sruls:SparqlPatternShape
+    rdf:type sh:NodeShape ;
+    sh:targetClass spat:SparqlPattern ;
+
+    sh:property [
+        sh:path srul:inGraph ;
+        sh:maxCount 1 ;
+        # A graph name is an IRI, and so is a slot value. Here there is not even a literal
+        # spelling to reject: no literal can name a graph, and neither can a blank node.
+        sh:nodeKind sh:IRI ;
+        sh:name "in graph" ;
+        sh:message "srul:inGraph must name a graph by IRI -- either a declared spat:SparqlVariable or a constant graph. No literal can name a graph." ;
+    ] .
+
+
+#################################################################
+#    Bindings
+#################################################################
+
+# Targets the objects of srul:hasBinding, for the reason FilterConditionShape targets the
+# objects of srul:hasFilterCondition: the shape must see the same bindings the engine runs,
+# typed or not. The character restrictions on srul:bindText are the compiler's, as they are
+# for filterText; so are "the variable is fresh" and "every input is bound", which need the
+# whole rule.
+sruls:BindingShape
+    rdf:type sh:NodeShape ;
+    sh:targetObjectsOf srul:hasBinding ;
+
+    # No minCount: the value may be a tree instead (srul:bindExpression). That exactly one of
+    # the two is present is BindingValueShape's check, below.
+    sh:property [
+        sh:path srul:bindText ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "\\S" ;
+        sh:name "bind text" ;
+        sh:message "A binding carries exactly one non-blank srul:bindText string. A binding with no expression binds nothing, and whatever reads its variable reads nothing." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:bindExpression ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:BlankNodeOrIRI ;
+        sh:name "bind expression" ;
+        sh:message "A binding carries at most one srul:bindExpression: an expression node (a blank node), or a declared variable it copies -- not a literal." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:bindText ;
+        sh:not [ sh:pattern "^\\s*BIND\\s*\\(" ; sh:flags "i" ] ;
+        sh:message "srul:bindText is an expression, not a clause: the engine supplies BIND, its parentheses and the AS ?variable. Write MD5(STR(?x)), not BIND(MD5(STR(?x)) AS ?y)." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:bindsVariable ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:class spat:LiteralVariable ;
+        sh:name "binds variable" ;
+        sh:message "A binding names exactly one srul:bindsVariable, by IRI: a declared spat:LiteralVariable, as spat:hasSlotValue names one. A binding computes a value; a computed IRI is what spat:iriTemplate is for." ;
+    ] .
+
+
+# Its own shape so that the message names the either/or. On BindingShape a node-level
+# sh:message would also be reported for the property constraints above.
+sruls:BindingValueShape
+    rdf:type sh:NodeShape ;
+    sh:targetObjectsOf srul:hasBinding ;
+    sh:xone (
+        [ sh:path srul:bindText ; sh:minCount 1 ]
+        [ sh:path srul:bindExpression ; sh:minCount 1 ]
+    ) ;
+    sh:message "A binding carries exactly one non-blank srul:bindText or one srul:bindExpression -- one, not both and not neither. With neither it binds nothing; with both, which value it binds would be a guess." .
+
+
+#################################################################
+#    Expressions
+#################################################################
+
+# Three targets, because an expression is found three ways: as a binding's value, and -- when
+# nested -- only by what it carries. A node reached as an argument that carries neither
+# srul:function nor srul:args is not a target of anything here; the compiler refuses it, along
+# with each function's arity and "every IRI argument is a declared variable", which need the
+# whole rule.
+sruls:ExpressionShape
+    rdf:type sh:NodeShape ;
+    sh:targetObjectsOf srul:bindExpression ;
+    sh:targetObjectsOf srul:filterExpression ;
+    sh:targetSubjectsOf srul:function ;
+    sh:targetSubjectsOf srul:args ;
+
+    # sh:in rather than sh:class srul:Function, as for srul:rewriteMode: the enumeration is
+    # closed, and a function no compiler implements is a rule nothing can run.
+    sh:property [
+        sh:path srul:function ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( srul:_Function_add srul:_Function_subtract srul:_Function_multiply
+                srul:_Function_divide srul:_Function_lessThan srul:_Function_lessThanOrEqual
+                srul:_Function_and srul:_Function_if srul:_Function_roundHalfAwayFromZero
+                srul:_Function_substring ) ;
+        sh:name "function" ;
+        sh:message "An expression applies exactly one srul:function, one of the srul:Function members (srul:_Function_add ... srul:_Function_roundHalfAwayFromZero)." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:args ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:name "args" ;
+        sh:message "An expression carries exactly one srul:args list. With none it has no operands; with two, which list it applies to would be a guess." ;
+    ] .
+
+
+#################################################################
+#    Aggregations
+#################################################################
+
+sruls:AggregationShape
+    rdf:type sh:NodeShape ;
+    sh:targetObjectsOf srul:hasAggregation ;
+
+    sh:property [
+        sh:path srul:aggregateFunction ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( srul:_Aggregate_sum srul:_Aggregate_count srul:_Aggregate_min
+                srul:_Aggregate_max srul:_Aggregate_avg ) ;
+        sh:name "aggregate function" ;
+        sh:message "An aggregation applies exactly one srul:aggregateFunction: srul:_Aggregate_sum, _count, _min, _max or _avg." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:aggregatesVariable ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:name "aggregates variable" ;
+        sh:message "An aggregation folds exactly one srul:aggregatesVariable, named by IRI: a declared spat:SparqlVariable that L binds." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:bindsVariable ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:name "binds variable" ;
+        sh:message "An aggregation names exactly one srul:bindsVariable for its result, by IRI." ;
+    ] .
+
+
+# A fold is not monotone (see srul:hasAggregation), so a rule that aggregates is applied once
+# and never rewrites. The strategy is required, not merely restricted: engines default it
+# differently -- one may run an Assert rule to a fixpoint unless told otherwise -- so leaving
+# it out would make the same rule correct on one engine and wrong on another.
+sruls:AggregatingRuleShape
+    rdf:type sh:NodeShape ;
+    sh:targetSubjectsOf srul:hasAggregation ;
+
+    sh:property [
+        sh:path srul:strategy ;
+        sh:minCount 1 ;
+        sh:in ( srul:Once ) ;
+        sh:message "A rule with a srul:hasAggregation must state srul:strategy srul:Once. A sum re-taken after the rule adds to what it sums is wrong, and the old total stays beside the new one." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:rewriteMode ;
+        sh:in ( srul:_RewriteMode_construct srul:_RewriteMode_assert ) ;
+        sh:message "A rule with a srul:hasAggregation cannot be a srul:_RewriteMode_rewrite: L \\ I would be deleted from grouped matches, not single ones." ;
+    ] .
+
+
+#################################################################
+#    Filter conditions
+#################################################################
+
+# Targets the objects of srul:hasFilterCondition, not the class. A condition is reached
+# through the property: an engine that joined on `?f a srul:FilterCondition` would drop an
+# untyped condition silently, and a dropped filter WIDENS the rule. The shape must see the
+# same set of conditions the engine runs.
+#
+# Presence, type, and the FILTER-clause mistake are checked here. The character restrictions
+# on srul:filterText ('{', '}', '#', ';', prefixed names, balanced parentheses) apply only
+# OUTSIDE string literals and IRIs -- `DATATYPE(?n) = <http://www.w3.org/2001/XMLSchema#string>`
+# is legal -- so they need a tokenizer, not a regex, and are left to the compiler along with
+# "every variable is bound". A regex over the raw text would reject valid rules.
+sruls:FilterConditionShape
+    rdf:type sh:NodeShape ;
+    sh:targetObjectsOf srul:hasFilterCondition ;
+
+    # sh:datatype xsd:string also rejects "?x"^^spat:var: a filter whose text is a variable
+    # would splice a runtime value into the query.
+    # No minCount: the test may be a tree instead (srul:filterExpression); FilterValueShape
+    # checks that exactly one of the two is present.
+    sh:property [
+        sh:path srul:filterText ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "\\S" ;
+        sh:name "filter text" ;
+        sh:message "A filter condition carries exactly one non-blank srul:filterText string. A condition with no expression would silently widen the rule." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:filterText ;
+        sh:not [ sh:pattern "^\\s*FILTER\\s*\\(" ; sh:flags "i" ] ;
+        sh:message "srul:filterText is an expression, not a clause: the engine supplies FILTER and its parentheses. Write ?a != ?b, not FILTER(?a != ?b)." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:filterExpression ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:BlankNodeOrIRI ;
+        sh:message "A filter condition carries at most one srul:filterExpression, and it is an expression node, not a literal." ;
+    ] .
+
+
+sruls:FilterValueShape
+    rdf:type sh:NodeShape ;
+    sh:targetObjectsOf srul:hasFilterCondition ;
+    sh:xone (
+        [ sh:path srul:filterText ; sh:minCount 1 ]
+        [ sh:path srul:filterExpression ; sh:minCount 1 ]
+    ) ;
+    sh:message "A filter condition carries exactly one non-blank srul:filterText or one srul:filterExpression -- one, not both and not neither. With neither it would silently widen the rule; with both, which test applies would be a guess." .
+
+
+#################################################################
+#    Rule sets
+#################################################################
+
+# Membership is reified: a gist:OrderedMember points back at the set with gist:isMemberOf,
+# out at the rule with gist:providesOrderFor, and carries its position in gist:sequence.
+# Reaching the members through the inverse path keeps these constraints scoped to RULE sets,
+# rather than to every gist:OrderedCollection in whatever data the rules are loaded beside.
+#
+# Not expressible here, and left to the engine: two members at the same position, one rule at
+# two positions, and gist:isFirstMemberOf contradicting gist:sequence.
+sruls:RuleSetShape
+    rdf:type sh:NodeShape ;
+    sh:targetClass srul:RuleSet ;
+
+    sh:property [
+        sh:path [ sh:inversePath gist:isMemberOf ] ;
+        sh:minCount 1 ;
+        sh:node sruls:RuleSetMemberShape ;
+        sh:name "member" ;
+        sh:message "A srul:RuleSet must have at least one gist:OrderedMember (via gist:isMemberOf), and each member must order exactly one srul:Rule or srul:ArchivingRule at exactly one integer gist:sequence. A set with no members applies nothing." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:strategy ;
+        sh:maxCount 1 ;
+        sh:in ( srul:Once srul:ToFixpoint ) ;
+        sh:message "A rule set's srul:strategy must be srul:Once or srul:ToFixpoint." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:maxIterations ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:message "A rule set's srul:maxIterations must be a single integer of at least 1." ;
+    ] .
+
+
+# A set that processes items one at a time names the items and their order, both exactly
+# once. That the order variables belong to the forEach pattern, and that the order is total,
+# need the pattern graph and the data; both are the engine's checks.
+sruls:ForEachRuleSetShape
+    rdf:type sh:NodeShape ;
+    sh:targetSubjectsOf srul:forEach ;
+    sh:targetSubjectsOf srul:orderBy ;
+
+    sh:property [
+        sh:path srul:forEach ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A rule set that iterates names exactly one srul:forEach pattern, by IRI. A srul:orderBy with no srul:forEach orders nothing." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:orderBy ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:not [ sh:hasValue rdf:nil ] ;
+        sh:message "A rule set with srul:forEach states exactly one non-empty srul:orderBy list. Without one, which item goes first would be up to the engine, and so would the result." ;
+    ] .
+
+
+sruls:RuleSetMemberShape
+    rdf:type sh:NodeShape ;
+
+    # sh:class needs the rule's own `a srul:Rule` in the data being validated. When a set lives
+    # in a file of its own, validate it together with the rules it orders -- the same data an
+    # engine sees once they are loaded -- or every member fails this check. Ordering a
+    # SparqlPattern by mistake would otherwise compile to nothing and run silently.
+    sh:property [
+        sh:path gist:providesOrderFor ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:or ( [ sh:class srul:Rule ] [ sh:class srul:ArchivingRule ] ) ;
+        sh:message "A rule-set member must name exactly one srul:Rule or srul:ArchivingRule with gist:providesOrderFor." ;
+    ] ;
+
+    # xsd:integer rather than a derived type, for the reason given on srul:maxIterations above:
+    # a bare `1` in Turtle is an xsd:integer.
+    sh:property [
+        sh:path gist:sequence ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:message "A rule-set member must carry exactly one integer gist:sequence. A member with no position cannot be ordered, and dropping it would run a shorter set without saying so." ;
+    ] .
+
+
+#################################################################
+#    Derived interface (I) -- deliberately NOT a shape
+#################################################################
+
+# I is the structural intersection of L and R, and a rule whose patterns share no variable
+# has an empty I: nothing is preserved, so the rule replaces rather than rewrites. That is
+# worth flagging, but it cannot be expressed as a shape here.
+#
+# Computing it means reaching into the two named graphs that hold the patterns, i.e. GRAPH
+# clauses inside sh:sparql. pySHACL flattens the dataset before validating and raises
+# "You performed a query operation requiring a dataset ... but operating currently on a
+# single graph" -- verified against rdflib Graph, ConjunctiveGraph and Dataset alike, so it
+# is not a matter of how the data is loaded.
+#
+# Rather than ship a shape that silently does nothing, the check lives in
+# derived_interface.rq, which runs against any dataset-aware SPARQL engine.
+
+
+#################################################################
+#    Archiving rules
+#################################################################
+
+# What an archiving rule copies, and the IRI of the copy. The template takes exactly one slot,
+# {timestamp}, which the run fills; and like any minting template it expands to an absolute IRI.
+sruls:ArchivingRuleShape
+    rdf:type sh:NodeShape ;
+    sh:targetClass srul:ArchivingRule ;
+
+    sh:property [
+        sh:path srul:archivesGraph ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An archiving rule names exactly one graph to copy, by IRI, with srul:archivesGraph." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:archiveIriTemplate ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^{}]*\\{timestamp\\}[^{}]*$" ;
+        sh:message "An archiving rule states exactly one srul:archiveIriTemplate: an absolute IRI template whose only slot is {timestamp}." ;
+    ] .
+
+
+#################################################################
+#    History records
+#################################################################
+
+# What a runner keeping a history writes for each application that changed the store (RUN-4,
+# VOC-6). These shapes apply to a history's log graph, never to rules: no rule file holds a
+# srul:RuleApplication.
+sruls:RuleApplicationShape
+    rdf:type sh:NodeShape ;
+    sh:targetClass srul:RuleApplication ;
+
+    sh:property [
+        sh:path gist:sequence ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:message "A rule application has exactly one integer gist:sequence." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:appliedRule ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A rule application names exactly one srul:appliedRule, by IRI." ;
+    ] ;
+
+    sh:property [
+        sh:path gist:actualStartDateTime ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:message "A rule application has exactly one actual start and one actual end time, each an xsd:dateTime." ;
+    ] ;
+
+    sh:property [
+        sh:path gist:actualEndDateTime ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:message "A rule application has exactly one actual start and one actual end time, each an xsd:dateTime." ;
+    ] ;
+
+    sh:property [
+        sh:path gist:hasParticipant ;
+        sh:maxCount 1 ;
+        sh:message "A rule application has at most one participant." ;
+    ] ;
+
+    sh:or (
+        [ sh:path srul:addedGraph ; sh:minCount 1 ]
+        [ sh:path srul:removedGraph ; sh:minCount 1 ]
+    ) ;
+    sh:message "A rule application changed something: it has at least one srul:addedGraph or srul:removedGraph." ;
+
+    sh:property [
+        sh:path srul:addedGraph ;
+        sh:nodeKind sh:IRI ;
+        sh:node sruls:ChangeGraphShape ;
+        sh:message "An added or removed graph names exactly one srul:targetGraph, by IRI." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:removedGraph ;
+        sh:nodeKind sh:IRI ;
+        sh:node sruls:ChangeGraphShape ;
+        sh:message "An added or removed graph names exactly one srul:targetGraph, by IRI." ;
+    ] .
+
+sruls:ChangeGraphShape
+    rdf:type sh:NodeShape ;
+    sh:property [
+        sh:path srul:targetGraph ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An added or removed graph names exactly one srul:targetGraph, by IRI." ;
+    ] .
+
+# A reversion (VOC-6.10): the record of taking an earlier record's change back. The same times,
+# participant and change graphs as a rule application; no rule, and exactly one record it reverts.
+sruls:ReversionShape
+    rdf:type sh:NodeShape ;
+    sh:targetClass srul:Reversion ;
+
+    sh:property [
+        sh:path gist:sequence ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:message "A reversion has exactly one integer gist:sequence." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:reverts ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A reversion names exactly one record it reverts, by IRI, with srul:reverts." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:appliedRule ;
+        sh:maxCount 0 ;
+        sh:message "A reversion applies no rule: it has no srul:appliedRule." ;
+    ] ;
+
+    sh:property [
+        sh:path gist:actualStartDateTime ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:message "A reversion has exactly one actual start and one actual end time, each an xsd:dateTime." ;
+    ] ;
+
+    sh:property [
+        sh:path gist:actualEndDateTime ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:message "A reversion has exactly one actual start and one actual end time, each an xsd:dateTime." ;
+    ] ;
+
+    sh:property [
+        sh:path gist:hasParticipant ;
+        sh:maxCount 1 ;
+        sh:message "A reversion has at most one participant." ;
+    ] ;
+
+    sh:or (
+        [ sh:path srul:addedGraph ; sh:minCount 1 ]
+        [ sh:path srul:removedGraph ; sh:minCount 1 ]
+    ) ;
+    sh:message "A reversion changed something: it has at least one srul:addedGraph or srul:removedGraph." ;
+
+    sh:property [
+        sh:path srul:addedGraph ;
+        sh:nodeKind sh:IRI ;
+        sh:node sruls:ChangeGraphShape ;
+        sh:message "An added or removed graph names exactly one srul:targetGraph, by IRI." ;
+    ] ;
+
+    sh:property [
+        sh:path srul:removedGraph ;
+        sh:nodeKind sh:IRI ;
+        sh:node sruls:ChangeGraphShape ;
+        sh:message "An added or removed graph names exactly one srul:targetGraph, by IRI." ;
+    ] .
+

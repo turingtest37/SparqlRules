@@ -1,0 +1,2 @@
+description = """A folded variable's datatype is tested before the fold: the string amount is left out of the sum. Tested after it, where the folded variable is out of scope, there would be no total at all."""
+features = ["assert", "requiresDatatype", "aggregation", "agg/sum"]

@@ -1,0 +1,106 @@
+# A complete rewrite rule, serialised as TriG.
+#
+# Replaces process_instances_example.ttl, which was not valid Turtle and parsed to zero
+# triples. Read this alongside the skos:scopeNote on spat:SparqlPattern.
+#
+# Layout, and the reason for it:
+#
+#   default graph   the Rule, and the *description* of each variable -- variableText,
+#                   iriTemplate, oneOf, and the rdf:type spat:SparqlVariable assertion
+#   named graph L   the match pattern's triples, and nothing else
+#   named graph R   the construct pattern's triples, and nothing else
+#
+# Keeping description out of the named graphs is what lets a compiler emit
+# GRAPH <pattern> { ?s ?p ?o } straight out as a Basic Graph Pattern. Nothing has to be
+# filtered, and there is no predicate blacklist to keep in step with the vocabulary.
+
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/hr/> .
+@prefix :      <http://example.org/rules/> .
+
+@prefix v:     <http://example.org/rules/var/> .
+#################################################################
+#    Default graph: the rule and its variables
+#################################################################
+
+:PersonToEmployee
+    rdf:type srul:Rule ;
+    skos:prefLabel "Person to Employee" ;
+    skos:definition "Every gist:Person bearing an identifier becomes an ex:Employee carrying the same identifier text." ;
+    srul:hasMatchPattern     :PersonToEmployee_L ;
+    srul:hasConstructPattern :PersonToEmployee_R ;
+    # Pure function G -> f(G). The result goes to R's own graph, <http://example.org/hr/employees>,
+    # which holds f(G) and nothing else: a runner clears it and fills it again on each run, so it
+    # always reflects the current people, and the people graph is never written.
+    srul:rewriteMode         srul:_RewriteMode_construct .
+
+:PersonToEmployee_L rdf:type spat:SparqlPattern ;
+    skos:prefLabel "match: a Person with an identifier" .
+
+:PersonToEmployee_R rdf:type spat:SparqlPattern ;
+    skos:prefLabel "construct: the corresponding Employee" ;
+    srul:inGraph <http://example.org/hr/employees> .
+
+# --- variables -------------------------------------------------------------
+# Each is an individual typed BOTH as its real domain type and as a SparqlVariable, so the
+# pattern is simultaneously valid domain data and a placeholder. A reasoner or SHACL
+# processor can check it like any other instance data, which an opaque SPARQL string blob
+# could never allow.
+
+# This variable used to carry spat:iriTemplate ":_Employee_{person_id}". The template was
+# dead three times over: {person_id} was bound by nothing anywhere in the rule; the leading
+# ':' would have minted into the *rules* namespace rather than a data namespace; and
+# v:_Person_1 is bound by L, so R reuses the matched IRI and never mints at all. Carrying a
+# template now declares a variable minted rather than matched, so this is a validation
+# error. See example_minting_rule.trig for a rule that really does mint.
+v:_Person_1
+    rdf:type gist:Person , spat:SparqlVariable ;
+    spat:variableText "?_Person_1" ;
+    skos:definition "The person being reclassified. Shared between L and R, so it is in the derived interface I." .
+
+v:_ID_1
+    rdf:type gist:ID , spat:SparqlVariable ;
+    spat:variableText "?_ID_1" ;
+    skos:definition "The person's identifier. Also shared, also in I." .
+
+v:_idText
+    rdf:type spat:LiteralVariable , spat:SparqlVariable ;
+    spat:variableText "?idText" ;
+    spat:requiresDatatype xsd:string ;
+    skos:definition "The identifier's text, carried from L to R." .
+
+#################################################################
+#    L -- the match pattern
+#################################################################
+
+:PersonToEmployee_L {
+    v:_Person_1 rdf:type gist:Person ;
+               gist:isIdentifiedBy v:_ID_1 .
+
+    v:_ID_1 rdf:type gist:ID ;
+           gist:containedText "?idText"^^spat:var .
+}
+
+#################################################################
+#    R -- the construct pattern
+#################################################################
+
+:PersonToEmployee_R {
+    v:_Person_1 rdf:type ex:Employee ;
+               ex:employeeNumber "?idText"^^spat:var .
+}
+
+# Derived interface I = L n R = { v:_Person_1 }, plus the literal variable ?idText carried
+# across. Non-empty, so this rewrites rather than replaces and the NonEmptyInterfaceShape
+# warning does not fire.
+#
+# Note what I does *not* record: whether `v:_Person_1 rdf:type gist:Person` is preserved or
+# deleted-and-reasserted. Extensionally identical, but different under critical-pair
+# analysis. Deriving I as L n R takes the maximal reading, which is the right default.

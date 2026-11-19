@@ -1,0 +1,504 @@
+# Deliberately broken rules, used as a negative test for SparqlRulesShapes.ttl together
+# with the variable and minting shapes in SparqlPatterns' SparqlPatternsShapes.ttl.
+#
+# A validation run that only ever passes proves nothing. Each rule below violates exactly
+# one constraint, so `pyshacl` should report one finding per entry in the expected list at
+# the foot.
+
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <http://example.org/hr/> .
+@prefix :      <http://example.org/badrules/> .
+
+@prefix v:     <http://example.org/badrules/var/> .
+# 1. No rewriteMode. The Construct / Assert / Rewrite fork is semantic and must be stated.
+:NoMode
+    rdf:type srul:Rule ;
+    srul:hasMatchPattern     :NoMode_L ;
+    srul:hasConstructPattern :NoMode_R .
+
+:NoMode_L rdf:type spat:SparqlPattern .
+:NoMode_R rdf:type spat:SparqlPattern .
+
+:NoMode_L { :_A_1 rdf:type gist:Person . }
+:NoMode_R { :_A_1 rdf:type ex:Employee . }
+
+
+# 2. instructionText on the pattern used as R.
+:InstructionOnR
+    rdf:type srul:Rule ;
+    srul:hasMatchPattern     :InstructionOnR_L ;
+    srul:hasConstructPattern :InstructionOnR_R ;
+    srul:rewriteMode         srul:_RewriteMode_construct .
+
+:InstructionOnR_L rdf:type spat:SparqlPattern .
+:InstructionOnR_R rdf:type spat:SparqlPattern ;
+    spat:instructionText "FILTER(?x > 3)" .
+
+:InstructionOnR_L { :_B_1 rdf:type gist:Person . }
+:InstructionOnR_R { :_B_1 rdf:type ex:Employee . }
+
+
+# 3. Two construct patterns. A rule has one R. (Two MATCH patterns are legal -- L is their
+#    conjunction; see example_multi_match_rule.trig -- which is why this case used to be
+#    "two match patterns" and no longer is.)
+:TwoConstructs
+    rdf:type srul:Rule ;
+    srul:hasMatchPattern     :TwoConstructs_L ;
+    srul:hasConstructPattern :TwoConstructs_R1 , :TwoConstructs_R2 ;
+    srul:rewriteMode         srul:_RewriteMode_construct .
+
+:TwoConstructs_L  rdf:type spat:SparqlPattern .
+:TwoConstructs_R1 rdf:type spat:SparqlPattern .
+:TwoConstructs_R2 rdf:type spat:SparqlPattern .
+
+:TwoConstructs_L  { :_C_1 rdf:type gist:Person . }
+:TwoConstructs_R1 { :_C_1 rdf:type ex:Employee . }
+:TwoConstructs_R2 { :_C_2 rdf:type ex:Contractor . }
+
+
+# 4. variableText that is not a legal SPARQL variable -- no leading ? or $.
+:BadVariable
+    rdf:type srul:Rule ;
+    srul:hasMatchPattern     :BadVariable_L ;
+    srul:hasConstructPattern :BadVariable_R ;
+    srul:rewriteMode         srul:_RewriteMode_construct .
+
+:BadVariable_L rdf:type spat:SparqlPattern .
+:BadVariable_R rdf:type spat:SparqlPattern .
+
+v:_D_1 rdf:type gist:Person , spat:SparqlVariable ;
+      spat:variableText "not a variable" ;
+      spat:iriTemplate ":_D_<id>" .          # angle brackets, not RFC 6570 braces
+
+:BadVariable_L { v:_D_1 rdf:type gist:Person . }
+:BadVariable_R { v:_D_1 rdf:type ex:Employee . }
+
+
+# 5. Empty derived interface: L and R share no variable, so nothing is preserved and the
+#    rule replaces rather than rewrites. Structurally well-formed, so SHACL passes it --
+#    this one is caught by derived_interface.rq instead.
+:EmptyInterface
+    rdf:type srul:Rule ;
+    srul:hasMatchPattern     :EmptyInterface_L ;
+    srul:hasConstructPattern :EmptyInterface_R ;
+    srul:rewriteMode         srul:_RewriteMode_construct .
+
+:EmptyInterface_L rdf:type spat:SparqlPattern .
+:EmptyInterface_R rdf:type spat:SparqlPattern .
+
+v:_E_1 rdf:type gist:Person , spat:SparqlVariable ; spat:variableText "?_E_1" .
+v:_E_2 rdf:type gist:Person , spat:SparqlVariable ; spat:variableText "?_E_2" .
+
+:EmptyInterface_L { v:_E_1 rdf:type gist:Person . }
+:EmptyInterface_R { v:_E_2 rdf:type ex:Employee . }   # different variable -- I is empty
+
+
+#################################################################
+#    6-8. Broken mint specifications
+#################################################################
+#
+# Declared standalone rather than attached to rules, so they exercise the minting shapes
+# without disturbing the derived-interface expectations above.
+#
+# Note what is NOT here: a variable that carries a template *and* appears in the match
+# pattern. That is a real error -- carrying a template declares a variable minted, and a
+# minted variable cannot also be matched -- but catching it means reading inside two named
+# graphs, which pySHACL cannot do. It is left to the compiler.
+
+# Declared literal-position variables, so that each negative case below fails for its own
+# reason rather than for a slot value that is no longer legal. spat:SparqlVariable is
+# asserted alongside spat:LiteralVariable because a plain store does no subclass inference.
+v:_idText rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?idText" ; spat:requiresDatatype xsd:string .
+v:_a      rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?a" ;      spat:requiresDatatype xsd:string .
+v:_b      rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?b" ;      spat:requiresDatatype xsd:string .
+v:_z      rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?z" ;      spat:requiresDatatype xsd:string .
+
+# a template with no slot binding at all: nothing can expand {id}
+v:_G_1 rdf:type gist:Person , spat:SparqlVariable ;
+      spat:variableText "?_G_1" ;
+      spat:iriTemplate "http://example.org/hr/employee/{id}" .
+
+# a slot with no spat:slotName: the binding names no slot in the template
+v:_H_1 rdf:type gist:Person , spat:SparqlVariable ;
+      spat:variableText "?_H_1" ;
+      spat:iriTemplate "http://example.org/hr/employee/{id}" ;
+      spat:hasSlot [ rdf:type spat:TemplateSlot ; spat:hasSlotValue v:_idText ] .
+
+# a relative template: expands to a local part, leaving the minting namespace implicit
+v:_I_1 rdf:type gist:Person , spat:SparqlVariable ;
+      spat:variableText "?_I_1" ;
+      spat:iriTemplate "_Employee_{id}" ;
+      spat:hasSlot [ rdf:type spat:TemplateSlot ;
+                      spat:slotName "id" ; spat:hasSlotValue v:_idText ] .
+
+
+# two slots separated by "_", which ENCODE_FOR_URI does not escape: "x_y"+"z" and
+# "x"+"y_z" both expand to the same IRI
+v:_J_1 rdf:type gist:Person , spat:SparqlVariable ;
+      spat:variableText "?_J_1" ;
+      spat:iriTemplate "http://example.org/hr/employee/{first}_{second}" ;
+      spat:hasSlot [ rdf:type spat:TemplateSlot ;
+                      spat:slotName "first" ; spat:hasSlotValue v:_a ] ,
+                    [ rdf:type spat:TemplateSlot ;
+                      spat:slotName "second" ; spat:hasSlotValue v:_b ] .
+
+
+#################################################################
+#    9-11. Broken control settings
+#################################################################
+
+# a strategy that is not one of the two the driver implements
+:BadStrategy rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/BadStrategy_L> ;
+    srul:hasConstructPattern <http://example.org/rules/BadStrategy_R> ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy <http://example.org/NotAStrategy> .
+
+# maxIterations must be a positive integer: zero cannot be satisfied by any run
+:BadBudget rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/BadBudget_L> ;
+    srul:hasConstructPattern <http://example.org/rules/BadBudget_R> ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:maxIterations 0 .
+
+# a negative condition carrying instructionText: a NAC is a BGP, with nothing to splice
+:InstructionOnNac rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/InstructionOnNac_L> ;
+    srul:hasConstructPattern <http://example.org/rules/InstructionOnNac_R> ;
+    srul:hasNegativeCondition <http://example.org/rules/InstructionOnNac_N> ;
+    srul:rewriteMode srul:_RewriteMode_assert .
+
+<http://example.org/rules/InstructionOnNac_N> rdf:type spat:SparqlPattern ;
+    spat:instructionText "FILTER(?a != ?b)" .
+
+
+#################################################################
+#    12-13. Broken enumerations
+#################################################################
+
+# an empty oneOf list: VALUES ?v { } yields no solutions, so the rule can never fire
+v:_K_1 rdf:type gist:Person , spat:SparqlVariable ;
+      spat:variableText "?_K_1" ;
+      spat:oneOf ( ) .
+
+# oneOf AND iriTemplate on one variable: enumerated or constructed, not both
+v:_L_1 rdf:type gist:Person , spat:SparqlVariable ;
+      spat:variableText "?_L_1" ;
+      spat:oneOf ( "a" "b" ) ;
+      spat:iriTemplate "http://example.org/x/{id}" ;
+      spat:hasSlot [ rdf:type spat:TemplateSlot ;
+                      spat:slotName "id" ; spat:hasSlotValue v:_z ] .
+
+
+#################################################################
+#    14. A slot value written as a literal
+#################################################################
+
+# The literal spelling was withdrawn when spat:LiteralVariable gave a literal-position
+# variable an IRI of its own. A slot must now NAME its variable, so that a mistyped
+# reference is an IRI pointing at nothing rather than a string matching nothing.
+v:_M_1 rdf:type gist:Person , spat:SparqlVariable ;
+      spat:variableText "?_M_1" ;
+      spat:iriTemplate "http://example.org/hr/employee/{id}" ;
+      spat:hasSlot [ rdf:type spat:TemplateSlot ;
+                      spat:slotName "id" ; spat:hasSlotValue "?idText"^^spat:var ] .
+
+
+#################################################################
+#    15. A graph scope that is not a graph name
+#################################################################
+
+# srul:inGraph names the graph a pattern is evaluated in, and a graph name is an IRI.
+# A literal is the mistake an author makes by analogy with "?x"^^spat:var, which is how a
+# variable is written in the object position of a pattern triple. Here there is not even a
+# withdrawn spelling to point at, as there is for spat:hasSlotValue above: no literal can name
+# a graph, and none ever could.
+<http://example.org/badrules/LiteralScope_L> rdf:type spat:SparqlPattern ;
+    srul:inGraph "?_Book"^^spat:var .
+
+
+#################################################################
+#    16-17. Broken filter conditions
+#################################################################
+
+# A condition with no expression. Compiled, it would constrain nothing, so the rule would
+# fire more widely than its author wrote -- the one failure a filter can have that no store
+# will report.
+:EmptyFilter rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/EmptyFilter_L> ;
+    srul:hasConstructPattern <http://example.org/rules/EmptyFilter_R> ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:hasFilterCondition :EmptyFilter_F .
+
+:EmptyFilter_F rdf:type srul:FilterCondition ;
+    srul:filterText "   " .
+
+# A whole FILTER clause where an expression belongs. The engine supplies the keyword, so this
+# would compile to FILTER(FILTER(...)). The single most common first mistake.
+:FilterClause rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/FilterClause_L> ;
+    srul:hasConstructPattern <http://example.org/rules/FilterClause_R> ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:hasFilterCondition :FilterClause_F .
+
+:FilterClause_F rdf:type srul:FilterCondition ;
+    srul:filterText "FILTER(?a < ?b)" .
+
+
+#################################################################
+#    21-23. Broken bindings
+#################################################################
+
+# A binding with no expression binds nothing, and whatever reads its variable reads nothing.
+:NoBindText rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/NoBindText_L> ;
+    srul:hasConstructPattern <http://example.org/rules/NoBindText_R> ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:hasBinding :NoBindText_B .
+
+:NoBindText_B rdf:type srul:Binding ;
+    srul:bindsVariable v:_N_1 .
+
+# A whole BIND clause where an expression belongs. The engine supplies BIND and the AS, so
+# this would compile to BIND((BIND(... AS ?y)) AS ?y).
+:BindClause rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/BindClause_L> ;
+    srul:hasConstructPattern <http://example.org/rules/BindClause_R> ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:hasBinding :BindClause_B .
+
+:BindClause_B rdf:type srul:Binding ;
+    srul:bindText "BIND(MD5(?x) AS ?y)" ;
+    srul:bindsVariable v:_N_1 .
+
+# The variable named by spelling. A binding names a declared variable by IRI, as a template
+# slot does; the literal form would match by lexical form alone.
+:LiteralBinding rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/LiteralBinding_L> ;
+    srul:hasConstructPattern <http://example.org/rules/LiteralBinding_R> ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:hasBinding :LiteralBinding_B .
+
+:LiteralBinding_B rdf:type srul:Binding ;
+    srul:bindText "MD5(?x)" ;
+    srul:bindsVariable "?y"^^spat:var .
+
+v:_N_1 rdf:type spat:LiteralVariable , spat:SparqlVariable ;
+    spat:variableText "?y" .
+
+# A Construct rule whose R names no graph: its output has nowhere of its own to go, so a
+# runner could not clear and refill it.
+:ConstructNoGraph rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/ConstructNoGraph_L> ;
+    srul:hasConstructPattern <http://example.org/rules/ConstructNoGraph_R> ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:strategy srul:Once .
+
+# A Construct rule run to a fixpoint: f(G) is computed once, not iterated.
+:ConstructToFixpoint rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/ConstructToFixpoint_L> ;
+    srul:hasConstructPattern <http://example.org/rules/ConstructToFixpoint_R> ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:strategy srul:ToFixpoint ;
+    srul:maxIterations 3 .
+
+# An archiving rule with nothing to copy.
+:ArchiveNoSource rdf:type srul:ArchivingRule ;
+    srul:archiveIriTemplate "http://example.org/archive/{timestamp}" .
+
+# An archiving rule whose template has a slot the run cannot fill: only {timestamp} is.
+:ArchiveBadTemplate rdf:type srul:ArchivingRule ;
+    srul:archivesGraph <http://example.org/graph/staff> ;
+    srul:archiveIriTemplate "http://example.org/archive/{when}" .
+
+# A binding into a resource variable. A binding computes a value, so it binds a
+# spat:LiteralVariable; a computed IRI is what spat:iriTemplate is for.
+:ResourceBinding rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/LiteralBinding_L> ;
+    srul:hasConstructPattern <http://example.org/rules/LiteralBinding_R> ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasBinding :ResourceBinding_B .
+
+:ResourceBinding_B rdf:type srul:Binding ;
+    srul:bindText "IRI(CONCAT(\"http://example.org/page/\", ?y))" ;
+    srul:bindsVariable v:_R_1 .
+
+v:_R_1 rdf:type spat:SparqlVariable ;
+    spat:variableText "?page" .
+
+
+#################################################################
+#    24-26. Broken minting functions
+#################################################################
+
+# Both spellings of a template on one variable: which IRI it mints would be a guess.
+v:_P_1 rdf:type spat:SparqlVariable ;
+    spat:variableText "?_P_1" ;
+    spat:iriTemplate "http://example.org/data/p/{id}" ;
+    spat:isMintedBy :_MintingFunction_ok ;
+    spat:hasSlot [ rdf:type spat:TemplateSlot ; spat:slotName "id" ; spat:hasSlotValue v:_N_1 ] .
+
+:_MintingFunction_ok rdf:type spat:MintingFunction ;
+    spat:namespace "http://example.org/data/"^^xsd:anyURI ;
+    spat:localTemplate "_Thing_{id}" .
+
+# A function with no local part mints the namespace alone, for every binding.
+:_MintingFunction_noLocal rdf:type spat:MintingFunction ;
+    spat:namespace "http://example.org/data/"^^xsd:anyURI .
+
+# A slot in the namespace: the constant half is not constant.
+:_MintingFunction_slotInNamespace rdf:type spat:MintingFunction ;
+    spat:namespace "http://example.org/{tenant}/data/" ;
+    spat:localTemplate "_Thing_{id}" .
+
+
+#################################################################
+#    18-20. Broken rule sets
+#################################################################
+
+# A set with no members applies nothing: a typo, not an intent.
+:EmptySet rdf:type srul:RuleSet .
+
+# A member with no gist:sequence cannot be placed. An engine that joined on the position
+# would drop it and run a SHORTER set, which in a cascade yields a plausible wrong answer.
+:UnplacedSet rdf:type srul:RuleSet .
+:UnplacedSet_1 rdf:type gist:OrderedMember ;
+    gist:isMemberOf       :UnplacedSet ;
+    gist:providesOrderFor :NoMode .
+
+# A member ordering a pattern rather than a rule would compile to nothing and run silently.
+:OrdersAPattern rdf:type srul:RuleSet .
+:OrdersAPattern_1 rdf:type gist:OrderedMember ;
+    gist:isMemberOf       :OrdersAPattern ;
+    gist:providesOrderFor :NoMode_L ;
+    gist:sequence         1 .
+
+
+#################################################################
+#    27-30. Broken bindings and aggregations
+#################################################################
+
+# Both a string and a tree: which value the binding binds would be a guess.
+:BothValues rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/BothValues_L> ;
+    srul:hasConstructPattern <http://example.org/rules/BothValues_R> ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:hasBinding :BothValues_B .
+
+:BothValues_B rdf:type srul:Binding ;
+    srul:bindText "MD5(?x)" ;
+    srul:bindExpression [ srul:function srul:_Function_add ; srul:args ( 1 2 ) ] ;
+    srul:bindsVariable v:_N_1 .
+
+# A function outside the closed list. No compiler gives it a meaning, so no engine could run it.
+:UnknownFunction rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/UnknownFunction_L> ;
+    srul:hasConstructPattern <http://example.org/rules/UnknownFunction_R> ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:hasBinding [ rdf:type srul:Binding ;
+        srul:bindsVariable v:_N_1 ;
+        srul:bindExpression :UnknownFunction_E ] .
+
+:UnknownFunction_E srul:function ex:power ; srul:args ( 2 10 ) .
+
+# An aggregation that does not say how to fold.
+:NoAggregateFunction rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/NoAggregateFunction_L> ;
+    srul:hasConstructPattern <http://example.org/rules/NoAggregateFunction_R> ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasAggregation :NoAggregateFunction_A .
+
+:NoAggregateFunction_A rdf:type srul:Aggregation ;
+    srul:aggregatesVariable v:_N_1 ;
+    srul:bindsVariable v:_N_2 .
+
+# A sum run to a fixpoint: each pass asserts a new total beside the old one.
+:AggregateToFixpoint rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/AggregateToFixpoint_L> ;
+    srul:hasConstructPattern <http://example.org/rules/AggregateToFixpoint_R> ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:ToFixpoint ;
+    srul:maxIterations 10 ;
+    srul:hasAggregation [ rdf:type srul:Aggregation ;
+        srul:aggregateFunction srul:_Aggregate_sum ;
+        srul:aggregatesVariable v:_N_1 ;
+        srul:bindsVariable v:_N_2 ] .
+
+v:_N_2 rdf:type spat:LiteralVariable , spat:SparqlVariable ;
+    spat:variableText "?total" .
+
+
+#################################################################
+#    31-33. Broken iteration and tree-form filters
+#################################################################
+
+# An order with nothing to order: srul:orderBy without srul:forEach.
+:OrderWithoutItems rdf:type srul:RuleSet ;
+    srul:orderBy ( v:_N_1 ) .
+
+# Items with no order: which goes first, and so the result, would be up to the engine.
+:ItemsWithoutOrder rdf:type srul:RuleSet ;
+    srul:forEach :ItemsWithoutOrder_Items .
+
+# A filter with both a string and a tree: which test applies would be a guess.
+:BothFilters rdf:type srul:Rule ;
+    srul:hasMatchPattern <http://example.org/rules/BothFilters_L> ;
+    srul:hasConstructPattern <http://example.org/rules/BothFilters_R> ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:hasFilterCondition :BothFilters_F .
+
+:BothFilters_F rdf:type srul:FilterCondition ;
+    srul:filterText "?a < ?b" ;
+    srul:filterExpression [ srul:function srul:_Function_lessThan ; srul:args ( v:_N_1 v:_N_2 ) ] .
+
+
+# Expected SHACL findings (all Violations):
+#   :NoMode             -- missing srul:rewriteMode
+#   :InstructionOnR_R   -- instructionText on a construct pattern
+#   :TwoConstructs      -- two srul:hasConstructPattern
+#   v:_D_1               -- variableText "not a variable"
+#   v:_D_1               -- iriTemplate ":_D_<id>" has no {expression}
+#   v:_G_1               -- iriTemplate with no spat:hasSlot
+#   v:_H_1               -- spat:TemplateSlot with no spat:slotName
+#   v:_I_1               -- iriTemplate is relative, not an absolute IRI
+#   v:_J_1               -- slots separated by an unreserved character
+#   :BadStrategy        -- srul:strategy not Once or ToFixpoint
+#   :BadBudget          -- srul:maxIterations 0 is not positiveInteger
+#   InstructionOnNac_N  -- instructionText on a negative condition (in rules/, not badrules/)
+#   v:_K_1               -- spat:oneOf is the empty list
+#   v:_L_1               -- both spat:oneOf and spat:iriTemplate
+#   v:_M_1               -- spat:hasSlotValue is a literal, not a variable IRI
+#   :LiteralScope_L     -- srul:inGraph is a literal, not a graph IRI
+#   :EmptyFilter_F      -- srul:filterText is blank
+#   :FilterClause_F     -- srul:filterText is a whole FILTER clause
+#   :EmptySet           -- srul:RuleSet with no members
+#   :UnplacedSet        -- member with no gist:sequence
+#   :OrdersAPattern     -- member orders a SparqlPattern, not a srul:Rule
+#   :NoBindText_B       -- binding with neither srul:bindText nor srul:bindExpression
+#   :BindClause_B       -- srul:bindText is a whole BIND clause
+#   :LiteralBinding_B   -- srul:bindsVariable is a literal, not a variable IRI
+#   :ResourceBinding_B  -- srul:bindsVariable is not a spat:LiteralVariable
+#   :ConstructNoGraph   -- a Construct rule whose R has no srul:inGraph
+#   :ConstructToFixpoint -- a Construct rule run srul:ToFixpoint
+#   :ArchiveNoSource    -- an archiving rule with no srul:archivesGraph
+#   :ArchiveBadTemplate -- an archive template whose slot is not {timestamp}
+#   v:_P_1               -- both spat:iriTemplate and spat:isMintedBy
+#   :_MintingFunction_noLocal          -- no spat:localTemplate
+#   :_MintingFunction_slotInNamespace  -- a {slot} in spat:namespace
+#   :BothValues_B       -- both srul:bindText and srul:bindExpression
+#   :UnknownFunction_E  -- srul:function outside the srul:Function list
+#   :NoAggregateFunction_A  -- aggregation with no srul:aggregateFunction
+#   :AggregateToFixpoint    -- a rule that aggregates, run srul:ToFixpoint
+#   :OrderWithoutItems  -- srul:orderBy with no srul:forEach
+#   :ItemsWithoutOrder  -- srul:forEach with no srul:orderBy
+#   :BothFilters_F      -- both srul:filterText and srul:filterExpression
+#
+# Expected derived_interface.rq finding:
+#   :EmptyInterface   -- sharedVariables = 0

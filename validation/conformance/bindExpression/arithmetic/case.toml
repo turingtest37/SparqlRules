@@ -1,0 +1,2 @@
+description = """Nested trees: ((x - y) * 3) / 2. Dividing integers gives a decimal."""
+features = ["assert", "bindExpression", "fn/subtract", "fn/multiply", "fn/divide"]

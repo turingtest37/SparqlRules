@@ -1,0 +1,3 @@
+description = """srul:maxIterations is only read under srul:ToFixpoint; with srul:Once it would be ignored, so it is refused."""
+features = ["assert", "refuse"]
+expect_error = "only read under srul:ToFixpoint"

@@ -1,0 +1,96 @@
+#  RULE -- read per named graph, and make the graph itself a fact.
+#
+#  Two books hold overlapping securities. This records which book each security sits in,
+#  and declines anything already tagged IN THAT BOOK.
+#
+#  What to notice:
+#    * srul:inGraph scopes a whole PATTERN, not a triple. TriG cannot nest a GRAPH inside
+#      a graph, so a per-triple graph term would have to be reified inside the pattern --
+#      putting triples that DESCRIBE the pattern beside triples that ARE it, and undoing
+#      the property that makes 'the pattern IS its graph' work.
+#    * v:_Book is an ordinary spat:SparqlVariable. What makes it a GRAPH variable is where
+#      it is used, not a separate declaration -- the same economy as spat:oneOf, whose two
+#      readings are decided by the rest of the rule.
+#    * Note where v:_Book is written: in the DEFAULT graph, as the object of srul:inGraph.
+#      It occupies no position inside any pattern graph, so a compiler that looks for
+#      variables only inside patterns will not find it, will emit GRAPH <...:_Book> as a
+#      constant, and the rule will match nothing while reporting success.
+#    * R uses v:_Book as an ordinary object term. That is the whole point: the graph a fact
+#      came from becomes a fact.
+#    * The guard is scoped too, and it MUST be compiled outside L's group -- see the
+#      overlap below, and the scopeNote on srul:inGraph about GRAPH ?g and BIND.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/bk/> .
+@prefix :      <http://example.org/rules/> .
+
+@prefix v:     <http://example.org/rules/var/> .
+:PerBook
+    rdf:type srul:Rule ;
+    skos:prefLabel "Record which book a security is held in" ;
+    skos:definition "Every security is tagged with the book it sits in, unless that book has already tagged it." ;
+    srul:hasMatchPattern      :PerBook_L ;
+    srul:hasConstructPattern  :PerBook_R ;
+    srul:hasNegativeCondition :PerBook_NoTag ;
+    srul:rewriteMode          srul:_RewriteMode_assert ;
+    srul:strategy             srul:Once .
+
+#  L and the guard read per book. R is unscoped, so the result lands in the default graph
+#  rather than back in a book; a srul:inGraph on R is how a rule writes into a named graph.
+:PerBook_L     rdf:type spat:SparqlPattern ; srul:inGraph v:_Book .
+:PerBook_NoTag rdf:type spat:SparqlPattern ; srul:inGraph v:_Book .
+:PerBook_R     rdf:type spat:SparqlPattern .
+
+v:_Book rdf:type spat:SparqlVariable ;
+       spat:variableText "?_Book" .
+
+v:_Sec rdf:type ex:Security , spat:SparqlVariable ;
+      spat:variableText "?_Sec" .
+
+:PerBook_L     { v:_Sec rdf:type ex:Security . }
+:PerBook_R     { v:_Sec ex:heldIn v:_Book . }
+:PerBook_NoTag { v:_Sec rdf:type ex:Tagged . }
+
+
+#  Compiles to (the WHERE body is run as a SELECT, then each solution's R is added):
+#
+#    INSERT {
+#      ?_Sec ex:heldIn ?_Book .
+#    }
+#    WHERE {
+#      { SELECT DISTINCT ?_Book ?_Sec
+#        WHERE {
+#          GRAPH ?_Book {
+#            ?_Sec a ex:Security .
+#          }
+#          FILTER NOT EXISTS {
+#            GRAPH ?_Book {
+#              ?_Sec a ex:Tagged .
+#            }
+#          }
+#        } }
+#      FILTER NOT EXISTS { ?_Sec ex:heldIn ?_Book . }
+#    }
+#
+#  The default graph and the named graphs are separate: GRAPH ?_Book ranges over the named
+#  graphs only, and a pattern with no srul:inGraph would read the default graph only.
+#
+#  The guard sits OUTSIDE L's group, and that is not cosmetic. SPARQL translates
+#  GRAPH ?g { P } to Graph(?g, translate(P)), so ?g is bound by the operator AROUND the
+#  group and is still unbound while P runs. A guard nested in the same group gets a fresh
+#  ?_Book ranging over every named graph, which turns "not tagged in THIS book" into
+#  "not tagged in ANY book" -- fewer solutions, no error.
+#
+#  Over
+#      <urn:book:A> { ex:s1 a ex:Security . ex:s2 a ex:Security , ex:Tagged . }
+#      <urn:book:B> { ex:s2 a ex:Security .  ex:s3 a ex:Security . }
+#  it derives exactly
+#      ex:s1 ex:heldIn <urn:book:A> .
+#      ex:s2 ex:heldIn <urn:book:B> .
+#      ex:s3 ex:heldIn <urn:book:B> .
+#
+#  ex:s2 is the row that matters. It is Tagged in book A and untagged in book B, so a
+#  correctly scoped guard declines it in A and allows it in B. The nested form loses it.

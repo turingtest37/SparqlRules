@@ -1,0 +1,46 @@
+# mint/graph: A chain through minted graphs. Split writes each person into a graph minted from their name, named only by srul:inGraph. Gather reads those graphs through the same variable, checked against its template, and writes each person into a second minted graph. The graph that does not have the template's shape is not read, nor the one that has it but was not minted from the name in it. Gather writes what Split reads, but only into graphs its template can mint, which Split's constant graph is not, so the declared order runs.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Split a srul:Rule ;
+    skos:prefLabel "File each person in a graph of their own" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :People ;
+    srul:hasConstructPattern :ByName .
+:People a spat:SparqlPattern ; srul:inGraph ex:people .
+:People { v:p a ex:Person ; ex:name "?name"^^spat:var . }
+:ByName a spat:SparqlPattern ; srul:inGraph v:byName .
+:ByName { v:p a ex:Person ; ex:name "?name"^^spat:var . }
+
+:Gather a srul:Rule ;
+    skos:prefLabel "Copy each person from their graph into a second one" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :ByName ;
+    srul:hasConstructPattern :Filed .
+:Filed a spat:SparqlPattern ; srul:inGraph v:filed .
+:Filed { v:p a ex:Person ; ex:name "?name"^^spat:var . }
+
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:name a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?name" ;
+    spat:requiresDatatype xsd:string .
+v:byName a spat:SparqlVariable ; spat:variableText "?byName" ;
+    spat:iriTemplate "https://example.org/conformance/data/byname/{name}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "name" ; spat:hasSlotValue v:name ] .
+v:filed a spat:SparqlVariable ; spat:variableText "?filed" ;
+    spat:iriTemplate "https://example.org/conformance/data/filed/{name}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "name" ; spat:hasSlotValue v:name ] .
+
+:Set a srul:RuleSet ; skos:prefLabel "Split, then gather" ; srul:strategy srul:Once .
+:Set_1 a gist:OrderedMember ; gist:isMemberOf :Set ; gist:providesOrderFor :Split ; gist:sequence 1 .
+:Set_2 a gist:OrderedMember ; gist:isMemberOf :Set ; gist:providesOrderFor :Gather ; gist:sequence 2 .

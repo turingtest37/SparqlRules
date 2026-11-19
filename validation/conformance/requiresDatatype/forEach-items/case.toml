@@ -1,0 +1,2 @@
+description = """The items of a srul:forEach set are restricted by their variables' datatypes: the transaction whose sequence number is a string is not an item."""
+features = ["assert", "requiresDatatype", "forEach", "ruleSet/sequence"]

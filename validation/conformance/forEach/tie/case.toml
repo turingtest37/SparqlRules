@@ -1,0 +1,3 @@
+description = """Two items that tie on srul:orderBy leave the order, and so the result, to chance: refused."""
+features = ["forEach"]
+expect_error = "tie"

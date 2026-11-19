@@ -1,0 +1,28 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+d:a a ex:Item .
+d:b a ex:Item .
+d:c a ex:Tool .
+d:out { d:a a ex:Seen . d:b a ex:Seen . d:c a ex:Seen . }
+<urn:h:log> {
+    <urn:h:1> a srul:RuleApplication ; gist:sequence 1 ; srul:appliedRule :SeeItems ; gist:isBasedOn :Seeing ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ; gist:actualEndDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        srul:addedGraph <urn:h:1/added/1> .
+    <urn:h:1/added/1> srul:targetGraph d:out .
+    <urn:h:2> a srul:RuleApplication ; gist:sequence 2 ; srul:appliedRule :SeeTools ; gist:isBasedOn :Seeing ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ; gist:actualEndDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        srul:removedGraph <urn:h:2/removed/1> .
+    <urn:h:2/removed/1> srul:targetGraph d:out .
+}
+<urn:h:1/added/1>   { d:b a ex:Seen . }
+<urn:h:2/removed/1> { d:z a ex:Seen . }

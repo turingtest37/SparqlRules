@@ -1,0 +1,3 @@
+description = """Reaching srul:maxIterations while still changing is an error, not convergence."""
+features = ["assert", "ToFixpoint", "ruleSet/sequence"]
+expect_error = "still deriving"

@@ -1,0 +1,3 @@
+description = """An empty spat:oneOf could never match, so a rule using it could never fire; it is refused rather than run."""
+features = ["assert", "oneOf", "refuse"]
+expect_error = "is the empty list"

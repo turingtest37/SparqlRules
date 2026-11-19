@@ -1,0 +1,2 @@
+description = """A chain of rules that pass the same shape from graph to graph: each rule reads the graph the one before it wrote, and no rule reads what a later one writes, though all of them use the same properties. The declared order runs."""
+features = ["assert", "inGraph", "nac", "ruleSet/sequence"]

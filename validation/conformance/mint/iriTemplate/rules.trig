@@ -1,0 +1,29 @@
+# mint/iriTemplate: A variable in R that L does not bind, with a spat:iriTemplate, is minted from its slots (each ENCODE_FOR_URI'd).
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Tag a srul:Rule ;
+    skos:prefLabel "A label node per item" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Tag_L ;
+    srul:hasConstructPattern :Tag_R .
+:Tag_L a spat:SparqlPattern .
+:Tag_L { v:item a ex:Item ; ex:code "?code"^^spat:var . }
+:Tag_R a spat:SparqlPattern .
+:Tag_R { v:label a ex:Label ; ex:of v:item . }
+v:item a spat:SparqlVariable ; spat:variableText "?item" .
+v:code a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?code" ;
+    spat:requiresDatatype xsd:string .
+v:label a spat:SparqlVariable ; spat:variableText "?label" ;
+    spat:iriTemplate "https://example.org/conformance/data/_Label_{code}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "code" ; spat:hasSlotValue v:code ] .

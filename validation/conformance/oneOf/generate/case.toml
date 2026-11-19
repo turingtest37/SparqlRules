@@ -1,0 +1,2 @@
+description = """A spat:oneOf on a variable only the construct pattern reads generates: each match is written once per listed value, so two widgets need four checks."""
+features = ["assert", "oneOf"]

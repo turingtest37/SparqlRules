@@ -1,0 +1,2 @@
+description = """Zero times a fractional decimal is zero. (pyoxigraph 0.4.11 to 0.5.11 give no value.)"""
+features = ["assert", "bindExpression", "fn/multiply"]

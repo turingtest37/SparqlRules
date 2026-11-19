@@ -1,0 +1,3 @@
+description = """Two slots separated only by characters ENCODE_FOR_URI leaves alone could mint one IRI for two different bindings (x_y + z and x + y_z), so the template is refused."""
+features = ["assert", "refuse", "mint/iriTemplate"]
+expect_error = "separates two slots"

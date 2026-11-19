@@ -1,0 +1,32 @@
+# bindExpression/multiply-zero: Zero times a fractional decimal is zero. (pyoxigraph 0.4.11 to 0.5.11 give no value.)
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Fee a srul:Rule ;
+    skos:prefLabel "base * rate" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Fee_L ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:fee ;
+        srul:bindExpression [ srul:function srul:_Function_multiply ; srul:args ( v:base v:rate ) ] ] ;
+    srul:hasConstructPattern :Fee_R .
+:Fee_L a spat:SparqlPattern .
+:Fee_L { v:f ex:base "?base"^^spat:var ; ex:rate "?rate"^^spat:var . }
+:Fee_R a spat:SparqlPattern .
+:Fee_R { v:f ex:fee "?fee"^^spat:var . }
+v:f a spat:SparqlVariable ; spat:variableText "?f" .
+v:base a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?base" ;
+    spat:requiresDatatype xsd:decimal .
+v:rate a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?rate" ;
+    spat:requiresDatatype xsd:decimal .
+v:fee a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?fee" ;
+    spat:requiresDatatype xsd:decimal .

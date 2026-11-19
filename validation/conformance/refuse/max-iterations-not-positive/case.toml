@@ -1,0 +1,3 @@
+description = """srul:maxIterations must be a positive xsd:integer."""
+features = ["assert", "refuse", "ToFixpoint"]
+expect_error = "must be at least 1"

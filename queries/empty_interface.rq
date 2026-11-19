@@ -1,0 +1,43 @@
+# Find rules whose derived interface I is empty: the match pattern (L) and the construct
+# pattern (R) share no SparqlVariable, so nothing is carried across and the rule replaces
+# rather than rewrites. Occasionally intended; usually a modelling error.
+#
+# This is the check that could not be written as a SHACL shape. It needs GRAPH clauses, and
+# pySHACL flattens the dataset before validating, raising "You performed a query operation
+# requiring a dataset ... but operating currently on a single graph" -- verified against
+# rdflib Graph, ConjunctiveGraph and Dataset alike, so it is not a loading problem.
+#
+# Written with FILTER NOT EXISTS rather than COUNT deliberately. rdflib raises NotBoundError
+# from inside COUNT/GROUP_CONCAT/SAMPLE when the aggregated variable is unbound in a group,
+# which is exactly the case being looked for; and the OPTIONAL-plus-subquery workaround
+# loses the outer ?rule binding. NOT EXISTS avoids aggregation altogether and answers the
+# question directly.
+#
+# In rdflib, set Dataset.default_union = True before running.
+
+PREFIX spat: <https://w3id.org/sparqlpatterns/ns/>
+PREFIX srul: <https://w3id.org/sparqlrules/ns/>
+
+# I is taken over the whole of L, and L may be several match patterns (their conjunction).
+# So the NOT EXISTS ranges over EVERY match pattern of the rule, not the one in the outer
+# row: a pattern that only narrows the match -- sharing a variable with another match
+# pattern but none with R -- is not an empty interface, and testing patterns one at a time
+# reported it as one.
+
+SELECT DISTINCT ?rule ?constructPattern
+WHERE {
+    ?rule srul:hasMatchPattern     ?someMatchPattern ;
+          srul:hasConstructPattern ?constructPattern .
+
+    FILTER NOT EXISTS {
+        ?shared a spat:SparqlVariable .
+
+        ?rule srul:hasMatchPattern ?matchPattern .
+        GRAPH ?matchPattern { ?ls ?lp ?lo }
+        FILTER( ?shared = ?ls || ?shared = ?lo )
+
+        GRAPH ?constructPattern { ?rs ?rp ?ro }
+        FILTER( ?shared = ?rs || ?shared = ?ro )
+    }
+}
+ORDER BY ?rule

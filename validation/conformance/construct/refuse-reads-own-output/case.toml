@@ -1,0 +1,3 @@
+description = """f(G) is computed from the input: a Construct rule may not read the graph it writes."""
+features = ["construct", "refuse", "inGraph"]
+expect_error = "the graph it writes"

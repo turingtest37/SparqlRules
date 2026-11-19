@@ -1,0 +1,32 @@
+# bindExpression/add: srul:_Function_add takes two or more arguments: variables or constants.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Sum a srul:Rule ;
+    skos:prefLabel "x + y + 10" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Sum_L ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:sum ;
+                     srul:bindExpression [ srul:function srul:_Function_add ; srul:args ( v:x v:y 10 ) ] ] ;
+    srul:hasConstructPattern :Sum_R .
+:Sum_L a spat:SparqlPattern .
+:Sum_L { v:n ex:x "?x"^^spat:var ; ex:y "?y"^^spat:var . }
+v:n a spat:SparqlVariable ; spat:variableText "?n" .
+v:x a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?x" ;
+    spat:requiresDatatype xsd:integer .
+v:y a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?y" ;
+    spat:requiresDatatype xsd:integer .
+:Sum_R a spat:SparqlPattern .
+:Sum_R { v:n ex:sum "?sum"^^spat:var . }
+v:sum a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?sum" ;
+    spat:requiresDatatype xsd:integer .

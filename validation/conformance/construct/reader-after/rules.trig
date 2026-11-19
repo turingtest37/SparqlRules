@@ -1,0 +1,37 @@
+# construct/reader-after: A rule that reads a Construct rule's graph runs after it, whatever it reads there: A_Read looks for ex:old, which B_Build never writes, yet must not see the stale ex:old the refresh removes. Ordered by IRI alone it would run first and derive ex:wasOld.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:B_Build a srul:Rule ;
+    skos:prefLabel "Mark everyone fresh" ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :B_Build_L ;
+    srul:hasConstructPattern :B_Build_R .
+:B_Build_L a spat:SparqlPattern ; srul:inGraph ex:people .
+:B_Build_R a spat:SparqlPattern ; srul:inGraph ex:staff .
+
+:B_Build_L { v:p a ex:Person . }
+:B_Build_R { v:p ex:fresh ex:Yes . }
+
+:A_Read a srul:Rule ;
+    skos:prefLabel "Note who was old" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :A_Read_L ;
+    srul:hasConstructPattern :A_Read_R .
+:A_Read_L a spat:SparqlPattern ; srul:inGraph ex:staff .
+:A_Read_R a spat:SparqlPattern .
+
+:A_Read_L { v:p ex:old ex:Yes . }
+:A_Read_R { v:p ex:wasOld ex:Yes . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .

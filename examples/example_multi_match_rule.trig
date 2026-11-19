@@ -1,0 +1,80 @@
+# A rule whose L is several match patterns, each read in its own graph.
+#
+# srul:inGraph scopes a whole pattern, so one pattern reads one graph. Pairing a thing in
+# one graph with a thing in another therefore takes two patterns -- and L is their
+# conjunction: all must match, and a variable they share joins them.
+#
+# Here: a trade confirmation and a portfolio holding describe the same purchase in two
+# graphs, with the SAME predicates. Merged into one default graph they could not be told
+# apart, and a single pattern would pair each purchase with itself. Scoped separately, the
+# join is on what the two sides must agree on -- the transaction date -- and the third
+# pattern narrows the match without contributing anything to R: it only requires that the
+# trade's exchange be a recognised one, in a reference graph of its own.
+#
+#     default graph          the Rule, its patterns' scopes, its variables
+#     named graph   _Trade   what the trade confirmation says    (read in <.../trades>)
+#     named graph   _Holding what the portfolio says             (read in <.../current>)
+#     named graph   _Venue   the exchange is a known one         (read in <.../reference>)
+#     named graph   _R       the link, written to a working graph
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix mg:    <https://w3id.org/moneygraph/ns/ontology/> .
+@prefix ex:    <http://example.org/trading/> .
+@prefix :      <http://example.org/rules/> .
+
+@prefix v:     <http://example.org/rules/var/> .
+:MatchTradeToHolding
+    rdf:type srul:Rule ;
+    skos:prefLabel "Match a trade to its holding" ;
+    skos:definition """A purchase in the trade confirmations and a purchase in the portfolio,
+                       on the same date, are the same purchase.""" ;
+    srul:hasMatchPattern     :MatchTradeToHolding_Trade ,
+                            :MatchTradeToHolding_Holding ,
+                            :MatchTradeToHolding_Venue ;
+    srul:hasConstructPattern :MatchTradeToHolding_R ;
+    srul:rewriteMode         srul:_RewriteMode_assert ;
+    srul:strategy            srul:Once .
+
+:MatchTradeToHolding_Trade   rdf:type spat:SparqlPattern ;
+    srul:inGraph <http://example.org/trading/graph/trades> .
+:MatchTradeToHolding_Holding rdf:type spat:SparqlPattern ;
+    srul:inGraph <http://example.org/trading/graph/current> .
+:MatchTradeToHolding_Venue   rdf:type spat:SparqlPattern ;
+    srul:inGraph <http://example.org/trading/graph/reference> .
+:MatchTradeToHolding_R       rdf:type spat:SparqlPattern ;
+    srul:inGraph <http://example.org/trading/graph/work> .
+
+v:_Trade    rdf:type gist:Event , spat:SparqlVariable ; spat:variableText "?_Trade" .
+v:_Activity rdf:type gist:Event , spat:SparqlVariable ; spat:variableText "?_Activity" .
+v:_Exchange rdf:type spat:SparqlVariable ; spat:variableText "?_Exchange" .
+
+:MatchTradeToHolding_Trade {
+    v:_Trade gist:isCategorizedBy gist:_FinancialBusinessEventType_purchase ;
+            mg:transactionDate "?date"^^spat:var ;
+            mg:isListedOn v:_Exchange .
+}
+
+:MatchTradeToHolding_Holding {
+    v:_Activity gist:isCategorizedBy gist:_FinancialBusinessEventType_purchase ;
+               mg:transactionDate "?date"^^spat:var .
+}
+
+# Shares ?_Exchange with the trade pattern and nothing with R: it narrows, it does not carry.
+:MatchTradeToHolding_Venue {
+    v:_Exchange rdf:type ex:RecognisedExchange .
+}
+
+:MatchTradeToHolding_R {
+    v:_Activity ex:matchesTrade v:_Trade .
+}
+
+# --- literal variables ---------------------------------------------------------
+# Each "?x"^^spat:var literal in a pattern is declared, so the compiler can tell a misspelt
+# variable from an intended one, and knows what datatype to give the value.
+v:date a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?date" ;
+    spat:requiresDatatype xsd:date .

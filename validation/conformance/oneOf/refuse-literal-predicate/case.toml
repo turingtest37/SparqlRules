@@ -1,0 +1,3 @@
+description = """A variable in predicate position stands for a property, so its spat:oneOf may list only IRIs."""
+features = ["assert", "oneOf", "refuse"]
+expect_error = "can only be an IRI"

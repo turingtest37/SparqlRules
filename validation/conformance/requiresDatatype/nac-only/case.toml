@@ -1,0 +1,2 @@
+description = """A literal variable bound only inside a negative condition has its datatype tested inside it: 'no integer age is recorded'. Bob's age is a string, so he is marked too. Tested outside the condition, where the variable is unbound, it would mark nobody."""
+features = ["assert", "requiresDatatype", "nac"]

@@ -1,0 +1,2 @@
+description = """A Construct rule writes f(G) into the graph its construct pattern names, and leaves its input untouched."""
+features = ["construct", "inGraph"]

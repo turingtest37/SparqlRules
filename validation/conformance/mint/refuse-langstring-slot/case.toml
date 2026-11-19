@@ -1,0 +1,3 @@
+description = """STR() drops a language tag, so a slot fed by an rdf:langString would mint one IRI for "chat"@en and "chat"@fr; it is refused."""
+features = ["assert", "refuse", "mint/iriTemplate"]
+expect_error = "rdf:langString"

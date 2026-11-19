@@ -1,0 +1,36 @@
+# forEach/graphs: A srul:forEach item can bind the graphs a rule reads and writes. Job 2 runs after job 1, so it copies what job 1 copied into g2 as well.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Copy a srul:RuleSet ; skos:prefLabel "Run the copy jobs" ;
+    srul:forEach :Copy_Items ; srul:orderBy ( v:seq ) ; srul:strategy srul:Once .
+:Copy_Items a spat:SparqlPattern .
+:Copy_Items { v:job a ex:CopyJob ; ex:from v:from ; ex:to v:to ; ex:seq "?seq"^^spat:var . }
+:Copy_1 a gist:OrderedMember ; gist:isMemberOf :Copy ; gist:providesOrderFor :CopyTriples ; gist:sequence 1 .
+:CopyTriples a srul:Rule ;
+    skos:prefLabel "Copy a graph's ex:p triples" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :CopyTriples_L ;
+    srul:hasConstructPattern :CopyTriples_R .
+:CopyTriples_L a spat:SparqlPattern ; srul:inGraph v:from .
+:CopyTriples_L { v:s ex:p "?o"^^spat:var . }
+:CopyTriples_R a spat:SparqlPattern ; srul:inGraph v:to .
+:CopyTriples_R { v:s ex:p "?o"^^spat:var . }
+v:job a spat:SparqlVariable ; spat:variableText "?job" .
+v:from a spat:SparqlVariable ; spat:variableText "?from" .
+v:to a spat:SparqlVariable ; spat:variableText "?to" .
+v:s a spat:SparqlVariable ; spat:variableText "?s" .
+v:seq a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?seq" ;
+    spat:requiresDatatype xsd:integer .
+v:o a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?o" ;
+    spat:requiresDatatype xsd:integer .

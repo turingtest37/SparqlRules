@@ -1,0 +1,2 @@
+description = """srul:ToFixpoint applies a rule until it changes nothing: the ancestor closure."""
+features = ["assert", "ToFixpoint", "ruleSet/sequence"]

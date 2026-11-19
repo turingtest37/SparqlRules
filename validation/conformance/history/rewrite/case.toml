@@ -1,0 +1,6 @@
+description = """A recorded rewrite in a named graph: the removed graph holds L minus I (t1 pending), the added graph R minus I (t1 done); the interface (t1"s amount) is in neither, and t2, already done, is untouched. Both name the ledger graph as their target, at position 1."""
+features = ["rewrite", "inGraph", "history"]
+run_time = "2026-11-05T12:00:00Z"
+
+[history]
+base = "urn:h:"

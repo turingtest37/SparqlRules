@@ -1,0 +1,38 @@
+# bindExpression/compare-and-if: if(a < b and b <= c, "in order", "not in order").
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Order a srul:Rule ;
+    skos:prefLabel "Are a, b, c in order?" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Order_L ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:verdict ;
+        srul:bindExpression [ srul:function srul:_Function_if ; srul:args (
+            [ srul:function srul:_Function_and ; srul:args (
+                [ srul:function srul:_Function_lessThan ; srul:args ( v:a v:b ) ]
+                [ srul:function srul:_Function_lessThanOrEqual ; srul:args ( v:b v:c ) ] ) ]
+            "in order" "not in order" ) ] ] ;
+    srul:hasConstructPattern :Order_R .
+:Order_L a spat:SparqlPattern .
+:Order_L { v:s ex:a "?a"^^spat:var ; ex:b "?b"^^spat:var ; ex:c "?c"^^spat:var . }
+:Order_R a spat:SparqlPattern .
+:Order_R { v:s ex:verdict "?verdict"^^spat:var . }
+v:s a spat:SparqlVariable ; spat:variableText "?s" .
+v:a a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?a" ;
+    spat:requiresDatatype xsd:integer .
+v:b a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?b" ;
+    spat:requiresDatatype xsd:integer .
+v:c a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?c" ;
+    spat:requiresDatatype xsd:integer .
+v:verdict a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?verdict" ;
+    spat:requiresDatatype xsd:string .

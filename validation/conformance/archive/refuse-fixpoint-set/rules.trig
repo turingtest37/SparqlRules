@@ -1,0 +1,20 @@
+# archive/refuse-fixpoint-set: A srul:ToFixpoint set would copy the graph on every pass, so it cannot hold an archiving rule.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Keep a srul:ArchivingRule ;
+    skos:prefLabel "Keep a dated copy of the staff" ;
+    srul:archivesGraph ex:staff ;
+    srul:archiveIriTemplate "https://example.org/conformance/archive/staff/{timestamp}" .
+
+:Loop a srul:RuleSet ; skos:prefLabel "Loop" ; srul:strategy srul:ToFixpoint ; srul:maxIterations 3 .
+:Loop_1 a gist:OrderedMember ; gist:isMemberOf :Loop ; gist:providesOrderFor :Keep ; gist:sequence 1 .

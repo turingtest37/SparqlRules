@@ -1,0 +1,30 @@
+# bindExpression/substring: substring(code, 1, 3): from the first character, three characters (or fewer).
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Prefix a srul:Rule ;
+    skos:prefLabel "The first three characters of the code" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Prefix_L ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:prefix ;
+        srul:bindExpression [ srul:function srul:_Function_substring ; srul:args ( v:code 1 3 ) ] ] ;
+    srul:hasConstructPattern :Prefix_R .
+:Prefix_L a spat:SparqlPattern .
+:Prefix_L { v:i a ex:Item ; ex:code "?code"^^spat:var . }
+:Prefix_R a spat:SparqlPattern .
+:Prefix_R { v:i ex:prefix "?prefix"^^spat:var . }
+v:i a spat:SparqlVariable ; spat:variableText "?i" .
+v:code a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?code" ;
+    spat:requiresDatatype xsd:string .
+v:prefix a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?prefix" ;
+    spat:requiresDatatype xsd:string .

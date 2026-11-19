@@ -1,0 +1,9 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:alice a ex:Person ; ex:name "Alice" ; ex:age 34 .
+d:bob   a ex:Person ; ex:name "Bob" ; ex:age 12 .
+d:rex   a ex:Dog ; ex:name "Rex" .
+d:alice ex:label "Alice" .
+d:bob ex:label "Bob" .

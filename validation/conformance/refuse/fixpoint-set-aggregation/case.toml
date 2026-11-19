@@ -1,0 +1,3 @@
+description = """A srul:ToFixpoint rule set re-applies every member, so it cannot hold a rule that aggregates (a fold re-applied to its own output would count it again)."""
+features = ["assert", "refuse", "aggregation", "agg/count", "ToFixpoint", "ruleSet/sequence"]
+expect_error = "cannot hold a rule that aggregates"

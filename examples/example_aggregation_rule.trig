@@ -1,0 +1,96 @@
+#  srul:hasAggregation and srul:bindExpression: a rule that FOLDS values across its matches,
+#  then computes from the result with an expression tree.
+#
+#  Each order's total, line count and mean line amount. A pattern matches one line at a time
+#  and a binding computes within one match; "add up the lines" spans matches, which is what
+#  an aggregation is for. The mean is a binding, written as a tree rather than as SPARQL
+#  text, so it can be emitted for any target language:
+#
+#    ?total = SUM(?amount)                      srul:_Aggregate_sum
+#    ?lines = COUNT(?amount)                    srul:_Aggregate_count
+#    ?mean  = round(?total / ?lines)            srul:_Function_roundHalfAwayFromZero
+#                                               over srul:_Function_divide
+#
+#  The grouping is not declared. It is every variable the rest of the rule reads that L
+#  binds, other than the one folded: R reads ?_O, the order, so the rule groups by order.
+#  ?_Line is matched but read by nothing after the fold, so it is folded away.
+#
+#  Compiles to:
+#    CONSTRUCT { ?_O ex:total ?total ; ex:lineCount ?lines ; ex:meanLine ?mean . }
+#    WHERE {
+#      { SELECT ?_O (SUM(?amount) AS ?total) (COUNT(?amount) AS ?lines)
+#        WHERE { ?_O a ex:Order ; ex:hasLine ?_Line . ?_Line ex:amount ?amount . }
+#        GROUP BY ?_O }
+#      BIND(IF((?total / ?lines) < 0, -ROUND(-(?total / ?lines)), ROUND(?total / ?lines)) AS ?mean)
+#    }
+#
+#  An order with no lines has no group, so it gets no total -- not a total of zero.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/orders/> .
+@prefix :      <http://example.org/orderrules/> .
+
+@prefix v:     <http://example.org/orderrules/var/> .
+<http://example.org/orders/data> {
+    ex:o1 a ex:Order ; ex:hasLine ex:o1a , ex:o1b , ex:o1c .
+    ex:o1a ex:amount 10 .  ex:o1b ex:amount 25 .  ex:o1c ex:amount 30 .
+    ex:o2 a ex:Order ; ex:hasLine ex:o2a .
+    ex:o2a ex:amount 7 .
+    ex:o3 a ex:Order .
+}
+
+:OrderTotals
+    rdf:type srul:Rule ;
+    skos:prefLabel "Total, count and mean line amount per order" ;
+    srul:sourceReference "Order summary report, section 2" ;
+    srul:hasMatchPattern     :OrderTotals_L ;
+    srul:hasConstructPattern :OrderTotals_R ;
+    srul:rewriteMode         srul:_RewriteMode_assert ;
+    srul:strategy            srul:Once ;
+    srul:hasAggregation
+        [ rdf:type srul:Aggregation ;
+          srul:aggregateFunction  srul:_Aggregate_sum ;
+          srul:aggregatesVariable v:_amount ;
+          srul:bindsVariable      v:_total ] ,
+        [ rdf:type srul:Aggregation ;
+          srul:aggregateFunction  srul:_Aggregate_count ;
+          srul:aggregatesVariable v:_amount ;
+          srul:bindsVariable      v:_lines ] ;
+    srul:hasBinding
+        [ rdf:type srul:Binding ;
+          srul:bindsVariable v:_mean ;
+          srul:bindExpression [
+              srul:function srul:_Function_roundHalfAwayFromZero ;
+              srul:args ( [ srul:function srul:_Function_divide ;
+                           srul:args ( v:_total v:_lines ) ] ) ] ] .
+
+:OrderTotals_L rdf:type spat:SparqlPattern .
+:OrderTotals_R rdf:type spat:SparqlPattern .
+
+v:_O    rdf:type spat:SparqlVariable ; spat:variableText "?_O" .
+v:_Line rdf:type spat:SparqlVariable ; spat:variableText "?_Line" .
+
+v:_amount rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?amount" ;
+    spat:requiresDatatype xsd:integer .
+v:_total  rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?total" ;
+    spat:requiresDatatype xsd:integer .
+v:_lines  rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?lines" ;
+    spat:requiresDatatype xsd:integer .
+v:_mean   rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?mean" ;
+    spat:requiresDatatype xsd:decimal .
+
+:OrderTotals_L {
+    v:_O rdf:type ex:Order ;
+        ex:hasLine v:_Line .
+    v:_Line ex:amount "?amount"^^spat:var .
+}
+
+:OrderTotals_R {
+    v:_O ex:total "?total"^^spat:var ;
+        ex:lineCount "?lines"^^spat:var ;
+        ex:meanLine "?mean"^^spat:var .
+}

@@ -1,0 +1,3 @@
+description = """spat:instructionText is guidance for a person or a model. On a match pattern an engine that ignored it would match more than the author meant, so it is refused."""
+features = ["assert", "refuse"]
+expect_error = "spat:instructionText is guidance"

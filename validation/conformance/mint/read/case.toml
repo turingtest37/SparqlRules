@@ -1,0 +1,2 @@
+description = """A match pattern may read a variable with a template, there matched rather than minted: a match is kept only if the IRI is the one the template mints from the slot values the match found. Ann's card is; Bob's is another IRI."""
+features = ["assert", "mint/iriTemplate", "mint/read"]

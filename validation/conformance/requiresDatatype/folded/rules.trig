@@ -1,0 +1,33 @@
+# requiresDatatype/folded: A folded variable's datatype is tested before the fold: the string amount is left out of the sum. Tested after it, where the folded variable is out of scope, there would be no total at all.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Total a srul:Rule ;
+    skos:prefLabel "Total each order's integer amounts" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Total_L ;
+    srul:hasConstructPattern :Total_R ;
+    srul:hasAggregation :Total_A .
+:Total_L a spat:SparqlPattern .
+:Total_R a spat:SparqlPattern .
+
+:Total_L { v:o a ex:Order ; ex:line v:line . v:line ex:amount "?amt"^^spat:var . }
+:Total_A a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_sum ;
+    srul:aggregatesVariable v:amt ; srul:bindsVariable v:total .
+:Total_R { v:o ex:total "?total"^^spat:var . }
+v:o a spat:SparqlVariable ; spat:variableText "?o" .
+v:line a spat:SparqlVariable ; spat:variableText "?line" .
+v:amt a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?amt" ;
+    spat:requiresDatatype xsd:integer .
+v:total a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?total" ;
+    spat:requiresDatatype xsd:integer .

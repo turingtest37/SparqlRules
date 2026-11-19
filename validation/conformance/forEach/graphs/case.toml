@@ -1,0 +1,2 @@
+description = """A srul:forEach item can bind the graphs a rule reads and writes. Job 2 runs after job 1, so it copies what job 1 copied into g2 as well."""
+features = ["assert", "inGraph", "forEach"]

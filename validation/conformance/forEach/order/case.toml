@@ -1,0 +1,2 @@
+description = """The members run once per item, in srul:orderBy order, each item seeing what the ones before it changed: a running balance. All at once, every transaction would read the balance 0."""
+features = ["rewrite", "bindExpression", "fn/add", "forEach"]

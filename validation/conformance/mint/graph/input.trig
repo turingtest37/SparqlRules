@@ -1,0 +1,10 @@
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+ex:people { d:ann a ex:Person ; ex:name "Ann" . }
+
+# not the template's shape: never read
+<https://example.org/conformance/data/other> { d:carl a ex:Person ; ex:name "Carl" . }
+
+# the template's shape, but the template mints byname/Dan from the name in it, not byname/Zed
+<https://example.org/conformance/data/byname/Zed> { d:dan a ex:Person ; ex:name "Dan" . }

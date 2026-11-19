@@ -1,0 +1,69 @@
+#  A history: what a runner keeping one (sparqlrules.History, RUN-4) writes beside the data.
+#  Never written by hand in practice; written out here so the shape has a record to accept.
+#
+#  Two applications under the base <http://example.org/history/>. Record 1 asserted a triple
+#  in the default graph. Record 2, a rewrite run in a rule set, took a triple out of the named
+#  graph <http://example.org/data/people> and put another in. The rewrite's interface -- what
+#  it matched and wrote back unchanged -- is in neither of its graphs. Record 3 reverts record 2:
+#  bob's role went back, and the history keeps both the change and its reversal.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/data/> .
+@prefix r:     <http://example.org/rules/> .
+@prefix h:     <http://example.org/history/> .
+
+h:log {
+    h:1 rdf:type srul:RuleApplication ;
+        gist:sequence 1 ;
+        srul:appliedRule r:PersonToEmployee ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        gist:actualEndDateTime   "2026-11-05T12:00:00.25Z"^^xsd:dateTime ;
+        gist:hasParticipant ex:NightlyJob ;
+        srul:addedGraph <http://example.org/history/1/added/1> .
+    <http://example.org/history/1/added/1> srul:targetGraph srul:_Graph_default .
+
+    h:2 rdf:type srul:RuleApplication ;
+        gist:sequence 2 ;
+        srul:appliedRule r:PromoteManager ;
+        gist:isBasedOn r:Staffing ;
+        gist:actualStartDateTime "2026-11-05T12:00:01Z"^^xsd:dateTime ;
+        gist:actualEndDateTime   "2026-11-05T12:00:01Z"^^xsd:dateTime ;
+        srul:addedGraph   <http://example.org/history/2/added/1> ;
+        srul:removedGraph <http://example.org/history/2/removed/1> .
+    <http://example.org/history/2/added/1>   srul:targetGraph ex:people .
+    <http://example.org/history/2/removed/1> srul:targetGraph ex:people .
+
+    h:3 rdf:type srul:Reversion ;
+        gist:sequence 3 ;
+        srul:reverts h:2 ;
+        gist:actualStartDateTime "2026-11-06T09:30:00Z"^^xsd:dateTime ;
+        gist:actualEndDateTime   "2026-11-06T09:30:00Z"^^xsd:dateTime ;
+        gist:hasParticipant ex:DataSteward ;
+        srul:addedGraph   <http://example.org/history/3/added/1> ;
+        srul:removedGraph <http://example.org/history/3/removed/1> .
+    <http://example.org/history/3/added/1>   srul:targetGraph ex:people .
+    <http://example.org/history/3/removed/1> srul:targetGraph ex:people .
+}
+
+<http://example.org/history/1/added/1> {
+    ex:alice rdf:type ex:Employee .
+}
+
+<http://example.org/history/2/added/1> {
+    ex:bob ex:role ex:Manager .
+}
+
+<http://example.org/history/2/removed/1> {
+    ex:bob ex:role ex:Engineer .
+}
+
+<http://example.org/history/3/added/1> {
+    ex:bob ex:role ex:Engineer .
+}
+
+<http://example.org/history/3/removed/1> {
+    ex:bob ex:role ex:Manager .
+}

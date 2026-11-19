@@ -1,0 +1,2 @@
+description = """A literal variable requiring xsd:string matches only strings: not the integer, the decimal, the double, or the language-tagged string."""
+features = ["assert", "requiresDatatype"]

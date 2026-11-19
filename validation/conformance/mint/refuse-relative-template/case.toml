@@ -1,0 +1,3 @@
+description = """A template must expand to an absolute IRI; a bare local part leaves the minting namespace to whatever the document's base happens to be."""
+features = ["assert", "refuse", "mint/iriTemplate"]
+expect_error = "does not expand to an absolute IRI"

@@ -1,0 +1,93 @@
+#  srul:hasBinding: a rule that COMPUTES a value, names it, and mints from it.
+#
+#  Minting alone takes a bound value and percent-encodes it. Real identifiers are rarely
+#  that clean: a bond-servicing graph might mint its first-coupon events from a symbol with
+#  its venue suffix stripped, upper-cased and slugged, joined to an MD5 of the trade's
+#  amounts. None of that is a triple, so none of it could live in a rule -- until a rule
+#  could bind an expression.
+#
+#  Three bindings, deliberately chained, and deliberately declared out of order:
+#
+#    ?key      = CONCAT(?symKey, "_", ?disc)                       reads two bindings
+#    ?symKey   = REPLACE(UCASE(STR(?symNorm)), "\\W+", "-")        reads one binding
+#    ?symNorm  = IF(STRSTARTS(?sym, "."), STRAFTER(?sym, "."),     reads L
+#                  IF(CONTAINS(?sym, "."), STRBEFORE(?sym, "."), ?sym))
+#    ?disc     = MD5(STR(?amt))                                    reads L
+#
+#  The compiler orders them; the mint reads the last. ?key joins two values with "_",
+#  which a template cannot do between two slots (an unreserved separator is ambiguous) --
+#  computing the whole local part as one binding is the answer to that too.
+#
+#      <http://example.org/bind/data>.abc  10.5  |  xyz.TO  7  |  q r  3.25
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/bind/> .
+@prefix :      <http://example.org/bindrules/> .
+
+@prefix v:     <http://example.org/bindrules/var/> .
+<http://example.org/bind/data> {
+    ex:s1 ex:symbol ".abc"   ; ex:amount 10.5 .
+    ex:s2 ex:symbol "xyz.TO" ; ex:amount 7 .
+    ex:s3 ex:symbol "q r"    ; ex:amount 3.25 .
+}
+
+:MintHolding
+    rdf:type srul:Rule ;
+    skos:prefLabel "Mint a holding from a normalised symbol and a discriminator" ;
+    srul:hasMatchPattern     :MintHolding_L ;
+    srul:hasConstructPattern :MintHolding_R ;
+    srul:rewriteMode         srul:_RewriteMode_construct ;
+    srul:strategy            srul:Once ;
+    srul:hasBinding
+        [ rdf:type srul:Binding ;
+          srul:bindsVariable v:_key ;
+          srul:bindText '''CONCAT(?symKey, "_", ?disc)''' ] ,
+        [ rdf:type srul:Binding ;
+          srul:bindsVariable v:_symKey ;
+          srul:bindText '''REPLACE(UCASE(STR(?symNorm)), "\\\\W+", "-")''' ] ,
+        [ rdf:type srul:Binding ;
+          srul:bindsVariable v:_symNorm ;
+          srul:bindText '''IF(STRSTARTS(?sym, "."), STRAFTER(?sym, "."), IF(CONTAINS(?sym, "."), STRBEFORE(?sym, "."), ?sym))''' ] ,
+        [ rdf:type srul:Binding ;
+          srul:bindsVariable v:_disc ;
+          srul:bindText '''MD5(STR(?amt))''' ] .
+
+# L reads the data graph; R writes its own graph, which a Construct rule clears and fills
+# again on each run, so it holds exactly the holdings the current data implies.
+:MintHolding_L rdf:type spat:SparqlPattern ; srul:inGraph <http://example.org/bind/data> .
+:MintHolding_R rdf:type spat:SparqlPattern ; srul:inGraph <http://example.org/bind/holdings> .
+
+v:_S rdf:type spat:SparqlVariable ; spat:variableText "?_S" .
+
+v:_sym     rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?sym" ;
+    spat:requiresDatatype xsd:string .
+v:_amt     rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?amt" ;
+    spat:requiresDatatype xsd:decimal .
+v:_symNorm rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?symNorm" ;
+    spat:requiresDatatype xsd:string .
+v:_symKey  rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?symKey" ;
+    spat:requiresDatatype xsd:string .
+v:_disc    rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?disc" ;
+    spat:requiresDatatype xsd:string .
+v:_key     rdf:type spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?key" ;
+    spat:requiresDatatype xsd:string .
+
+v:_H rdf:type spat:SparqlVariable ;
+    spat:variableText "?_H" ;
+    spat:iriTemplate  "http://example.org/bind/holding/{key}" ;
+    spat:hasSlot [ rdf:type spat:TemplateSlot ; spat:slotName "key" ; spat:hasSlotValue v:_key ] .
+
+:MintHolding_L {
+    v:_S ex:symbol "?sym"^^spat:var ;
+        ex:amount "?amt"^^spat:var .
+}
+
+:MintHolding_R {
+    v:_H rdf:type ex:Holding ;
+        ex:of v:_S ;
+        ex:symbolKey "?symKey"^^spat:var .
+}

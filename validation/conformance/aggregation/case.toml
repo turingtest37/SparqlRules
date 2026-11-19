@@ -1,0 +1,2 @@
+description = """Per customer: the sum, count, min, max and mean of its order amounts. The grouping is what the rest of the rule reads: ?c. Two orders of the same amount are two matches, not one."""
+features = ["assert", "aggregation", "agg/sum", "agg/count", "agg/min", "agg/max", "agg/avg"]

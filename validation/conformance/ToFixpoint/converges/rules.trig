@@ -1,0 +1,40 @@
+# ToFixpoint/converges: srul:ToFixpoint applies a rule until it changes nothing: the ancestor closure.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Parent a srul:Rule ;
+    skos:prefLabel "A parent is an ancestor" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Parent_L ;
+    srul:hasConstructPattern :Parent_R .
+:Parent_L a spat:SparqlPattern .
+:Parent_L { v:x ex:parent v:y . }
+:Parent_R a spat:SparqlPattern .
+:Parent_R { v:x ex:ancestor v:y . }
+:Chain a srul:Rule ;
+    skos:prefLabel "An ancestor's ancestor is an ancestor" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:ToFixpoint ;
+    srul:maxIterations 10 ;
+    srul:hasMatchPattern :Chain_L ;
+    srul:hasConstructPattern :Chain_R .
+:Chain_L a spat:SparqlPattern .
+:Chain_L { v:x ex:ancestor v:y . v:y ex:ancestor v:z . }
+:Chain_R a spat:SparqlPattern .
+:Chain_R { v:x ex:ancestor v:z . }
+v:x a spat:SparqlVariable ; spat:variableText "?x" .
+v:y a spat:SparqlVariable ; spat:variableText "?y" .
+v:z a spat:SparqlVariable ; spat:variableText "?z" .
+:Family a srul:RuleSet ; skos:prefLabel "Ancestors" ; srul:strategy srul:Once .
+:Family_1 a gist:OrderedMember ; gist:isMemberOf :Family ; gist:providesOrderFor :Parent ; gist:sequence 1 .
+:Family_2 a gist:OrderedMember ; gist:isMemberOf :Family ; gist:providesOrderFor :Chain ; gist:sequence 2 .

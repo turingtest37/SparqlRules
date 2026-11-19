@@ -1,0 +1,7 @@
+description = """With a history, a rule set whose srul:forEach pattern reads a graph variable with no template is refused: its items would include the history's own graphs."""
+features = ["forEach", "assert", "inGraph", "refuse", "history"]
+expect_error = "a graph variable with no template"
+run_time = "2026-11-05T12:00:00Z"
+
+[history]
+base = "urn:h:"

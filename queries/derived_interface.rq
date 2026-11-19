@@ -1,0 +1,34 @@
+# List the derived interface I of every rule: the variables shared between its match
+# pattern (L) and its construct pattern (R), and so preserved rather than replaced.
+#
+# Because variables are persistent typed individuals rather than SPARQL name-strings, the
+# intersection is literal RDF identity -- no name matching required. That is the payoff of
+# modelling a variable as an individual typed BOTH as its domain type and as a
+# SparqlVariable.
+#
+# One row per (rule, shared variable). A rule with an empty interface produces no rows here
+# by construction, so use empty_interface.rq to find those.
+#
+# Needs GRAPH support, so run against a dataset-aware engine. In rdflib, set
+# Dataset.default_union = True first: parsing TriG puts the default-graph triples in a
+# context named after the file, not in urn:x-rdflib:default.
+
+PREFIX spat: <https://w3id.org/sparqlpatterns/ns/>
+PREFIX srul: <https://w3id.org/sparqlrules/ns/>
+
+SELECT ?rule ?matchPattern ?constructPattern ?sharedVariable
+WHERE {
+    ?rule srul:hasMatchPattern     ?matchPattern ;
+          srul:hasConstructPattern ?constructPattern .
+
+    ?sharedVariable a spat:SparqlVariable .
+
+    # appears somewhere in L ...
+    GRAPH ?matchPattern { ?ls ?lp ?lo }
+    FILTER( ?sharedVariable = ?ls || ?sharedVariable = ?lo )
+
+    # ... and somewhere in R
+    GRAPH ?constructPattern { ?rs ?rp ?ro }
+    FILTER( ?sharedVariable = ?rs || ?sharedVariable = ?ro )
+}
+ORDER BY ?rule ?sharedVariable

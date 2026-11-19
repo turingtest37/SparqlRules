@@ -1,0 +1,2 @@
+description = """substring(code, 1, 3): from the first character, three characters (or fewer)."""
+features = ["assert", "bindExpression", "fn/substring"]

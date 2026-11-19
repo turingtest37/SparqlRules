@@ -1,0 +1,12 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+ex:staff { d:ann a ex:Employee .
+    d:bob a ex:Employee . }
+<https://example.org/conformance/archive/staff/20261024T221530Z> { d:ann a ex:Employee .
+    d:bob a ex:Employee . }
+<https://example.org/conformance/archive/staff/20261024T221530Z> prov:wasDerivedFrom ex:staff ;
+    prov:generatedAtTime "2026-10-24T22:15:30Z"^^xsd:dateTime .

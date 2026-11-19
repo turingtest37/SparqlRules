@@ -1,0 +1,3 @@
+description = """Only a literal variable can require a datatype: a resource variable stands for a node, which has none."""
+features = ["assert", "requiresDatatype", "refuse"]
+expect_error = "only a spat:LiteralVariable carries spat:requiresDatatype"

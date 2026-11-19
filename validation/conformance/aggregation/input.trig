@@ -1,0 +1,9 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:o1 ex:customer d:c1 ; ex:amount 10 .
+d:o2 ex:customer d:c1 ; ex:amount 20 .
+d:o3 ex:customer d:c1 ; ex:amount 30 .
+d:o4 ex:customer d:c2 ; ex:amount 5 .
+d:o5 ex:customer d:c2 ; ex:amount 5 .

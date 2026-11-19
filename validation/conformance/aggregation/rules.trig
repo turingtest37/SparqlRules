@@ -1,0 +1,49 @@
+# aggregation: Per customer: the sum, count, min, max and mean of its order amounts. The grouping is what the rest of the rule reads: ?c. Two orders of the same amount are two matches, not one.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Totals a srul:Rule ;
+    skos:prefLabel "Order totals per customer" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Totals_L ;
+    srul:hasAggregation
+        [ a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_sum ;
+          srul:aggregatesVariable v:amount ; srul:bindsVariable v:total ] ,
+        [ a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_count ;
+          srul:aggregatesVariable v:amount ; srul:bindsVariable v:orders ] ,
+        [ a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_min ;
+          srul:aggregatesVariable v:amount ; srul:bindsVariable v:smallest ] ,
+        [ a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_max ;
+          srul:aggregatesVariable v:amount ; srul:bindsVariable v:largest ] ,
+        [ a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_avg ;
+          srul:aggregatesVariable v:amount ; srul:bindsVariable v:mean ] ;
+    srul:hasConstructPattern :Totals_R .
+:Totals_L a spat:SparqlPattern .
+:Totals_L { v:o ex:customer v:c ; ex:amount "?amount"^^spat:var . }
+:Totals_R a spat:SparqlPattern .
+:Totals_R { v:c ex:total "?total"^^spat:var ; ex:orders "?orders"^^spat:var ;
+    ex:smallest "?smallest"^^spat:var ; ex:largest "?largest"^^spat:var ; ex:mean "?mean"^^spat:var . }
+v:o a spat:SparqlVariable ; spat:variableText "?o" .
+v:c a spat:SparqlVariable ; spat:variableText "?c" .
+v:amount a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?amount" ;
+    spat:requiresDatatype xsd:integer .
+v:total a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?total" ;
+    spat:requiresDatatype xsd:integer .
+v:orders a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?orders" ;
+    spat:requiresDatatype xsd:integer .
+v:smallest a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?smallest" ;
+    spat:requiresDatatype xsd:integer .
+v:largest a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?largest" ;
+    spat:requiresDatatype xsd:integer .
+v:mean a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?mean" ;
+    spat:requiresDatatype xsd:decimal .

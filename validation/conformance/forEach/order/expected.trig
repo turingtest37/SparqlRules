@@ -1,0 +1,8 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:acct ex:balance 10 .
+d:t1 a ex:Txn ; ex:seq 1 ; ex:amount 5 ; ex:status ex:Posted ; ex:balanceBefore 0 .
+d:t2 a ex:Txn ; ex:seq 2 ; ex:amount 7 ; ex:status ex:Posted ; ex:balanceBefore 5 .
+d:t3 a ex:Txn ; ex:seq 3 ; ex:amount -2 ; ex:status ex:Posted ; ex:balanceBefore 12 .

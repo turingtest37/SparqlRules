@@ -1,0 +1,73 @@
+#  srul:ArchivingRule: keep a dated copy of a graph before it is replaced.
+#
+#  A Construct rule's graph holds f(G) of the current input and nothing else: each run
+#  clears it and fills it again. That is what makes it trustworthy, and it is also what makes
+#  yesterday's answer disappear. An archiving rule placed before the refresh keeps it.
+#
+#  The nightly set below has two members, in this order:
+#
+#    1. Keep yesterday's price list  -- copies <http://example.org/shop/graph/prices> into
+#       <http://example.org/shop/archive/prices/20261024T221530Z> (the run's time, UTC), and
+#       records in the default graph that the copy prov:wasDerivedFrom the price list and
+#       when it was prov:generatedAtTime.
+#    2. Publish the price list       -- a Construct rule: clears the price list and writes
+#       one price per product in the catalogue.
+#
+#  Swap the two sequence numbers and the copy holds tonight's list instead: where an archiving
+#  rule sits in its set is exactly what it captures. A rule base that writes the archived
+#  graph therefore has to declare that order; the compiler refuses to guess it.
+#
+#  An archiving rule is not a srul:Rule. A rule is a function of its input, so running it
+#  twice changes nothing; each run of an archiving rule makes a new graph. It runs once per
+#  run, so it cannot be a member of a srul:forEach or srul:ToFixpoint set.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/shop/> .
+@prefix :      <http://example.org/shoprules/> .
+@prefix v:     <http://example.org/shoprules/var/> .
+
+<http://example.org/shop/graph/catalogue> {
+    ex:p1 a ex:Product ; ex:listPrice 12.50 .
+    ex:p2 a ex:Product ; ex:listPrice 3.20 .
+}
+
+# --- the set ---------------------------------------------------------------------------------
+
+:Nightly a srul:RuleSet ;
+    skos:prefLabel "Nightly price list" .
+
+:Nightly_1 a gist:OrderedMember ;
+    gist:isMemberOf :Nightly ; gist:providesOrderFor :KeepPrices ; gist:sequence 1 .
+:Nightly_2 a gist:OrderedMember ;
+    gist:isMemberOf :Nightly ; gist:providesOrderFor :PublishPrices ; gist:sequence 2 .
+
+# --- 1. the archive --------------------------------------------------------------------------
+
+:KeepPrices a srul:ArchivingRule ;
+    skos:prefLabel "Keep yesterday's price list" ;
+    srul:archivesGraph <http://example.org/shop/graph/prices> ;
+    srul:archiveIriTemplate "http://example.org/shop/archive/prices/{timestamp}" .
+
+# --- 2. the refresh --------------------------------------------------------------------------
+
+:PublishPrices a srul:Rule ;
+    skos:prefLabel "Publish the price list" ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :PublishPrices_L ;
+    srul:hasConstructPattern :PublishPrices_R .
+
+:PublishPrices_L a spat:SparqlPattern ; srul:inGraph <http://example.org/shop/graph/catalogue> .
+:PublishPrices_R a spat:SparqlPattern ; srul:inGraph <http://example.org/shop/graph/prices> .
+
+v:_P rdf:type spat:SparqlVariable ; spat:variableText "?_P" .
+v:_price rdf:type spat:LiteralVariable , spat:SparqlVariable ;
+    spat:variableText "?price" ; spat:requiresDatatype xsd:decimal .
+
+:PublishPrices_L { v:_P a ex:Product ; ex:listPrice "?price"^^spat:var . }
+:PublishPrices_R { v:_P ex:price "?price"^^spat:var . }

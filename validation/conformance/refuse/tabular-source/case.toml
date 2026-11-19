@@ -1,0 +1,3 @@
+description = """A pattern scoped to a spat:TabularDataSource is read through SERVICE, which an engine that does not implement it must refuse rather than read as a GRAPH."""
+features = ["assert", "refuse", "inGraph"]
+expect_error = "needs SERVICE"

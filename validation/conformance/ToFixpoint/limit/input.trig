@@ -1,0 +1,11 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:a ex:parent d:b .
+d:b ex:parent d:c .
+d:c ex:parent d:d .
+d:d ex:parent d:e .
+d:e ex:parent d:f .
+d:f ex:parent d:g .
+d:g ex:parent d:h .

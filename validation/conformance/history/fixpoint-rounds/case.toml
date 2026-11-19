@@ -1,0 +1,6 @@
+description = """Each application of a ToFixpoint rule is its own record: closing a-b-c-d derives a-c and b-d in the first (record 1), a-d in the second (record 2), and nothing in the third, which writes no record."""
+features = ["assert", "ToFixpoint", "history"]
+run_time = "2026-11-05T12:00:00Z"
+
+[history]
+base = "urn:h:"

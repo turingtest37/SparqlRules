@@ -1,0 +1,30 @@
+# mint/refuse-read-unbound-slot: A match pattern that reads a variable with a template must also bind its slots, so that each match can be checked against the template; reading ?card without the ?name it is minted from is refused.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Holder a srul:Rule ;
+    skos:prefLabel "Mark each card's holder" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Holder_L ;
+    srul:hasConstructPattern :Holder_R .
+:Holder_L a spat:SparqlPattern .
+:Holder_L { v:p a ex:Person ; ex:card v:card . }
+:Holder_R a spat:SparqlPattern .
+:Holder_R { v:card ex:heldBy v:p . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:name a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?name" ;
+    spat:requiresDatatype xsd:string .
+
+v:card a spat:SparqlVariable ; spat:variableText "?card" ;
+    spat:iriTemplate "https://example.org/conformance/data/card/{name}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "name" ; spat:hasSlotValue v:name ] .

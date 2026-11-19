@@ -1,0 +1,43 @@
+# forEach/tie: Two items that tie on srul:orderBy leave the order, and so the result, to chance: refused.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Post a srul:RuleSet ; skos:prefLabel "Post the transactions in order" ;
+    srul:forEach :Post_Items ; srul:orderBy ( v:seq ) ; srul:strategy srul:Once .
+:Post_Items a spat:SparqlPattern .
+:Post_Items { v:t a ex:Txn ; ex:seq "?seq"^^spat:var . }
+:Post_1 a gist:OrderedMember ; gist:isMemberOf :Post ; gist:providesOrderFor :PostTxn ; gist:sequence 1 .
+:PostTxn a srul:Rule ;
+    skos:prefLabel "Add the amount to the balance, noting the balance before" ;
+    srul:rewriteMode srul:_RewriteMode_rewrite ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :PostTxn_L ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:after ;
+        srul:bindExpression [ srul:function srul:_Function_add ; srul:args ( v:before v:amount ) ] ] ;
+    srul:hasConstructPattern :PostTxn_R .
+:PostTxn_L a spat:SparqlPattern .
+:PostTxn_L { v:t ex:seq "?seq"^^spat:var ; ex:amount "?amount"^^spat:var ; ex:status ex:Pending .
+    v:acct ex:balance "?before"^^spat:var . }
+:PostTxn_R a spat:SparqlPattern .
+:PostTxn_R { v:t ex:seq "?seq"^^spat:var ; ex:amount "?amount"^^spat:var ; ex:status ex:Posted ;
+        ex:balanceBefore "?before"^^spat:var .
+    v:acct ex:balance "?after"^^spat:var . }
+v:t a spat:SparqlVariable ; spat:variableText "?t" .
+v:acct a spat:SparqlVariable ; spat:variableText "?acct" .
+v:seq a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?seq" ;
+    spat:requiresDatatype xsd:integer .
+v:amount a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?amount" ;
+    spat:requiresDatatype xsd:integer .
+v:before a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?before" ;
+    spat:requiresDatatype xsd:integer .
+v:after a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?after" ;
+    spat:requiresDatatype xsd:integer .

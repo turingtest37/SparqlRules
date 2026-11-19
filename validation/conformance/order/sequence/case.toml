@@ -1,0 +1,2 @@
+description = """A declared order that respects the dependencies is the order that runs."""
+features = ["assert", "bindText", "ruleSet/sequence"]

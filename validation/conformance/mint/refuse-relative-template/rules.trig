@@ -1,0 +1,32 @@
+# mint/refuse-relative-template: A template must expand to an absolute IRI; a bare local part leaves the minting namespace to whatever the document's base happens to be.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Card a srul:Rule ;
+    skos:prefLabel "Give each person a card" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Card_L ;
+    srul:hasConstructPattern :Card_R .
+:Card_L a spat:SparqlPattern .
+:Card_L { v:p a ex:Person ; ex:first "?first"^^spat:var ; ex:last "?last"^^spat:var . }
+:Card_R a spat:SparqlPattern .
+:Card_R { v:card ex:holder v:p . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:first a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?first" ;
+    spat:requiresDatatype xsd:string .
+v:last a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?last" ;
+    spat:requiresDatatype xsd:string .
+v:card a spat:SparqlVariable ; spat:variableText "?card" ;
+    spat:iriTemplate "card/{first}/{last}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "first" ; spat:hasSlotValue v:first ] ,
+                  [ a spat:TemplateSlot ; spat:slotName "last" ; spat:hasSlotValue v:last ] .

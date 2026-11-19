@@ -1,0 +1,34 @@
+# requiresDatatype/computed-derived-ok: A computed value of a type derived from the required one is accepted: 6 + 4 is an xsd:integer, and ?r requires xsd:decimal.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Ratio a srul:Rule ;
+    skos:prefLabel "Ratio of two counts" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Ratio_L ;
+    srul:hasConstructPattern :Ratio_R ;
+    srul:hasBinding :Ratio_B .
+:Ratio_L a spat:SparqlPattern .
+:Ratio_R a spat:SparqlPattern .
+
+:Ratio_L { v:x ex:a "?a"^^spat:var ; ex:b "?b"^^spat:var . }
+:Ratio_B a srul:Binding ; srul:bindsVariable v:r ;
+    srul:bindExpression [ srul:function srul:_Function_add ; srul:args ( v:a v:b ) ] .
+:Ratio_R { v:x ex:result "?r"^^spat:var . }
+v:x a spat:SparqlVariable ; spat:variableText "?x" .
+v:a a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?a" ;
+    spat:requiresDatatype xsd:integer .
+v:b a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?b" ;
+    spat:requiresDatatype xsd:integer .
+v:r a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?r" ;
+    spat:requiresDatatype xsd:decimal .

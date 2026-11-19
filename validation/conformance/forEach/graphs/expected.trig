@@ -1,0 +1,10 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:job1 a ex:CopyJob ; ex:from ex:g1 ; ex:to ex:g2 ; ex:seq 1 .
+d:job2 a ex:CopyJob ; ex:from ex:g2 ; ex:to ex:g3 ; ex:seq 2 .
+ex:g1 { d:a ex:p 1 . }
+ex:g2 { d:b ex:p 2 . }
+ex:g2 { d:a ex:p 1 . }
+ex:g3 { d:a ex:p 1 . d:b ex:p 2 . }

@@ -1,0 +1,27 @@
+# rewrite/non-canonical-literals: A rewrite deletes a triple whose literal is written in a form other than its canonical one ("01" for 1, "Z" for +00:00), on every backend, also where the runner applies the rewrite itself: here a ToFixpoint rule, whose change is counted.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Swap a srul:Rule ;
+    skos:prefLabel "Move every value from p to q" ;
+    srul:rewriteMode srul:_RewriteMode_rewrite ;
+    srul:strategy srul:ToFixpoint ;
+    srul:maxIterations 3 ;
+    srul:hasMatchPattern :Swap_L ;
+    srul:hasConstructPattern :Swap_R .
+:Swap_L a spat:SparqlPattern .
+:Swap_L { v:x ex:p v:o . }
+:Swap_R a spat:SparqlPattern .
+:Swap_R { v:x ex:q v:o . }
+v:x a spat:SparqlVariable ; spat:variableText "?x" .
+v:o a spat:SparqlVariable ; spat:variableText "?o" .

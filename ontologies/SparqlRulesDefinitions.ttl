@@ -1,0 +1,1166 @@
+@prefix : <https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions/> .
+
+<https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions> rdf:type owl:Ontology ;
+                                                                owl:versionIRI <https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitionsX.x.x> ;
+                                                                owl:imports <https://w3id.org/sparqlpatterns/ontology/SparqlPatternsDefinitionsX.x.x> ;
+                                                                dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+                                                                dcterms:rightsHolder "Doug Beeson" ;
+                                                                skos:definition "The rule and graph-rewrite vocabulary that the SparqlRules compiler and other Function-Graph engines execute: Rule, RuleSet, RewriteMode and their application strategy, and the values a rule computes (Binding, Expression, Aggregation), built on the spat: pattern vocabulary (SparqlPattern, SparqlVariable) defined in SparqlPatternsDefinitions." ;
+                                                                skos:prefLabel "SparqlRules Definitions" .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://purl.org/dc/terms/license
+dcterms:license rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/rightsHolder
+dcterms:rightsHolder rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#definition
+skos:definition rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#editorialNote
+skos:editorialNote rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#example
+skos:example rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#prefLabel
+skos:prefLabel rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#scopeNote
+skos:scopeNote rdf:type owl:AnnotationProperty .
+
+
+###  https://w3id.org/sparqlrules/ns/sourceReference
+srul:sourceReference rdf:type owl:AnnotationProperty ;
+                     skos:definition "Where a rule was taken from: the lines of a legacy program, the clause of a regulation, the section of a guideline." ;
+                     skos:example "\"Finance Act 2018, article 1641, paragraph II\"" ;
+                     skos:prefLabel "source reference" ;
+                     skos:scopeNote """
+                 An annotation, not an input: no engine reads it, and a rule means the same
+                 with it or without it. It is what lets a reviewer check an extracted rule
+                 against what it was extracted from, which is most of the review when the
+                 source is a program nobody wants to read twice.
+                 """ .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/isBasedOn
+gist:isBasedOn rdf:type owl:ObjectProperty .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/isFirstMemberOf
+gist:isFirstMemberOf rdf:type owl:ObjectProperty .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/isMemberOf
+gist:isMemberOf rdf:type owl:ObjectProperty .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/providesOrderFor
+gist:providesOrderFor rdf:type owl:ObjectProperty .
+
+
+###  https://w3id.org/sparqlrules/ns/addedGraph
+srul:addedGraph rdf:type owl:ObjectProperty ;
+                rdfs:domain srul:HistoryRecord ;
+                skos:definition "A named graph holding exactly the triples a history record (a rule application or a reversion) added to one graph of the store, which its srul:targetGraph names." ;
+                skos:prefLabel "added graph" ;
+                skos:scopeNote """
+                 Written by a runner keeping a history, never by an author. One per graph the
+                 application added to; an application that added nothing to a graph has no
+                 added graph for it. Together with srul:removedGraph it is the application's
+                 net change: a triple it both deleted and inserted, such as a rewrite's
+                 interface, is in neither.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/aggregateFunction
+srul:aggregateFunction rdf:type owl:ObjectProperty ;
+                       rdfs:domain srul:Aggregation ;
+                       rdfs:range srul:AggregateFunction ;
+                       skos:definition "How an aggregation folds its values: sum, count, minimum, maximum or average." ;
+                       skos:prefLabel "aggregate function" .
+
+
+###  https://w3id.org/sparqlrules/ns/aggregatesVariable
+srul:aggregatesVariable rdf:type owl:ObjectProperty ;
+                        rdfs:domain srul:Aggregation ;
+                        rdfs:range spat:SparqlVariable ;
+                        skos:definition "The declared variable whose values across the rule's matches are folded. It must be bound by L." ;
+                        skos:prefLabel "aggregates variable" ;
+                        skos:scopeNote "Named by IRI, as srul:bindsVariable is. The folded variable is consumed by the fold: after it, the variable has no single value, so nothing else in the rule may read it." .
+
+
+###  https://w3id.org/sparqlrules/ns/appliedRule
+srul:appliedRule rdf:type owl:ObjectProperty ;
+                 rdfs:subPropertyOf gist:isBasedOn ;
+                 rdfs:domain srul:RuleApplication ;
+                 skos:definition "The srul:Rule or srul:ArchivingRule a rule application applied." ;
+                 skos:prefLabel "applied rule" ;
+                 skos:scopeNote "A subproperty of gist:isBasedOn, so that gist:isBasedOn reaches both the rule and, where the application ran in one, its srul:RuleSet, which the record states with gist:isBasedOn directly." .
+
+
+###  https://w3id.org/sparqlrules/ns/archivesGraph
+srul:archivesGraph rdf:type owl:ObjectProperty ;
+                   rdfs:domain srul:ArchivingRule ;
+                   skos:definition "The named graph an archiving rule copies." ;
+                   skos:prefLabel "archives graph" ;
+                   skos:scopeNote "A constant graph IRI, not a variable: which graph is kept is decided when the rule is written, not by the data." .
+
+
+###  https://w3id.org/sparqlrules/ns/args
+srul:args rdf:type owl:ObjectProperty ;
+          rdfs:domain srul:Expression ;
+          rdfs:range rdf:List ;
+          skos:definition "The ordered arguments of an expression. Each is a declared spat:SparqlVariable named by IRI, a literal constant, or a nested expression." ;
+          skos:prefLabel "args" ;
+          skos:scopeNote "The list is read whole, in order, by the compiler and order matters. An IRI argument is always a variable (declared as a spat:SparqlVariable) whereas a constant is simply written as a literal: (100, 0.5, \"P\"); an IRI that is not a declared variable is refused rather than taken as a constant, because the two are indistinguishable by spelling and a misspelled variable must not silently become a constant." .
+
+
+###  https://w3id.org/sparqlrules/ns/bindExpression
+srul:bindExpression rdf:type owl:ObjectProperty ;
+                    rdfs:domain srul:Binding ;
+                    rdfs:range srul:Expression ;
+                    skos:definition "The value a binding computes, as an expression tree. The alternative to srul:bindText: a binding carries exactly one of the two." ;
+                    skos:prefLabel "bind expression" ;
+                    skos:scopeNote """
+                 Either form compiles to the same BIND and is ordered the same way, by
+                 dependency. An engine that reads only bindText can be given a generated
+                 copy of the rules in which each tree has been written out as text: the
+                 tree stays the source, and the copy is regenerated, never edited.
+                 """ ,
+                                   """
+                 bindText is SPARQL, so a binding written with it means something only to an
+                 engine that runs SPARQL. A tree is RDF: each operand is a declared variable
+                 named by IRI, so a mistyped one is caught before anything runs, and the
+                 tree can be emitted as SPARQL, Julia or Java with equal ease. That is what
+                 rules meant to outlive the engine they were first run on need, and why the tree, not the string, is the form to author when a
+                 rule may be compiled to more than one target.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/bindsVariable
+srul:bindsVariable rdf:type owl:ObjectProperty ;
+                   rdfs:domain [ rdf:type owl:Class ;
+                                 owl:unionOf ( srul:Aggregation
+                                               srul:Binding
+                                             )
+                               ] ;
+                   rdfs:range spat:SparqlVariable ;
+                   skos:definition "The declared variable a binding's or an aggregation's value is bound to." ;
+                   skos:prefLabel "binds variable" ;
+                   skos:scopeNote """
+                 The domain is a union because an aggregation, like a binding, computes one
+                 value and names it, and whatever reads the value -- R, a binding, a template
+                 slot -- cannot tell which of the two produced it. The same freshness rule
+                 holds for both: the variable may not also be matched, enumerated, minted or
+                 bound by anything else in the rule.
+                 """ ,
+                                  "A declared individual, as spat:hasSlotValue names one, and for the same reason: an IRI is identity a template slot or a filter can point at, where a \"?x\"^^spat:var literal would be matched by spelling. For a srul:Binding it must be a spat:LiteralVariable, as the class's definition says: a binding computes a value, and a computed IRI is what spat:iriTemplate is for. An aggregation's variable may be either, since srul:_Aggregate_min and _max can return IRIs." .
+
+
+###  https://w3id.org/sparqlrules/ns/filterExpression
+srul:filterExpression rdf:type owl:ObjectProperty ;
+                      rdfs:domain srul:FilterCondition ;
+                      rdfs:range srul:Expression ;
+                      skos:definition "The test a filter condition applies, as an expression tree that evaluates to a boolean. The alternative to srul:filterText: a condition carries exactly one of the two." ;
+                      skos:prefLabel "filter expression" ;
+                      skos:scopeNote "A filter is evaluated after the bindings, so a test may read a computed value. " .
+
+
+###  https://w3id.org/sparqlrules/ns/forEach
+srul:forEach rdf:type owl:ObjectProperty ;
+             rdfs:domain srul:RuleSet ;
+             rdfs:range spat:SparqlPattern ;
+             skos:definition "The items a rule set processes one at a time. Each match of this pattern is one item; for each item, in srul:orderBy order, the member rules run in sequence with the item's variables bound to it." ;
+             skos:example ":Postings srul:forEach :Postings_Items ; srul:orderBy ( :_seq ) ." ;
+             skos:prefLabel "for each" ;
+             skos:scopeNote """
+                 For work whose outcome depends on the order things happen in. A rule
+                 matches every candidate at once and fires for all of them against the same
+                 graph; that is right when the candidates are independent, and wrong when
+                 each one must see what the ones before it did. A credit limit checked
+                 against a running total, seats allocated first come first served, a
+                 counter that numbers what it writes: in each, whether item n is accepted
+                 depends on what items 1 to n-1 changed, and no single pass -- nor any
+                 number of passes to a fixpoint, which also fire on every candidate at
+                 once -- reproduces that.
+                 """ ,
+                            """
+                 The items are fixed when the set starts: the pattern is matched once,
+                 against the graph as it was, and its matches are sorted. Then, for each item
+                 in turn, every member rule runs once, in gist:sequence order, against the
+                 graph as the previous rules and items left it, with each variable of the
+                 forEach pattern bound to the item's value (a VALUES clause). A member rule
+                 that does not mention an item variable is not restricted by it, and runs
+                 against the whole graph once per item -- usually a mistake.
+                 """ ,
+                            """
+                 The pattern only selects; it is never written. A member rule that should act
+                 only on items in some state (not yet processed, say) says so in its own match
+                 pattern or negative condition, so that the set can be rerun without
+                 processing anything twice.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/function
+srul:function rdf:type owl:ObjectProperty ;
+              rdfs:domain srul:Expression ;
+              rdfs:range srul:Function ;
+              skos:definition "The operator an expression applies to its arguments." ;
+              skos:prefLabel "function" .
+
+
+###  https://w3id.org/sparqlrules/ns/hasAggregation
+srul:hasAggregation rdf:type owl:ObjectProperty ;
+                    rdfs:domain srul:Rule ;
+                    rdfs:range srul:Aggregation ;
+                    skos:definition "A value the rule folds across all its matches -- a sum, a count, a minimum -- and names. Compiles to a GROUP BY subquery around the match pattern and the negative conditions." ;
+                    skos:prefLabel "has aggregation" ;
+                    skos:scopeNote """
+                 A fold is not monotone: a sum taken before a rule adds another term is
+                 wrong after it, and asserting the new total leaves the old one beside it.
+                 A rule that aggregates is therefore applied srul:Once, and never under
+                 srul:_RewriteMode_rewrite, whose L \\ I would be read from grouped rather
+                 than single matches. A rule set run srul:ToFixpoint that contains one is
+                 likewise to be refused for the same reason.
+                 """ ,
+                                   """
+                 The one thing neither a pattern nor a binding can say. A pattern matches
+                 rows one at a time and a binding computes within one row; \"add up all of
+                 these\" spans rows. Without it the sum moves into code -- a registered
+                 function, or a hand-written addition over a list that happens to be fixed
+                 -- and the rule stops saying what it computes.
+                 """ ,
+                                   """
+                 Zero or more, and they share one grouping. The rule's matches are grouped
+                 by every variable the rest of the rule goes on to use -- in R, in a binding,
+                 in a template slot -- that L binds, other than the variables being folded.
+                 The grouping is therefore derived, not declared, for the same reason the
+                 interface I is: stating it would be a second copy of what R already says,
+                 free to disagree with it. A variable that is matched but read by nothing
+                 after the fold is not grouped on, and is folded away.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/hasBinding
+srul:hasBinding rdf:type owl:ObjectProperty ;
+                rdfs:domain srul:Rule ;
+                rdfs:range srul:Binding ;
+                skos:definition "A value the rule computes from what it matched and names, so that R, a filter, a negative condition or a spat:iriTemplate slot can use it. Compiles to a SPARQL BIND." ;
+                skos:prefLabel "has binding" ;
+                skos:scopeNote """
+                 A binding's variable must be fresh: SPARQL cannot BIND a variable already in
+                 scope, so it may not also be matched, enumerated or minted. Every variable
+                 its expression reads must already be bound -- an unbound input does not
+                 raise an error in SPARQL; the expression does, the binding is left unbound,
+                 and every construct triple that mentions it is silently dropped.
+                 """ ,
+                               """
+                 The constructive counterpart of hasFilterCondition. A filter TESTS values the
+                 match pattern has bound; a binding COMPUTES one -- a normalised symbol, a
+                 slug, a date prefix, a hash -- which no arrangement of triples can produce.
+                 Its commonest use is minting: spat:iriTemplate percent-encodes a bound value
+                 and nothing more, so an identifier that must be cleaned before it becomes an
+                 IRI is cleaned by a binding and the template names the binding's variable.
+                 """ ,
+                               """
+                 Zero or more. A binding may read another binding, so an engine orders them
+                 by dependency rather than by how they were written, and refuses a cycle.
+                 Bindings are evaluated after the match pattern, any VALUES clause and any
+                 aggregation, and before any iriTemplate, so a binding may read a total and
+                 a template may read a binding, but a binding may not read a minted variable.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/hasConstructPattern
+srul:hasConstructPattern rdf:type owl:ObjectProperty ;
+                         rdfs:domain srul:Rule ;
+                         rdfs:range spat:SparqlPattern ;
+                         skos:definition "The pattern instantiated into the result graph: R in the rewrite span." ;
+                         skos:prefLabel "has construct pattern" ;
+                         skos:scopeNote "A pattern carrying instructionText must not be used in this role. Free-text instruction is typically a FILTER or similar, which has no meaning in a construct template." .
+
+
+###  https://w3id.org/sparqlrules/ns/hasFilterCondition
+srul:hasFilterCondition rdf:type owl:ObjectProperty ;
+                        rdfs:domain srul:Rule ;
+                        rdfs:range srul:FilterCondition ;
+                        skos:definition "A scalar test the matched solution must satisfy for the rule to fire. Compiles to a SPARQL FILTER." ;
+                        skos:prefLabel "has filter condition" ;
+                        skos:scopeNote """
+                 Prefer a triple to a filter wherever a triple will do. A BGP is matched by
+                 the store's indexes and is reviewable as RDF; a filter is text, is applied
+                 after matching, and is the one place an engine splices what the author wrote
+                 into the query it runs. An engine is entitled to restrict the expression
+                 language to what it can check -- barring braces, and therefore EXISTS, is
+                 the usual line, since hasNegativeCondition already covers that case as a
+                 reviewable pattern.
+                 """ ,
+                                       """
+                 This is the escape hatch for what a Basic Graph Pattern cannot say:
+                 comparison. hasNegativeCondition covers \"no such thing exists\" because
+                 absence is structural, but \"these two differ\", \"this string contains
+                 that one\" and \"this date is before that one\" are all tests on BOUND
+                 values, and no arrangement of triples expresses them.
+                 """ ,
+                                       """
+                 Zero or more, and conjunctive: every condition must hold. Each compiles to
+                 its own FILTER rather than to one &&-chain, so a query log blames a single
+                 failing expression instead of a compound one.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/hasMatchPattern
+srul:hasMatchPattern rdf:type owl:ObjectProperty ;
+                     rdfs:domain srul:Rule ;
+                     rdfs:range spat:SparqlPattern ;
+                     skos:definition "A pattern matched against the source graph. One or more; L in the rewrite span is their conjunction." ;
+                     skos:prefLabel "has match pattern" ;
+                     skos:scopeNote """
+                 One or more. With several, every one must match and a variable shared between
+                 them joins them: L is their conjunction, exactly as if their triples had been
+                 written in one pattern -- except that each is evaluated in its own graph.
+
+                 That exception is the reason for allowing more than one. srul:inGraph scopes a
+                 whole pattern, so a rule that pairs something in one graph with something in
+                 another needs two. The alternative -- one unscoped pattern with both graphs
+                 in the working set -- merges them into one default graph, and where the two
+                 sources use the same predicates (a trade and the holding it belongs to) the
+                 rule can no longer tell one side from the other and pairs each thing with
+                 itself.
+
+                 The derived interface I is taken over the whole of L: a triple of any match
+                 pattern repeated in R is preserved. An engine may refuse several match
+                 patterns under _RewriteMode_rewrite, which deletes from one target graph and
+                 so cannot honour a match found in a second.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/hasNegativeCondition
+srul:hasNegativeCondition rdf:type owl:ObjectProperty ;
+                          rdfs:domain srul:Rule ;
+                          rdfs:range spat:SparqlPattern ;
+                          skos:definition "A pattern that must NOT match for the rule to fire. A negative application condition." ;
+                          skos:prefLabel "has negative condition" ;
+                          skos:scopeNote """
+                 A negative condition is a Basic Graph Pattern like any other SparqlPattern:
+                 no FILTER, no OPTIONAL, no UNION. \"No Document refers to this node\" is
+                 expressible, because the distinguishing test is a type assertion. \"No OTHER
+                 person refers to this node\" is not, because it needs an inequality -- a
+                 comparison between bound values, which is what hasFilterCondition is for.
+                 The two are complements: absence is structural and belongs in a pattern,
+                 comparison is scalar and belongs in a filter.
+                 """ ,
+                                         """
+                 A negative condition may also mention a MINTED variable, because the filter
+                 is emitted after the BIND that constructs it. That is how a rule says \"only
+                 create this if it does not already exist\" -- guarding the construction
+                 rather than filtering the match.
+                 """ ,
+                                         """
+                 Zero or more, unlike hasConstructPattern which is exactly one (and
+                 hasMatchPattern, which is at least one). Each condition is its own named graph and compiles to its own
+                 FILTER NOT EXISTS, so several are conjunctive: every one of them must fail
+                 to match.
+
+                 Variable scoping needs no special machinery. A variable shared with the
+                 match pattern is already bound when the filter is evaluated, so the
+                 condition reads \"... and there is no such thing for THIS binding\". A
+                 variable appearing only inside the condition is existentially quantified
+                 there by ordinary SPARQL scoping: \"there is no X at all such that ...\".
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/inGraph
+srul:inGraph rdf:type owl:ObjectProperty ;
+             rdfs:domain spat:SparqlPattern ;
+             skos:definition "Where a pattern's triples live. On a match pattern or a negative condition, the graph the pattern is evaluated in: a fixed graph, a SparqlVariable that binds whichever graph each match came from, or a spat:TabularDataSource read through SPARQL Anything. On a construct pattern, the graph the rule's output is written to." ;
+             skos:prefLabel "in graph" ;
+             skos:scopeNote """
+                 A scoped pattern compiles to GRAPH <iri> { ... } or GRAPH ?g { ... }. A pattern
+                 with no srul:inGraph matches the default graph only: the named graphs are not
+                 merged into it, so data loaded into named graphs is read by scoping each
+                 pattern to its graph.
+
+                 Scoping also cannot be applied by wrapping the finished WHERE clause. Inside
+                 GRAPH ?g { ... } the variable ?g is not yet bound -- SPARQL binds it in the
+                 operator surrounding the group -- so a BIND cannot read it and a negative
+                 condition nested in the same group re-quantifies it, silently turning
+                 'not in THIS graph' into 'not in ANY graph'. The triple patterns are scoped;
+                 VALUES, BIND and each FILTER NOT EXISTS stay outside the group.
+                 """ ,
+                            """
+                 On a construct pattern the property says where the output goes, not where
+                 anything is read; with none, it goes to the default graph. What happens there
+                 is the rule's mode. Assert adds R's instances. Rewrite deletes, from each match
+                 pattern's own graph, what L has and R does not, and adds to R's graph what R has
+                 and L does not -- the interface I being the triples written identically, in the
+                 same graph, on both sides. Construct writes a graph that holds its output alone
+                 and is cleared and filled again on each run (see srul:_RewriteMode_construct),
+                 so its R must name a constant graph.
+
+                 A graph variable on R is bound by the match, so each match writes to the graph
+                 it binds. A scope on R naming a spat:TabularDataSource is refused: a SERVICE
+                 cannot be written to.
+                 """ ,
+                            """
+                 Scopes the whole of a pattern, not a single triple. TriG cannot nest a GRAPH
+                 inside a graph, so a quad written inside a pattern graph would have to be
+                 reified -- which puts triples that DESCRIBE the pattern beside triples that
+                 ARE the pattern, and reinstates exactly the payload/metadata split that
+                 SparqlPattern's 'the pattern IS its graph' exists to avoid. Scoping the
+                 pattern costs one property and leaves the triple untouched.
+
+                 The consequence is that one pattern cannot mix scoped and unscoped triples,
+                 nor triples from two graphs. A rule needing either says so with a second
+                 match pattern: srul:hasMatchPattern is one or more, each carries its own
+                 inGraph, and L is their conjunction.
+                 """ ,
+                            """
+                 The third reading, decided the same way as the other two -- by what the value
+                 IS. An IRI typed spat:TabularDataSource names a file, not a graph, and a
+                 pattern scoped to it compiles to SERVICE <x-sparql-anything:> rather than
+                 GRAPH. The discriminator is a type assertion in the data rather than a guess
+                 at the IRI's scheme, so SHACL can check it and a typo cannot silently become
+                 a graph nobody created.
+
+                 A SERVICE is evaluated outside the query's dataset. The fx: properties on the
+                 source are SPARQL Anything's business and are passed through verbatim; this
+                 vocabulary deliberately does not restate them. The sparqlrules compiler does not
+                 implement SERVICE, and refuses a pattern scoped to a spat:TabularDataSource
+                 rather than read it as a graph.
+                 """ ,
+                            """
+                 The value reads two ways, and which one you get is decided by what the value
+                 IS rather than by separate vocabulary -- the same economy as oneOf. A declared
+                 spat:SparqlVariable is a graph variable and compiles to GRAPH ?v, binding
+                 which graph each match came from. Any other IRI is a constant and compiles to
+                 GRAPH <iri>, restricting the pattern to that graph.
+
+                 Note that this either/or is variable-versus-constant, which is not the
+                 IRI-versus-literal choice spat:hasSlotValue used to offer and no longer does.
+                 A graph name is always an IRI: no literal can name a graph, so there is not
+                 even a literal spelling to reject.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/orderBy
+srul:orderBy rdf:type owl:ObjectProperty ;
+             rdfs:domain srul:RuleSet ;
+             rdfs:range rdf:List ;
+             skos:definition "The order a srul:forEach rule set takes its items in: a list of declared variables of the forEach pattern, compared left to right, each ascending." ;
+             skos:prefLabel "order by" ;
+             skos:scopeNote """
+                 The order must be total: two items that compare equal on every key would be
+                 processed in whichever order the engine happened to produce them, and the
+                 result could differ between two runs of the same rules on the same data.
+                 That is decided by the data, not the rules, so an engine checks it when the
+                 set starts and refuses to run rather than break the tie arbitrarily. Where
+                 the order is the order records arrived in, the data should carry that
+                 position explicitly; a graph has no order of its own to fall back on.
+                 """ ,
+                            """
+                 Values compare as SPARQL's ORDER BY compares them: numbers numerically,
+                 strings by code point, dates and times chronologically. Mixing kinds under
+                 one key is refused, since ORDER BY's ordering between kinds is defined but
+                 arbitrary.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/removedGraph
+srul:removedGraph rdf:type owl:ObjectProperty ;
+                  rdfs:domain srul:HistoryRecord ;
+                  skos:definition "A named graph holding exactly the triples a history record (a rule application or a reversion) removed from one graph of the store, which its srul:targetGraph names." ;
+                  skos:prefLabel "removed graph" ;
+                  skos:scopeNote "Written by a runner keeping a history, never by an author. What stopped being asserted is kept, not discarded: putting these triples back and taking out the added graph's undoes the application exactly." .
+
+
+###  https://w3id.org/sparqlrules/ns/reverts
+srul:reverts rdf:type owl:ObjectProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain srul:Reversion ;
+             rdfs:range srul:HistoryRecord ;
+             skos:definition "The record in a history whose change a reversion takes back." ;
+             skos:prefLabel "reverts" ;
+             skos:scopeNote "Written by a runner's history, never by an author. A record is reverted by at most one reversion that stands; a runner checks that rather than this vocabulary declaring it, because rolling the reversion back leaves the record free to be reverted again." .
+
+
+###  https://w3id.org/sparqlrules/ns/rewriteMode
+srul:rewriteMode rdf:type owl:ObjectProperty ;
+                 rdfs:domain srul:Rule ;
+                 rdfs:range srul:RewriteMode ;
+                 skos:definition "Relates a Rule to the mode under which its result is taken." ;
+                 skos:prefLabel "rewrite mode" .
+
+
+###  https://w3id.org/sparqlrules/ns/strategy
+srul:strategy rdf:type owl:ObjectProperty ;
+              rdfs:domain [ rdf:type owl:Class ;
+                            owl:unionOf ( srul:Rule
+                                          srul:RuleSet
+                                        )
+                          ] ;
+              rdfs:range srul:ApplicationStrategy ;
+              skos:definition "Relates a Rule or a RuleSet to its default application strategy." ;
+              skos:prefLabel "strategy" ;
+              skos:scopeNote """
+                 The domain is a union because a set has a strategy of its own, independent of
+                 its members'. Each rule still iterates according to its own declaration; the
+                 set's strategy governs how many times the whole ordered pass is made, which
+                 is what a cascade needs when a later rule feeds an earlier one.
+
+                 Widening this weakened an entailment: srul:strategy no longer implies its
+                 subject is a srul:Rule. That is the intended reading now, not a regression.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/targetGraph
+srul:targetGraph rdf:type owl:ObjectProperty ,
+                          owl:FunctionalProperty ;
+                 skos:definition "Of an added or removed graph, the graph of the store whose change it holds." ;
+                 skos:prefLabel "target graph" ;
+                 skos:scopeNote "The default graph has no IRI of its own, so a change to it names srul:_Graph_default." .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/containedText
+gist:containedText rdf:type owl:DatatypeProperty .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/sequence
+gist:sequence rdf:type owl:DatatypeProperty .
+
+
+###  https://w3id.org/sparqlrules/ns/archiveIriTemplate
+srul:archiveIriTemplate rdf:type owl:DatatypeProperty ;
+                        rdfs:subPropertyOf gist:containedText ;
+                        rdfs:domain srul:ArchivingRule ;
+                        rdfs:range xsd:string ;
+                        skos:definition "The IRI of the graph an archiving rule creates, as an RFC 6570 Level 1 template with exactly one slot, {timestamp}." ;
+                        skos:example "https://example.org/archive/staff/{timestamp}" ;
+                        skos:prefLabel "archive IRI template" ;
+                        skos:scopeNote """
+                 {timestamp} is the time the run started, in UTC, to the second, written as
+                 YYYYMMDDTHHMMSSZ (20261024T221530Z): letters and digits only, so the IRI needs no
+                 escaping and sorts in time order. Every archiving rule in a run uses the same
+                 time. The template must be absolute, as spat:iriTemplate's must.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/bindText
+srul:bindText rdf:type owl:DatatypeProperty ;
+              rdfs:subPropertyOf gist:containedText ;
+              rdfs:domain srul:Binding ;
+              skos:definition "One SPARQL expression, as a string. The value a binding computes; the body of the BIND it compiles to." ;
+              skos:prefLabel "bindText" ;
+              skos:scopeNote """
+                 An expression, not a clause: the engine supplies BIND, the parentheses and
+                 the AS ?variable, the last from bindsVariable. Write MD5(STR(?amount)), not
+                 BIND(MD5(STR(?amount)) AS ?disc).
+                 """ ,
+                             """
+                 Held to exactly the restrictions of filterText, because it is the other place
+                 an engine splices author text into the query it runs: no braces, no comment,
+                 no semicolon, no prefixed name, balanced parentheses -- each outside string
+                 literals and IRIs.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/filterText
+srul:filterText rdf:type owl:DatatypeProperty ;
+                rdfs:subPropertyOf gist:containedText ;
+                rdfs:domain srul:FilterCondition ;
+                skos:definition "One SPARQL expression, as a string. The body of the FILTER a filter condition compiles to." ;
+                skos:prefLabel "filterText" ;
+                skos:scopeNote """
+                 An expression, not a clause: the engine supplies the FILTER keyword and the
+                 surrounding parentheses. Write CONTAINS(?a, ?b), not FILTER(CONTAINS(?a, ?b)).
+                 """ ,
+                               """
+                 Every variable it mentions must be bound by the match pattern, a spat:oneOf
+                 (a VALUES clause), a binding, an aggregation or a template's BIND; a filter is
+                 written after whatever binds what it reads. SPARQL does not raise an error on an
+                 unbound variable in a FILTER -- the expression errors and the solution is
+                 silently dropped -- so an unchecked typo turns the rule off without saying
+                 so. This is the same failure that makes variableText a declaration rather
+                 than a string match, and it deserves the same refusal.
+                 """ ,
+                               """
+                 This is the one place a rule splices author-written text into a query, so
+                 the text is confined to a small, closed class of expressions. Outside
+                 quoted strings and <IRIs>, where any character is fine: no '{' or '}'
+                 (they would let a filter close the engine's FILTER( and open a SERVICE, a
+                 subquery or an EXISTS -- say \"no such thing\" with srul:hasNegativeCondition,
+                 which is a reviewable pattern, instead). No '#' (a comment swallows the
+                 closing parenthesis) and no ';' (it separates update operations).
+                 Parentheses balance and never close more than they open. And no prefixed
+                 names: the compiled query carries no PREFIX lines, so write
+                 <http://www.w3.org/2001/XMLSchema#integer>, not xsd:integer.
+                 These need a tokenizer rather than a regular expression, so they are the
+                 compiler's to enforce; SparqlRulesShapes.ttl checks only that the text is
+                 present, a plain string, and not itself a FILTER clause.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/maxIterations
+srul:maxIterations rdf:type owl:DatatypeProperty ;
+                   rdfs:domain [ rdf:type owl:Class ;
+                                 owl:unionOf ( srul:Rule
+                                               srul:RuleSet
+                                             )
+                               ] ;
+                   rdfs:range xsd:positiveInteger ;
+                   skos:definition "Hard limit on the number of applications under the ToFixpoint strategy." ;
+                   skos:prefLabel "max iterations" ;
+                   skos:scopeNote """
+                 Reaching the limit is an error, not a stopping condition: the alternative is
+                 to report convergence on a partial answer, which is the worst result a
+                 fixpoint driver can give.
+                 """ .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/Event
+gist:Event rdf:type owl:Class .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/OrderedCollection
+gist:OrderedCollection rdf:type owl:Class .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/OrderedMember
+gist:OrderedMember rdf:type owl:Class .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/Specification
+gist:Specification rdf:type owl:Class .
+
+
+###  https://w3id.org/sparqlpatterns/ns/SparqlPattern
+spat:SparqlPattern rdf:type owl:Class .
+
+
+###  https://w3id.org/sparqlpatterns/ns/SparqlVariable
+spat:SparqlVariable rdf:type owl:Class .
+
+
+###  https://w3id.org/sparqlrules/ns/AggregateFunction
+srul:AggregateFunction rdf:type owl:Class ;
+                       rdfs:subClassOf gist:Specification ;
+                       skos:definition "How the values of a variable across many matches are folded into one." ;
+                       skos:prefLabel "Aggregate Function" ;
+                       skos:scopeNote "A closed enumeration, like srul:RewriteMode: each member is one SPARQL 1.1 aggregate, and an engine that compiles to another target must give each a meaning there. SAMPLE and GROUP_CONCAT are left out on purpose -- one picks an arbitrary value and the other an arbitrary order, and a rule should not depend on either." .
+
+
+###  https://w3id.org/sparqlrules/ns/Aggregation
+srul:Aggregation rdf:type owl:Class ;
+                 rdfs:subClassOf gist:Specification ;
+                 skos:definition "A value folded from one variable across all of a rule's matches, and the variable it is bound to. Carries exactly one aggregateFunction, one aggregatesVariable and one bindsVariable." ;
+                 skos:prefLabel "Aggregation" ;
+                 skos:scopeNote "An individual, as a binding is, so that it can be annotated with what the total is and why the rule needs it." .
+
+
+###  https://w3id.org/sparqlrules/ns/ApplicationStrategy
+srul:ApplicationStrategy rdf:type owl:Class ;
+                         rdfs:subClassOf gist:Specification ;
+                         skos:definition "How many times a rule is applied: once, or repeatedly until it derives nothing new." ;
+                         skos:prefLabel "Application Strategy" ;
+                         skos:scopeNote """
+                 Distinct from rewriteMode. The mode says how the result relates to the graph
+                 (replace it, union with it, edit it in place); the strategy says how often
+                 to do that. Assert is the mode that is usually iterated, but the two are
+                 independent -- except Construct, which computes f(G) once and so is always
+                 srul:Once.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/ArchivingRule
+srul:ArchivingRule rdf:type owl:Class ;
+                   rdfs:subClassOf gist:Specification ;
+                   skos:definition "A step of a rule set that copies a named graph, exactly, into a new graph whose IRI is minted from the time of the run." ;
+                   skos:prefLabel "Archiving Rule" ;
+                   skos:scopeNote """
+                 The one deliberately non-deterministic operation in the vocabulary: a pattern rule
+                 is a function of its input, and re-running it changes nothing, whereas each run of
+                 an archiving rule creates a new graph. That is its purpose -- a dated snapshot -- and
+                 the reason it is a class of its own rather than a srul:Rule.
+
+                 It names the graph it copies (srul:archivesGraph) and the IRI of the copy
+                 (srul:archiveIriTemplate). The copy holds exactly the source's triples. What
+                 the copy is, is said about it in the default graph, in PROV-O:
+                 <copy> prov:wasDerivedFrom <source> ; prov:generatedAtTime \"…\"^^xsd:dateTime.
+                 A target that already holds triples is refused rather than merged into.
+
+                 It is a member of a srul:RuleSet like a rule, and where it sits in gist:sequence
+                 is what it captures: placed before a Construct rule that refreshes its graph, it
+                 keeps the previous output (see srul:_RewriteMode_construct); placed after,
+                 the new one. So a rule base that also writes the archived graph must declare
+                 that order. It runs once per run: it may not be a member of a srul:forEach set
+                 or of a srul:ToFixpoint set.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/Binding
+srul:Binding rdf:type owl:Class ;
+             owl:equivalentClass [ owl:intersectionOf ( gist:Specification
+                                                        [ rdf:type owl:Restriction ;
+                                                          owl:onProperty srul:bindsVariable ;
+                                                          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                                          owl:onClass spat:LiteralVariable
+                                                        ]
+                                                      ) ;
+                                   rdf:type owl:Class
+                                 ] ;
+             rdfs:subClassOf gist:Specification ;
+             skos:definition "A value computed from what a rule matched, and the variable it is bound to. Carries exactly one bindsVariable, and its value as exactly one of bindText (a SPARQL expression) or bindExpression (an expression tree)." ;
+             skos:prefLabel "Binding" ;
+             skos:scopeNote "An individual rather than a literal hung off the rule, as a filter condition is, so that it can be annotated -- a prefLabel saying what the value is, a definition saying why the rule needs it." .
+
+
+###  https://w3id.org/sparqlrules/ns/Expression
+srul:Expression rdf:type owl:Class ;
+                rdfs:subClassOf gist:Specification ;
+                skos:definition "One function applied to an ordered list of arguments, each a declared variable, a literal constant or another expression. Carries exactly one function and exactly one args." ;
+                skos:example "[ srul:function srul:_Function_divide ; srul:args ( v:_base 100 ) ]" ;
+                skos:prefLabel "Expression" ;
+                skos:scopeNote """
+                 Usually a blank node: an expression has no identity apart from the binding
+                 that holds it, and nesting one inside another's argument list is the whole
+                 point. An engine finds expressions through srul:bindExpression and srul:args,
+                 never through rdf:type, so an untyped node is as good as a typed one.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/FilterCondition
+srul:FilterCondition rdf:type owl:Class ;
+                     rdfs:subClassOf gist:Specification ;
+                     skos:definition "A scalar test on values a match pattern has already bound. Carries its test as exactly one of filterText (a SPARQL expression) or filterExpression (an expression tree)." ;
+                     skos:prefLabel "Filter Condition" ;
+                     skos:scopeNote "A condition is its own individual rather than a literal hung off the rule so that it can be annotated -- given a prefLabel saying what it is for, or a definition saying why the rule needs it -- and so that adding a second condition is adding a resource rather than editing a string." .
+
+
+###  https://w3id.org/sparqlrules/ns/Function
+srul:Function rdf:type owl:Class ;
+              rdfs:subClassOf gist:Specification ;
+              skos:definition "An operator an expression applies: arithmetic, comparison, logic, choice or rounding." ;
+              skos:prefLabel "Function" ;
+              skos:scopeNote """
+                 A closed enumeration, like srul:RewriteMode, and for the same reason: every
+                 target a compiler emits -- SPARQL, Julia, Java -- must give each member a
+                 meaning, and a function one target lacks is a rule that target cannot run.
+                 Members are added when a rule needs one and an engine can compile it, not
+                 in anticipation.
+                 """ ,
+                             """
+                 Each member's definition fixes its meaning independently of any target
+                 language, down to rounding and arity. Where SPARQL's built-in differs from
+                 that meaning, as ROUND does for negative halves, the definition wins and
+                 the compiler emits whatever SPARQL reproduces it.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/HistoryRecord
+srul:HistoryRecord rdf:type owl:Class ;
+                   rdfs:subClassOf gist:Event ;
+                   skos:definition "Anything a history records, in its one total order of changes: a rule application or a reversion." ;
+                   skos:prefLabel "History Record" ;
+                   skos:scopeNote "Written by a runner's history, never by an author, and always as one of its subclasses, srul:RuleApplication or srul:Reversion, which are disjoint. It is the class the properties every record has are declared on -- its added and removed graphs, and what a reversion reverts -- so that a domain written for one kind of record cannot make the other inconsistent." .
+
+
+###  https://w3id.org/sparqlrules/ns/Reversion
+srul:Reversion rdf:type owl:Class ;
+               rdfs:subClassOf srul:HistoryRecord ;
+               owl:disjointWith srul:RuleApplication ;
+               skos:definition "A record in a history that takes an earlier record's change back by making its inverse, so that the history only grows." ;
+               skos:prefLabel "Reversion" ;
+               skos:scopeNote """
+                 Why a record of its own rather than erasing the reverted one. A history is a
+                 store's transaction time, and transaction time is append-only: after a reversion
+                 the history still says what was believed before it, that it was taken back, and
+                 when. It also tells two removals apart: a fact a rule removed because the world
+                 changed, and a fact reverted because it was never true. Erasing the latest records
+                 outright is a rollback, which a runner offers for mistakes and tests.
+                 """ ,
+                              """
+                 Written by a runner's history, never by an author. It has what a
+                 srul:RuleApplication has -- a gist:sequence in the same total order, an actual
+                 start and end, a participant if known, added and removed graphs -- but applies no
+                 rule: it names the record it reverts with srul:reverts, and its change is that
+                 record's, inverted.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/RewriteMode
+srul:RewriteMode rdf:type owl:Class ;
+                 rdfs:subClassOf gist:Category ;
+                 skos:definition "How a Rule's result relates to the graph the rule was applied to." ;
+                 skos:prefLabel "Rewrite Mode" ;
+                 skos:scopeNote """
+                 The mode is an explicit property of the rule, not something inferred from
+                 which triples happen to repeat between the match and construct patterns.
+                 Construct and Assert are genuinely different operators and conflating them is
+                 a standing source of confusion: f(G) is a transformation and composes as
+                 f o g; G union f(G) is a monotone closure whose setting is a lattice, not a
+                 category of graphs and morphisms.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/Rule
+srul:Rule rdf:type owl:Class ;
+          rdfs:subClassOf gist:Specification ;
+          skos:definition "Binds a matching SparqlPattern to a construct SparqlPattern, forming a graph rewrite rule." ;
+          skos:prefLabel "Rule" ;
+          skos:scopeNote """
+                 A rule is the span L <- I -> R of algebraic graph rewriting: hasMatchPattern
+                 supplies L, hasConstructPattern supplies R.
+
+                 I -- the interface, the part preserved by the rewrite -- is not stated. It is
+                 derived as the structural intersection of L and R. Because variables are
+                 persistent typed individuals rather than SPARQL name-strings, that
+                 intersection is literal RDF identity and is type-checkable.
+
+                 Derived I is sufficient to execute a rule and to detect a rule whose L and R
+                 share nothing (an empty I means the rewrite is a total replacement, which is
+                 usually a modelling error). It is not sufficient for confluence analysis,
+                 which needs I as a real object with its two morphisms, because 'preserved'
+                 and 'deleted then reasserted' are indistinguishable extensionally yet behave
+                 differently under critical-pair analysis. Stating I explicitly is left open
+                 for that case.
+                 """ ,
+                         """
+                 I is authored by repetition. Whatever is to be preserved is written into
+                 BOTH the match pattern and the construct pattern; the intersection of the
+                 two graphs is what survives. Repetition determines I, and the rewriteMode
+                 determines what is done with L \\ I -- two orthogonal decisions, which is
+                 exactly why the mode cannot be inferred from which triples happen to repeat.
+
+                 The same \"R contains all of L\" shape therefore reads three different ways:
+
+                   Construct   carry the input forward. f(G) is the entire output, so
+                               anything wanted in the result must appear in R.
+                   Assert      redundant. The result is G union f(G), so G is preserved by
+                               the mode; R should carry only what is new.
+                   Rewrite     preserve. Nothing lands in L \\ I, so the rule degenerates to
+                               Assert -- which is the signal that Assert was the right mode.
+
+                 A corollary worth stating: repeating all of L in R under Rewrite is a
+                 maintenance hazard, because the repeated triples must stay identical in both
+                 graphs forever. Tightening L later without mirroring the change moves that
+                 triple from I into L \\ I, and the rule silently begins deleting data.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/RuleApplication
+srul:RuleApplication rdf:type owl:Class ;
+                     rdfs:subClassOf srul:HistoryRecord ;
+                     skos:definition "One application of a rule or an archiving rule that changed a store, as the store's history records it." ;
+                     skos:prefLabel "Rule Application" ;
+                     skos:scopeNote """
+                 The history's unit, written by a runner, never by an author. It names the rule
+                 applied (srul:appliedRule), its place in the store's total order of changes
+                 (gist:sequence, from 1), when it ran (gist:actualStartDateTime and
+                 gist:actualEndDateTime), who ran it if known (gist:hasParticipant), and what it
+                 changed: one srul:addedGraph and one srul:removedGraph per graph it changed in
+                 that direction. An application that changed nothing is not recorded.
+                 """ ,
+                                    """
+                 With both an actual start and an actual end it is, by gist's own definitions, a
+                 gist:HistoricalEvent; the record leaves that to a reasoner. A history is not a
+                 gist:OrderedCollection: gist:OrderedMember is defined through gist:Component,
+                 which would make each application a component of the log. gist:sequence alone
+                 gives the order, with no entailment.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/RuleSet
+srul:RuleSet rdf:type owl:Class ;
+             rdfs:subClassOf gist:OrderedCollection ;
+             skos:definition "An ordered collection of Rules, applied in sequence as a unit." ;
+             skos:prefLabel "Rule Set" ;
+             skos:scopeNote """
+                 A set with srul:forEach runs differently: once per item, in srul:orderBy order,
+                 rather than once as a whole. Its strategy then governs how many times the
+                 whole sequence of items is run, and srul:Once is nearly always right.
+                 """ ,
+                            """
+                 Membership and order come entirely from gist:OrderedCollection and are not
+                 restated here: a gist:OrderedMember carries gist:isMemberOf back to the set,
+                 gist:providesOrderFor out to the Rule, and gist:sequence as its position.
+
+                 Why a reified membership rather than an rdf:List, which is terser to write.
+                 Two reasons, and the second is the one that decided it.
+
+                 First, SPARQL cannot recover a position from an rdf:List. A property path
+                 walks the spine and yields membership as a SET -- the same path spat:oneOf
+                 uses, where order genuinely does not matter -- and there is no expression for
+                 'how many rdf:rest steps in'. Order would have to be rebuilt one round trip
+                 per member. gist:sequence is a literal on the membership node, so the whole
+                 order is one ORDER BY.
+
+                 Second, the position belongs to the MEMBERSHIP, not to the rule. The same
+                 rule can sit at different places in different sets, which a property of a
+                 rule in isolation could not express at all. And the set
+                 itself is a resource with an IRI, so it can carry a label, a definition, and
+                 its own validity period. That last point is why this matters beyond
+                 tidiness: a clinical guideline that is revised is a revised rule SET, and
+                 versioning it is versioning the collection rather than each rule in it.
+
+                 gist offers gist:precedesDirectly as a relative alternative to
+                 gist:sequence. Deliberately unsupported, and refused rather than ignored: a chain of relative precedences has
+                 to be closed transitively before it can be linearised, which makes reading
+                 the order a reasoning problem -- and an inconsistent chain (a cycle, or two
+                 members claiming the same successor) is then a confluence question rather
+                 than a parse error. An integer is read directly and is wrong loudly.
+                 """ ,
+                            """
+                 Order is a declaration about intent, not a proof of anything. Rules applied
+                 in sequence are confluent only if their critical pairs commute, and the
+                 derived interface I cannot settle that -- see the note on srul:Rule. A set
+                 says what an author meant to happen; it does not promise the result is
+                 independent of the saying.
+                 """ .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  https://w3id.org/sparqlrules/ns/Once
+srul:Once rdf:type owl:NamedIndividual ,
+                   srul:ApplicationStrategy ;
+          skos:definition "Apply the rule exactly once." ;
+          skos:prefLabel "Once" ;
+          skos:scopeNote """
+                 The right default for Construct, which is a pure function, and for Rewrite,
+                 which deletes: iterating a rule that removes facts needs a negative
+                 condition to say when it has already fired, and a rule that has one can
+                 usually be run to a fixpoint safely instead.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/ToFixpoint
+srul:ToFixpoint rdf:type owl:NamedIndividual ,
+                         srul:ApplicationStrategy ;
+                skos:definition "Apply the rule repeatedly until an application derives nothing new." ;
+                skos:prefLabel "To Fixpoint" ;
+                skos:scopeNote """
+                 Terminates on its own for a monotone rule over a fixed set of terms -- that
+                 is Datalog. It does NOT terminate on its own once iriTemplate minting is
+                 involved, because minting invents terms and evaluation becomes the chase.
+                 maxIterations is the backstop, and it is not optional.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/_Aggregate_avg
+srul:_Aggregate_avg rdf:type owl:NamedIndividual ,
+                             srul:AggregateFunction ;
+                    skos:definition "The arithmetic mean of the values across the group's matches (SPARQL AVG)." ;
+                    skos:prefLabel "average" .
+
+
+###  https://w3id.org/sparqlrules/ns/_Aggregate_count
+srul:_Aggregate_count rdf:type owl:NamedIndividual ,
+                               srul:AggregateFunction ;
+                      skos:definition "The number of the group's matches in which the variable is bound (SPARQL COUNT)." ;
+                      skos:prefLabel "count" ;
+                      skos:scopeNote "Matches, not distinct values: two matches that bind the variable to the same value count twice. A group with no matches does not exist, so a count is never zero; a rule that must assert zero needs a second rule guarded by a negative condition." .
+
+
+###  https://w3id.org/sparqlrules/ns/_Aggregate_max
+srul:_Aggregate_max rdf:type owl:NamedIndividual ,
+                             srul:AggregateFunction ;
+                    skos:definition "The greatest of the values across the group's matches (SPARQL MAX)." ;
+                    skos:prefLabel "maximum" .
+
+
+###  https://w3id.org/sparqlrules/ns/_Aggregate_min
+srul:_Aggregate_min rdf:type owl:NamedIndividual ,
+                             srul:AggregateFunction ;
+                    skos:definition "The least of the values across the group's matches (SPARQL MIN)." ;
+                    skos:prefLabel "minimum" .
+
+
+###  https://w3id.org/sparqlrules/ns/_Aggregate_sum
+srul:_Aggregate_sum rdf:type owl:NamedIndividual ,
+                             srul:AggregateFunction ;
+                    skos:definition "The sum of the values across the group's matches (SPARQL SUM)." ;
+                    skos:prefLabel "sum" ;
+                    skos:scopeNote "Matches, not distinct values: two matches with the same amount both count. A group with no matches does not exist, so the rule produces no total rather than a total of zero -- the case a zero-initialised running total hides." .
+
+
+###  https://w3id.org/sparqlrules/ns/_Function_add
+srul:_Function_add rdf:type owl:NamedIndividual ,
+                            srul:Function ;
+                   skos:definition "The sum of two or more numeric arguments." ;
+                   skos:prefLabel "add" .
+
+
+###  https://w3id.org/sparqlrules/ns/_Function_and
+srul:_Function_and rdf:type owl:NamedIndividual ,
+                            srul:Function ;
+                   skos:definition "True when every one of two or more boolean arguments is true." ;
+                   skos:prefLabel "and" .
+
+
+###  https://w3id.org/sparqlrules/ns/_Function_divide
+srul:_Function_divide rdf:type owl:NamedIndividual ,
+                               srul:Function ;
+                      skos:definition "The first of two numeric arguments divided by the second, exactly: integer arguments give a decimal, never a truncated integer." ;
+                      skos:prefLabel "divide" .
+
+
+###  https://w3id.org/sparqlrules/ns/_Function_if
+srul:_Function_if rdf:type owl:NamedIndividual ,
+                           srul:Function ;
+                  skos:definition "Of three arguments, the second when the first (a boolean) is true, otherwise the third." ;
+                  skos:prefLabel "if" .
+
+
+###  https://w3id.org/sparqlrules/ns/_Function_lessThan
+srul:_Function_lessThan rdf:type owl:NamedIndividual ,
+                                 srul:Function ;
+                        skos:definition "True when the first of two arguments is less than the second. Both are numbers, compared numerically, or both are strings, compared by code point; mixing the two is an error." ;
+                        skos:prefLabel "less than" ;
+                        skos:scopeNote "Strings compare by code point, so fixed-width dates written YYYY-MM-DD compare chronologically, and the numerals \"9\" and \"10\" do not compare as numbers." .
+
+
+###  https://w3id.org/sparqlrules/ns/_Function_lessThanOrEqual
+srul:_Function_lessThanOrEqual rdf:type owl:NamedIndividual ,
+                                        srul:Function ;
+                               skos:definition "True when the first of two arguments is less than or equal to the second, compared as srul:_Function_lessThan compares them." ;
+                               skos:prefLabel "less than or equal" .
+
+
+###  https://w3id.org/sparqlrules/ns/_Function_multiply
+srul:_Function_multiply rdf:type owl:NamedIndividual ,
+                                 srul:Function ;
+                        skos:definition "The product of two or more numeric arguments." ;
+                        skos:prefLabel "multiply" .
+
+
+###  https://w3id.org/sparqlrules/ns/_Function_roundHalfAwayFromZero
+srul:_Function_roundHalfAwayFromZero rdf:type owl:NamedIndividual ,
+                                              srul:Function ;
+                                     skos:definition "Its one numeric argument rounded to the nearest integer, a half rounded away from zero: 2.5 to 3, -2.5 to -3. Commercial rounding, as financial arithmetic usually specifies it (Java's RoundingMode.HALF_UP)." ;
+                                     skos:prefLabel "round half away from zero" ;
+                                     skos:scopeNote "Not SPARQL's ROUND, which rounds a half toward positive infinity, so -2.5 to -2. The two agree on every non-negative number, which is why test data drawn from real, positive amounts never tells them apart. A compiler to SPARQL emits IF(x < 0, -ROUND(-x), ROUND(x))." .
+
+
+###  https://w3id.org/sparqlrules/ns/_Function_substring
+srul:_Function_substring rdf:type owl:NamedIndividual ,
+                                  srul:Function ;
+                         skos:definition "Of three arguments, the part of the first (a string) that starts at the second (a position, counting from 1) and is as long as the third (a count of characters)." ;
+                         skos:prefLabel "substring" ;
+                         skos:scopeNote "Positions and lengths count characters, not bytes, and start at 1, as SPARQL's SUBSTR does. A part running past the end of the string stops at the end." .
+
+
+###  https://w3id.org/sparqlrules/ns/_Function_subtract
+srul:_Function_subtract rdf:type owl:NamedIndividual ,
+                                 srul:Function ;
+                        skos:definition "The first of two numeric arguments minus the second." ;
+                        skos:prefLabel "subtract" .
+
+
+###  https://w3id.org/sparqlrules/ns/_Graph_default
+srul:_Graph_default rdf:type owl:NamedIndividual ;
+                    skos:definition "A store's default graph, as the srul:targetGraph of a change made to it." ;
+                    skos:prefLabel "default graph" ;
+                    skos:scopeNote "The default graph has no IRI of its own; this individual stands for it in a history, and for nothing else." .
+
+
+###  https://w3id.org/sparqlrules/ns/_RewriteMode_assert
+srul:_RewriteMode_assert rdf:type owl:NamedIndividual ,
+                                  srul:RewriteMode ;
+                         skos:definition "Inflationary: the result is G union f(G). R's instances are added to the graph R names (the default graph if it names none), once, or under srul:ToFixpoint until nothing new is added. Monotone, and the reading under which a rule is an inference rule." ;
+                         skos:prefLabel "Assert" ;
+                         skos:scopeNote """
+                 Compiles to INSERT { R } WHERE { L }, adding only what is not there yet. Under
+                 srul:ToFixpoint, reaching the fixpoint is a monotone closure (Knaster-Tarski):
+                 what a reasoner already does well, so prefer materializing with a real reasoner
+                 where one fits.
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/_RewriteMode_construct
+srul:_RewriteMode_construct rdf:type owl:NamedIndividual ,
+                                     srul:RewriteMode ;
+                            skos:definition "Pure function: the result is f(G), the construct pattern alone, kept in a graph of its own. Referentially transparent and composable as f o g." ;
+                            skos:prefLabel "Construct" ;
+                            skos:scopeNote """
+                 This is the migration reading: the output need share no vocabulary with the input,
+                 and the input is never written.
+
+                 R must name its graph with a constant srul:inGraph, and that graph holds f(G) and
+                 nothing else. A runner empties it once per run, just before the first Construct
+                 rule that writes it, and every Construct rule writing it adds its instances of R;
+                 so after each run it is f(G) of the current input, with nothing left over from an
+                 earlier one. Several Construct rules may share one graph. No other kind of rule
+                 may write it, and a Construct rule may not read the graph it writes. A rule that
+                 reads it runs after the rules that write it. Clearing just before the first writer,
+                 rather than at the start of the run, is what lets a rule set archive the previous
+                 output first (see srul:ArchivingRule).
+
+                 Applied once: a Construct rule cannot be srul:ToFixpoint, nor a member of a
+                 srul:ToFixpoint set (which would union f over several passes) or a srul:forEach
+                 set (which would clear the graph once per item).
+                 """ .
+
+
+###  https://w3id.org/sparqlrules/ns/_RewriteMode_rewrite
+srul:_RewriteMode_rewrite rdf:type owl:NamedIndividual ,
+                                   srul:RewriteMode ;
+                          skos:definition "Stateful in-place rewrite: triples in L but not I are removed, triples in R but not I are added." ;
+                          skos:prefLabel "Rewrite" ;
+                          skos:scopeNote """
+                 Compiles to DELETE { L \\ I } INSERT { R \\ I } WHERE { L }, which is
+                 structurally a single-pushout (SPO) rewrite.
+
+                 SPARQL Update is SPO, not DPO: it deletes what it is told without checking for
+                 stranded references. In RDF the classical dangling condition is vacuous --
+                 triples are edges whose endpoints are IRIs, and an IRI exists independently of
+                 any triple, so deleting one leaves a well-formed graph either way. What is
+                 sometimes wanted instead is a guard against orphaning, which is a referential
+                 integrity policy rather than a well-formedness one, and belongs in a negative
+                 application condition on the individual rule.
+                 """ .
+
+
+#################################################################
+#    Annotations
+#################################################################
+
+rdf:type rdfs:label "type" .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

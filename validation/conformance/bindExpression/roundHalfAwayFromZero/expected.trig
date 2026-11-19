@@ -1,0 +1,12 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:h1 ex:value 2.5 .
+d:h2 ex:value -2.5 .
+d:h3 ex:value 1.4 .
+d:h4 ex:value -1.6 .
+d:h1 ex:rounded 3 .
+d:h2 ex:rounded -3 .
+d:h3 ex:rounded 1 .
+d:h4 ex:rounded -2 .

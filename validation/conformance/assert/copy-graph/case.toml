@@ -1,0 +1,2 @@
+description = """A predicate variable no pattern constrains takes every property: the rule copies every triple of one named graph into another, literals and all, and leaves the source as it was."""
+features = ["assert", "inGraph"]

@@ -1,0 +1,124 @@
+# Developer requests, verbatim
+
+The developer's requests, word for word, with the rules and specs that implement them. Newest last.
+
+## Q-1. 2026-10-25, branches and SparqlPatterns
+
+> Create new branches for this work, and don't forget to validate that the SparqlPatterns project may be
+> implicated
+
+(Recorded from an earlier session's notes.)
+
+## Q-2. 2026-10-29, adopt the development rules
+
+> Read the document AGENT_DEVELOPMENT_RULES.md and follow those rules for this project.
+
+Answers to the agent's questions the same day:
+
+| Question | Answer |
+|---|---|
+| How far to take the R-1 retrofit now | "Full retrofit now": tooling, then specs of current behaviour for every area and a ranked findings file. |
+| Adopt the rules in SparqlPatterns too | "SparqlRules only for now". |
+| CI to add (locally, nothing pushed) | "Tests + release workflow": pytest and verify.py on pull requests; tag and release from the changelog on `develop`. |
+| Where the usage skills live | "In repo, symlinked": move `sparqlrules-add-rule` and `sparqlrules-update-deps` into `skills/`, symlink them from `~/.claude/skills/`. |
+
+## Q-3. 2026-11-05, a history of every change
+
+The developer, planning to move an application (a temporal knowledge graph whose transaction time
+is a record of every rule application) onto SparqlRules, was told that SparqlRules records no
+history, and asked where it should come from. Their answers, the same day:
+
+| Question | Answer |
+|---|---|
+| Where the history should come from | "Add it to SparqlRules": an opt-in history recorder in the Runner, on a feature branch and specs first, writing each application's exact added and removed quads and an ordered record in gist. |
+| Where the feature branch starts | "Stack on agent-dev-rules": `feature/history` from `feature/agent-dev-rules`, noted in `PROGRESS.md`; it merges after that branch. |
+| What undoing a record does | "Erase, latest first": only the most recent records can be undone; each is checked against the store, reversed exactly, and its record and graphs dropped. |
+
+The term names (VOC-6) are the agent's proposal, for the developer to confirm at review (R-19).
+
+## Q-4. 2026-11-05, the backlog from the application's move
+
+After the agent listed what the application had lost in moving onto SparqlRules (tabular ingest,
+validity dates on a rule set, a preview of a rule's removals, and taking back an older change):
+
+> Put the tabular ingest with SourceMaps onto the SparqlRules project backlog. I want support for
+> modeling the SourceMaps to structured data so that either AI agents can use it or compilers can read
+> it to build deterministic mapping scripts or other output. Make a plan to fix point 3. on validity
+> dates. Put 4 on the backlog. Put 1 on the backlog. I'm still not sure what option is best for the
+> recall scope. After that we'll discuss the speed issue.
+
+"Point 3" is validity dates on a rule set, "4" a preview of what a rule would remove, "1" the scope of
+undo ("recall"). Recorded as B-1 to B-4 in `specs/BACKLOG.md`.
+
+## Q-5. 2026-11-05, decisions on the backlog
+
+After the agent's analysis of how RML would fit B-1 and of B-4's options for the application:
+
+> Go with your recommendations
+
+That decided: B-1 reuses RML (sources in RML-IO's terms, `gistp:SourceMap` binding fields to pattern
+variables, `gistp:` terms only for what RML leaves to engines, RML among the generated outputs and run
+by an existing engine); B-2's four decisions as recommended (any gist start/end date property, at most
+one of each; half-open `[start, end)`; an opt-in refusal at run time for a set not in force at
+`valid_at`; no relation between versions yet); B-4 option 2 (revert by a new record), keeping undo as a
+rollback, with option 3's limit stated.
+
+## Q-6. 2026-11-05, build B-4 first, and call undo "rollback"
+
+> Do B-4 first. I prefer the term "rollback". When those are done we'll tackle Fuseki.
+
+B-4 is built as RUN-4.19 to RUN-4.22, VOC-6.8 to 6.10 and SHP-4.24, on `feature/revert`, stacked on
+`feature/history`; `History.undo` becomes `History.rollback` (RUN-4.18). "Fuseki" is the cost of
+recording on Fuseki, where every rule then runs as a SELECT (RUN-4.11), to be discussed next.
+
+## Q-8. 2026-11-14, publish under turingtest37, with namespaces of their own
+
+> I want to publish SparqlPatterns and SparqlRules under my personal github account, turingtest3y.
+> SparqlPatterns used to be called https://github.com/turingtest37/gistPatterns. Change the name to
+> SparqlPatterns. Create a new Github project, if necessary, for SparqlRules. I also want to register the new
+> namespaces "sparqlpatterns" and "sparqlrules" at https://w3id.org. I want to change @prefix gistp:
+> <https://w3id.org/semanticarts/ns/patterns/gist/> . to @prefix sp: <https://w3id.org/sparqlpatterns/ns/patterns/>.
+> Change the project to use sp: as prefix. Add a software license and make it the same as the one that applies to
+> gist . Make a plan and ask me questions about scope, etc. Be critical. I want to leave
+> github.com/semanticarts/SparqlPatterns and SparqlRules as they are. I just will point my local copy over to the
+> public turingtest37 fork. Tell me if that works.
+
+Answers to the agent's questions the same day:
+
+| Question | Answer |
+|---|---|
+| Prefix and IRI (`sp:` clashes with SPIN) | `spat:` <https://w3id.org/sparqlpatterns/ns/> |
+| How much to rename | Everything: `gistr:` too, the ontology IRIs, the file names and the Python names |
+| Rule vocabulary prefix | `srul:` <https://w3id.org/sparqlrules/ns/> |
+| License | CC BY 4.0 for SparqlPatterns and for SparqlRules' vocabulary and docs; Apache-2.0 for SparqlRules' code |
+| Copyright | SparqlPatterns: Doug Beeson and Semantic Arts, Inc.; SparqlRules: Doug Beeson |
+| The old gistPatterns repository | Archive it and create a new SparqlPatterns |
+| What else moves | Rebase the feature branches, migrate the three apps, update skills and memory; publish `develop` only |
+| Client names in SparqlPatterns' docs | Make them generic |
+
+The account is turingtest37 (turingtest3y does not exist). The rename breaks rule files, so it is an A (R-6, R-7,
+agreed here). Numbered Q-8 because `feature/sparql12-targets` already holds a Q-7 (2026-11-13).
+
+Then, 2026-11-19:
+
+> 1. Yes, publish only the clean history but keep the reposiotory private for now. Customer names must be kept
+> out of the published repository. 2. [Where two applications' repositories live, and moving one of them to the
+> new SparqlRules.] 3. Yes, install the fonts. 4. [Which applications to migrate now.] 5. No permission yet.
+> Kepp everything private for now.
+
+(Square brackets: application names left out, as the request itself asks.)
+
+So the skills, specs and examples name no application or customer; the published
+repositories start from a single commit of the cleaned tree; both stay private.
+
+## Traceability
+
+| Request | Rules | Specs and files |
+|---|---|---|
+| Q-1 | R-20 | `specs/rules/dev-rules.md` |
+| Q-2 | R-1 … R-19 | `specs/rules/dev-rules.md`, `specs/README.md`, `specs/PROGRESS.md`, `specs/FINDINGS.md`, every spec under `specs/`, `CHANGELOG.md`, `.claude/settings.json`, `.claude/hooks/`, `.claude/agents/reviewer.md`, `.claude/skills/sparql-engines/`, `skills/`, `.github/workflows/`, `CLAUDE.md` |
+| Q-3 | R-1, R-2, R-7 | `specs/runtime/history.md` (RUN-4), `specs/vocabulary/history-terms.md` (VOC-6), BE-1.16, BE-1.17, CONF-2.13, F-30, and the `[changed vNEXT]` tags on RUN-1.1, RUN-1.18, RUN-2.1, RUN-2.2, RUN-2.7, RUN-3.1, RUN-3.6, BE-1.1, BE-1.3, BE-3.5, BE-3.11, BE-3-E3, CONF-2.3, CONF-2.5, CONF-2.10, CONF-2.12, CONF-3.2 |
+| Q-4 | R-1, R-19 | `specs/BACKLOG.md` (B-1 to B-4) |
+| Q-5 | R-19 | `specs/BACKLOG.md` (B-1 approach, B-2 decisions, B-4 decision) |
+| Q-6 | R-1, R-2, R-19 | RUN-4.18 (renamed), RUN-4.19 to 4.22, RUN-4-E7 to E10, VOC-6.3 (changed), VOC-6.8 to 6.12, SHP-4.24; `specs/BACKLOG.md` B-4 |
+| Q-8 | R-6, R-7, R-19, R-20 | `tools/migrate_namespaces.py`, `specs/tools/migrate-namespaces.md` (MIG-1), LOC-4.17, `LICENSE`, `LICENSE-CC-BY-4.0`, `NOTICE`, `CLAUDE.md` (Naming), every spec and file naming a namespace |

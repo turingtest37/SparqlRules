@@ -1,0 +1,3 @@
+description = """A subject with rule parts that is not typed srul:Rule would never be found, so it is refused."""
+features = ["assert", "refuse"]
+expect_error = "is not typed srul:Rule"

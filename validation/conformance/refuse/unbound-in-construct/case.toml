@@ -1,0 +1,3 @@
+description = """R may only read what L, a binding, an aggregation or a mint binds."""
+features = ["assert", "refuse"]
+expect_error = "nothing binds"

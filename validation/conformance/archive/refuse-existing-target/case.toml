@@ -1,0 +1,4 @@
+description = """An archive is a new graph: one that already holds triples (from a run in the same second, say) is refused, not merged into."""
+features = ["archive", "refuse"]
+expect_error = "already holds triples"
+run_time = "2026-10-24T22:15:30Z"

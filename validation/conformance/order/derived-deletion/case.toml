@@ -1,0 +1,2 @@
+description = """What a rewrite deletes is part of what it writes. A_Flag reads ex:hold, which B_Release deletes, so a derived order runs B_Release first and nothing is flagged; IRI order alone would run A_Flag first and flag the task."""
+features = ["assert", "rewrite", "order/derived"]

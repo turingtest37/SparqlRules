@@ -1,0 +1,6 @@
+description = """Two Construct rules share one output graph. Recorded, each adds what is new, and the graph's last writer removes what neither derived again: c, which only the second writer derives, is never removed and put back, and z, which neither derives, is removed once, by the second."""
+features = ["construct", "inGraph", "ruleSet/sequence", "history"]
+run_time = "2026-11-05T12:00:00Z"
+
+[history]
+base = "urn:h:"

@@ -1,0 +1,128 @@
+#  srul:forEach and srul:orderBy: a rule set that processes items ONE AT A TIME, in order,
+#  each seeing what the ones before it changed. First come, first served.
+#
+#  An event has 10 seats. Four booking requests arrive, in this order:
+#
+#      request   seats   one at a time, in arrival order      every request at once
+#      r1        4       accepted, 6 left                      accepted (4 <= 10)
+#      r2        5       accepted, 1 left                      accepted (5 <= 10)
+#      r3        3       REJECTED: 3 > 1                       accepted (3 <= 10)
+#      r4        1       accepted, 0 left                      accepted (1 <= 10)
+#
+#  A rule on its own fires for every match against the same graph: the right-hand column,
+#  13 seats sold out of 10. Running it to a fixpoint does not help, since each pass also
+#  fires for every match at once. The left-hand column needs each request to be decided
+#  after the ones before it, against the seats they left -- which is what srul:forEach says.
+#
+#  The set matches :Bookings_Items once, sorts the requests by ?arrival, and for each one runs
+#  its two members in sequence with ?_Req bound to that request:
+#    1. Accept: if the request fits, take the seats (a rewrite of ?left) and mark it accepted.
+#    2. Reject: if it is still pending -- Accept did not fire -- and does not fit, mark it.
+#  Both test with srul:filterExpression trees, and the new seat count is a srul:bindExpression.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/booking/> .
+@prefix :      <http://example.org/bookingrules/> .
+
+@prefix v:     <http://example.org/bookingrules/var/> .
+<http://example.org/booking/data> {
+    ex:gala a ex:Event ; ex:seatsLeft 10 .
+    ex:r1 a ex:Request ; ex:forEvent ex:gala ; ex:seats 4 ; ex:arrival 1 ; ex:status ex:Pending .
+    ex:r2 a ex:Request ; ex:forEvent ex:gala ; ex:seats 5 ; ex:arrival 2 ; ex:status ex:Pending .
+    ex:r3 a ex:Request ; ex:forEvent ex:gala ; ex:seats 3 ; ex:arrival 3 ; ex:status ex:Pending .
+    ex:r4 a ex:Request ; ex:forEvent ex:gala ; ex:seats 1 ; ex:arrival 4 ; ex:status ex:Pending .
+}
+
+# ---- The set: one item per pending request, in arrival order ---------------------------
+
+:Bookings a srul:RuleSet ;
+    skos:prefLabel "Allocate seats, first come first served" ;
+    srul:forEach :Bookings_Items ;
+    srul:orderBy ( v:_arrival ) ;
+    srul:strategy srul:Once .
+
+:Bookings_Items a spat:SparqlPattern .
+:Bookings_Items {
+    v:_Req a ex:Request ;
+        ex:arrival "?arrival"^^spat:var ;
+        ex:status ex:Pending .
+}
+
+:Bookings_1 a gist:OrderedMember ;
+    gist:isMemberOf :Bookings ; gist:providesOrderFor :Accept ; gist:sequence 1 .
+:Bookings_2 a gist:OrderedMember ;
+    gist:isMemberOf :Bookings ; gist:providesOrderFor :Reject ; gist:sequence 2 .
+
+# ---- 1. Accept ---------------------------------------------------------------------------
+
+:Accept a srul:Rule ;
+    skos:prefLabel "Accept a request that fits" ;
+    srul:rewriteMode srul:_RewriteMode_rewrite ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Accept_L ;
+    srul:hasFilterCondition [ a srul:FilterCondition ;
+        srul:filterExpression [ srul:function srul:_Function_lessThanOrEqual ;
+                               srul:args ( v:_seats v:_left ) ] ] ;
+    srul:hasBinding [ a srul:Binding ;
+        srul:bindsVariable v:_leftAfter ;
+        srul:bindExpression [ srul:function srul:_Function_subtract ;
+                             srul:args ( v:_left v:_seats ) ] ] ;
+    srul:hasConstructPattern :Accept_R .
+
+:Accept_L a spat:SparqlPattern .
+:Accept_L {
+    v:_Req a ex:Request ; ex:forEvent v:_Event ;
+        ex:seats "?seats"^^spat:var ; ex:status ex:Pending .
+    v:_Event ex:seatsLeft "?left"^^spat:var .
+}
+# Repeated from L, so preserved: the request's type, event and size. Not repeated, so
+# replaced: its status and the event's seat count.
+:Accept_R a spat:SparqlPattern .
+:Accept_R {
+    v:_Req a ex:Request ; ex:forEvent v:_Event ;
+        ex:seats "?seats"^^spat:var ; ex:status ex:Accepted .
+    v:_Event ex:seatsLeft "?leftAfter"^^spat:var .
+}
+
+# ---- 2. Reject ---------------------------------------------------------------------------
+
+:Reject a srul:Rule ;
+    skos:prefLabel "Reject a request that does not fit" ;
+    srul:rewriteMode srul:_RewriteMode_rewrite ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Reject_L ;
+    srul:hasFilterCondition [ a srul:FilterCondition ;
+        srul:filterExpression [ srul:function srul:_Function_lessThan ;
+                               srul:args ( v:_left v:_seats ) ] ] ;
+    srul:hasConstructPattern :Reject_R .
+
+:Reject_L a spat:SparqlPattern .
+:Reject_L {
+    v:_Req a ex:Request ; ex:forEvent v:_Event ;
+        ex:seats "?seats"^^spat:var ; ex:status ex:Pending .
+    v:_Event ex:seatsLeft "?left"^^spat:var .
+}
+:Reject_R a spat:SparqlPattern .
+:Reject_R {
+    v:_Req a ex:Request ; ex:forEvent v:_Event ;
+        ex:seats "?seats"^^spat:var ; ex:status ex:Rejected .
+    v:_Event ex:seatsLeft "?left"^^spat:var .
+}
+
+# ---- Variables ---------------------------------------------------------------------------
+
+v:_Req   a spat:SparqlVariable ; spat:variableText "?_Req" .
+v:_Event a spat:SparqlVariable ; spat:variableText "?_Event" .
+v:_arrival   a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?arrival" ;
+    spat:requiresDatatype xsd:integer .
+v:_seats     a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?seats" ;
+    spat:requiresDatatype xsd:integer .
+v:_left      a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?left" ;
+    spat:requiresDatatype xsd:integer .
+v:_leftAfter a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?leftAfter" ;
+    spat:requiresDatatype xsd:integer .

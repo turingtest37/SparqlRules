@@ -1,0 +1,102 @@
+---
+name: sparqlrules-add-rule
+description: Add, write or change a rule in a SparqlRules app (a directory with sparqlrules.toml and rules/*.trig in the srul:/spat: vocabularies), including chaining a rule onto another rule's output graph, minting IRIs or graphs, negative conditions, rule order, and fixing `sparqlrules check` / compile errors such as "not a declared variable", "which the match does not bind" or "whose output it reads".
+---
+
+> Valid for sparqlrules after the move to `srul:`/`spat:` (unreleased, 2026-11-19). The source is
+> `SparqlRules/skills/sparqlrules-add-rule/`; `~/.claude/skills/sparqlrules-add-rule` is a symlink to it. Update it in the same
+> commit as any interface change it describes (rule R-11).
+
+How to add a rule to a SparqlRules app so that `sparqlrules check` passes and the rule produces
+the right triples. Commands run from the app's root, where `sparqlrules.toml` is. `SR` and `PY` are
+that app's `.venv/bin/sparqlrules` and `.venv/bin/python`. If the app has a run skill, use its driver to look at the output. If the app has a developer's guide
+(e.g. `docs/DevelopersGuide.md`), it has the long version of everything below.
+
+## Work in a scratch copy first
+
+Don't edit the working tree until the rule is right. The user may have rule or data edits in
+progress.
+
+```bash
+SR=$PWD/.venv/bin/sparqlrules PY=$PWD/.venv/bin/python
+S=$(mktemp -d); git ls-files | tar cf - -T - | (cd $S && tar xf -)
+cd $S        # edit rules/*.trig here
+```
+
+When it passes, apply the same edit to the real tree (or copy the file back if the tree was clean).
+
+## The checklist, for one new rule
+
+1. **Name its input and output graphs.** A chain is rules joined by graphs: a rule reads graphs
+   (`srul:inGraph` on its match patterns) and writes one (`srul:inGraph` on its construct
+   pattern). A later rule reads that graph. An unscoped pattern means the *default* graph only.
+2. **Declare every variable** in the variables-only namespace (e.g. `appv:`). A resource variable
+   is `a spat:SparqlVariable ; spat:variableText "?x"`. A literal is `a spat:LiteralVariable ;
+   spat:variableText "?id" ; spat:requiresDatatype xsd:string`, written `"?id"^^spat:var` in a
+   pattern.
+3. **Minted IRIs and graphs**: `spat:isMintedBy` a `spat:MintingFunction` (`spat:namespace`,
+   `spat:localTemplate "_Thing:{slot}"`) plus one `spat:hasSlot` per `{slot}`. A minted variable
+   is minted where R writes it, including as a `srul:inGraph`, and *checked* where L reads it.
+   **L must then bind every slot**, for every minted variable in every pattern L uses.
+4. **Patterns**: `appp:_SparqlPattern:X a spat:SparqlPattern ; srul:inGraph G .` in the default
+   graph, and the triples in a named graph with the same IRI: `appp:_SparqlPattern:X { ... }`.
+   A later rule may read an earlier rule's output graph through the *same* pattern that wrote it.
+5. **The rule**: `a srul:Rule ; skos:prefLabel ; srul:rewriteMode` (`_RewriteMode_assert` to
+   add, `_RewriteMode_rewrite` to replace, `_RewriteMode_construct` for a constant graph that holds
+   only this rule's output and is cleared each run) `; srul:strategy srul:Once ;
+   srul:hasMatchPattern ... ; srul:hasConstructPattern ...`, and optionally
+   `srul:hasNegativeCondition` (a `FILTER NOT EXISTS`).
+6. **Order**: one `gist:OrderedMember` per rule (`gist:isMemberOf` the rule set,
+   `gist:providesOrderFor` the rule, `gist:sequence n`). A reader must come after its writer.
+   Only the first member has `gist:isFirstMemberOf`.
+7. **Check, regenerate, check**:
+   ```bash
+   $SR check | grep -v '^  PASS'      # fix every FAIL (table below)
+   $SR golden --write                 # the compiled listing changes with every rule change
+   $SR check | tail -1                # N checks: ALL PASS
+   $SR compile <ruleset> | sed -n '/^# Rule 2: Publish/,$p'   # your rule's SPARQL: is the WHERE what you meant?
+   ```
+8. **Look at the output** (with the app's run skill or driver, if it has one).
+   Passing `check` proves the rule compiles, not that it is right.
+9. **Add a negative case** for the mistake this rule is easiest to break with, in `sparqlrules.toml`.
+   `replace` is a literal text swap in the rule file, so copy the `from` text exactly:
+   ```toml
+   [[ruleset.negative]]
+   label = "a match that reads a minted graph without binding its slot"
+   replace = ['srul:hasMatchPattern appp:_SparqlPattern:CleanPlanBase, appp:_SparqlPattern:Plans,',
+              'srul:hasMatchPattern appp:_SparqlPattern:CleanPlanBase,']
+   expect = "which the match does not bind"
+   ```
+   `$SR check --only negatives` then lists it as `PASS  compiler refuses <label>`.
+10. Commit the `.trig`, `golden/`, and `sparqlrules.toml` together. Never hand-edit `golden/` or
+    `sparqlrules.lock`.
+
+## Errors and their fixes
+
+Each message is quoted as the compiler prints it.
+
+| `check` says | Cause | Fix |
+|---|---|---|
+| `<…/var/_Plan_>: in the variables' namespace but not a declared variable (misspelt, or missing its spat:variableText)` | a typo, or a pattern/data IRI put in the variables namespace | fix the name; keep patterns (`appp:`) and data (e.g. `app3:`) out of the variables namespace |
+| `Rule 0: Setup: ?ndcx has no spat:LiteralVariable declaration` | `"?x"^^spat:var` whose text matches no declared `spat:variableText` | declare it, or fix the text |
+| `terms … undeclared: hasMember` | a `gist:`/`srul:`/`spat:` term that doesn't exist (only those namespaces are checked; your own ontology's terms are not) | use a real gist term, or your own ontology's |
+| `the match reads ?plan_base_clean, which is minted from a template, …; but slot plan_id reads ?planId, which the match does not bind` | L reads a minted IRI or graph but nothing in L binds its slot | add to L a pattern that binds the slot, usually the source the writer read |
+| same, for `?planCoveredItem` … `slot ndc` | reusing a whole output pattern pulls in *every* minted variable in it | bind those slots too (add the pattern that binds them), or read through a smaller pattern of your own |
+| `runs Rule 2: Publish (sequence 2) no later than Remove … (sequence 3), whose output it reads` | reader ordered before its writer | swap the `gist:sequence` numbers |
+| `gist:isFirstMemberOf contradicts gist:sequence` | a sequence number lower than the first member's | renumber, or move `isFirstMemberOf` |
+| `a Construct rule writes its own graph, … so its construct pattern needs a srul:inGraph naming a constant graph` | Construct mode with no `inGraph` or a variable one | give R a constant graph, or use Assert |
+| `negatives FAIL compiler refuses <label>` with a compile error in the message | the rule base itself doesn't compile, so the negative copy fails for the wrong reason | fix the compile error first; the negatives pass again |
+| `golden … regenerate: sparqlrules golden --write` | expected after any rule change | `$SR golden --write` |
+
+## Gotchas
+
+- **A compile error shows up three times**: under `compile`, and again under each negative case.
+  Fix the first one and the others go.
+- **Reading through the writer's pattern is the simplest chain, but not free**: every minted
+  variable in it must have its slots bound by L, and the triples must all be in the graph. If the
+  writer's graph doesn't carry a fact the minting needs (say, which participant is the package), the
+  reader also needs the pattern that supplies it.
+- **A prefix missing from `output_prefixes` is not an error.** The compiled SPARQL just writes
+  the full IRI.
+- **Construct mode clears its graph each run**, before its first writer, and needs a constant
+  graph. To write one graph per item (minted), use Assert.

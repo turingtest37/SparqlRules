@@ -1,0 +1,2 @@
+description = """A rewrite deletes L minus I and inserts R minus I. I, the interface, is what L and R write identically: here ?t's amount, which stays."""
+features = ["rewrite"]

@@ -1,0 +1,6 @@
+description = """Recorded, a Construct rule's refresh is one net change, not a clear and a refill: z, no longer derived, is removed; b, new, is added; a, derived again, is in neither graph."""
+features = ["construct", "inGraph", "history"]
+run_time = "2026-11-05T12:00:00Z"
+
+[history]
+base = "urn:h:"

@@ -1,0 +1,3 @@
+description = """An archiving rule copies a named graph exactly into a new graph named from the run's time (UTC, YYYYMMDDTHHMMSSZ), and says in the default graph what the copy is and when it was made."""
+features = ["archive"]
+run_time = "2026-10-24T22:15:30Z"

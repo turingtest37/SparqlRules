@@ -1,0 +1,6 @@
+description = """Numbers continue from the highest gist:sequence already in the log (4, though it is the only record), not from the number of records: the new record is 5."""
+features = ["assert", "history"]
+run_time = "2026-11-05T12:00:00Z"
+
+[history]
+base = "urn:h:"

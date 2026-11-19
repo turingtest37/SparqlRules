@@ -1,0 +1,93 @@
+#  spat:isMintedBy: minting through a shared spat:MintingFunction.
+#
+#  spat:iriTemplate writes a whole IRI into each variable that mints one, so a store whose
+#  IRIs all follow one convention -- a namespace, a class-name midfix, a key -- repeats that
+#  convention in every rule. A MintingFunction states it once: spat:namespace plus
+#  spat:localTemplate, and optionally gist:conformsTo an IriMintingPolicy. Variables point
+#  at it with spat:isMintedBy and keep their own spat:hasSlot, because what feeds a slot is
+#  a fact about the rule, not about the convention.
+#
+#  To the engine this is another spelling of iriTemplate: the template is namespace +
+#  localTemplate, and everything downstream -- the checks on the template, the BIND -- is
+#  the machinery iriTemplate already has.
+#
+#  Two rules share one function here, which is the point of having one. Both are Construct
+#  rules writing the same graph, <http://example.org/mf/graph/holdings>: a runner clears it
+#  once, before the first of them, and both add to it.
+#
+#      <http://example.org/mf/graph/data>   ex:s1 ex:symbol "ABC" ; ex:s2 ex:symbol "XYZ"
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/mf/> .
+@prefix exd:   <http://example.org/mf/data/> .
+@prefix :      <http://example.org/mfrules/> .
+
+@prefix v:     <http://example.org/mfrules/var/> .
+<http://example.org/mf/graph/data> {
+    ex:s1 ex:symbol "ABC" .
+    ex:s2 ex:symbol "XYZ" .
+}
+
+# --- the convention, stated once ------------------------------------------------------------
+
+# The policy is descriptive: SparqlPatterns does not yet say how a policy names its gist:Requirements,
+# and the engine reads none of it. It is here because a real function would carry one.
+exd:_IriMintingPolicy_mf a spat:IriMintingPolicy .
+
+exd:_MintingFunction_holding a spat:MintingFunction ;
+    gist:conformsTo exd:_IriMintingPolicy_mf ;
+    spat:namespace "http://example.org/mf/data/"^^xsd:anyURI ;
+    spat:localTemplate "_Holding_{sym}" .
+
+# --- two rules minting through it -----------------------------------------------------------
+
+:MintHolding
+    rdf:type srul:Rule ;
+    skos:prefLabel "Mint a holding" ;
+    srul:hasMatchPattern     :MintHolding_L ;
+    srul:hasConstructPattern :MintHolding_R ;
+    srul:rewriteMode         srul:_RewriteMode_construct ;
+    srul:strategy            srul:Once .
+
+:MintHolding_L rdf:type spat:SparqlPattern ; srul:inGraph <http://example.org/mf/graph/data> .
+:MintHolding_R rdf:type spat:SparqlPattern ; srul:inGraph <http://example.org/mf/graph/holdings> .
+
+v:_S rdf:type spat:SparqlVariable ; spat:variableText "?_S" .
+v:_sym rdf:type spat:LiteralVariable , spat:SparqlVariable ;
+    spat:variableText "?sym" ; spat:requiresDatatype xsd:string .
+
+v:_H rdf:type spat:SparqlVariable ;
+    spat:variableText "?_H" ;
+    spat:isMintedBy exd:_MintingFunction_holding ;
+    spat:hasSlot [ rdf:type spat:TemplateSlot ; spat:slotName "sym" ; spat:hasSlotValue v:_sym ] .
+
+:MintHolding_L { v:_S ex:symbol "?sym"^^spat:var . }
+:MintHolding_R { v:_H rdf:type ex:Holding ; ex:of v:_S . }
+
+:LabelHolding
+    rdf:type srul:Rule ;
+    skos:prefLabel "Label a holding, reaching it by the same convention" ;
+    srul:hasMatchPattern     :LabelHolding_L ;
+    srul:hasConstructPattern :LabelHolding_R ;
+    srul:rewriteMode         srul:_RewriteMode_construct ;
+    srul:strategy            srul:Once .
+
+:LabelHolding_L rdf:type spat:SparqlPattern ; srul:inGraph <http://example.org/mf/graph/data> .
+:LabelHolding_R rdf:type spat:SparqlPattern ; srul:inGraph <http://example.org/mf/graph/holdings> .
+
+v:_S2 rdf:type spat:SparqlVariable ; spat:variableText "?_S2" .
+v:_sym2 rdf:type spat:LiteralVariable , spat:SparqlVariable ;
+    spat:variableText "?sym2" ; spat:requiresDatatype xsd:string .
+
+v:_H2 rdf:type spat:SparqlVariable ;
+    spat:variableText "?_H2" ;
+    spat:isMintedBy exd:_MintingFunction_holding ;
+    spat:hasSlot [ rdf:type spat:TemplateSlot ; spat:slotName "sym" ; spat:hasSlotValue v:_sym2 ] .
+
+:LabelHolding_L { v:_S2 ex:symbol "?sym2"^^spat:var . }
+:LabelHolding_R { v:_H2 skos:prefLabel "?sym2"^^spat:var . }

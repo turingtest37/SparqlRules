@@ -1,0 +1,9 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:t1 a ex:Txn ; ex:seq 1 ; ex:processed ex:Yes .
+d:t2 a ex:Txn ; ex:seq "2" .
+d:t3 a ex:Txn ; ex:seq 3 ; ex:processed ex:Yes .

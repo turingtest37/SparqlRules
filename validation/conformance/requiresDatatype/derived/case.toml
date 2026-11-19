@@ -1,0 +1,2 @@
+description = """A required type accepts the types derived from it: xsd:decimal matches the xsd:integer 5 and the decimal 2.5, but not the string or the xsd:double."""
+features = ["assert", "requiresDatatype"]

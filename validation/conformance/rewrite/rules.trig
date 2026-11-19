@@ -1,0 +1,26 @@
+# rewrite: A rewrite deletes L minus I and inserts R minus I. I, the interface, is what L and R write identically: here ?t's amount, which stays.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Close a srul:Rule ;
+    skos:prefLabel "Close pending transactions" ;
+    srul:rewriteMode srul:_RewriteMode_rewrite ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Close_L ;
+    srul:hasConstructPattern :Close_R .
+:Close_L a spat:SparqlPattern .
+:Close_L { v:t ex:status ex:Pending ; ex:amount "?amount"^^spat:var . }
+:Close_R a spat:SparqlPattern .
+:Close_R { v:t ex:status ex:Done ; ex:amount "?amount"^^spat:var . }
+v:t a spat:SparqlVariable ; spat:variableText "?t" .
+v:amount a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?amount" ;
+    spat:requiresDatatype xsd:integer .

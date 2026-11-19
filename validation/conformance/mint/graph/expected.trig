@@ -1,0 +1,12 @@
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+ex:people { d:ann a ex:Person ; ex:name "Ann" . }
+<https://example.org/conformance/data/other> { d:carl a ex:Person ; ex:name "Carl" . }
+<https://example.org/conformance/data/byname/Zed> { d:dan a ex:Person ; ex:name "Dan" . }
+
+# Split
+<https://example.org/conformance/data/byname/Ann> { d:ann a ex:Person ; ex:name "Ann" . }
+
+# Gather: Ann only
+<https://example.org/conformance/data/filed/Ann> { d:ann a ex:Person ; ex:name "Ann" . }

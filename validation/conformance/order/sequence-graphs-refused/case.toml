@@ -1,0 +1,3 @@
+description = """The same chain declared in the wrong order is refused: the second rule reads the graph the first one writes, and the dependency check sees that through the graph names."""
+features = ["assert", "inGraph", "nac", "ruleSet/sequence", "check/sequence-dependencies"]
+expect_error = "whose output it reads"

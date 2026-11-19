@@ -1,0 +1,3 @@
+description = """Placed before the Construct rule that refreshes its graph, an archiving rule keeps the previous output: the copy holds d:old, and the graph the new staff."""
+features = ["archive", "construct", "inGraph", "ruleSet/sequence"]
+run_time = "2026-10-24T22:15:30Z"

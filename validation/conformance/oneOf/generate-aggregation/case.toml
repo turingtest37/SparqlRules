@@ -1,0 +1,2 @@
+description = """A generator applies after the fold: each customer's single total is written once per listed team, not counted once per team."""
+features = ["assert", "oneOf", "aggregation", "agg/count"]

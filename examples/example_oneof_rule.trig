@@ -1,0 +1,132 @@
+#  spat:oneOf as a GENERATOR, serialised as TriG.
+#
+#  Every other example maps each match to one result. This one instantiates its construct
+#  pattern once per enumerated value: two widgets and three regulations yield six compliance
+#  checks. That is the coproduct reading -- a disjoint union rather than a single result.
+#
+#  The mechanism is the same VALUES clause in both readings of spat:oneOf, and which one you
+#  get is decided by the rest of the rule rather than by any vocabulary:
+#
+#      the variable is ALSO bound by L   ->  the clause is a join, and CONSTRAINS the matches
+#      the variable appears ONLY in R    ->  the clause multiplies solutions, and GENERATES
+#
+#  v:_Reg here appears only in R and in the mint, so it generates. Turning the same rule into
+#  the constraining kind would mean adding a triple to L that binds v:_Reg -- no new property,
+#  no second code path.
+#
+#  It also mints from an enumerated value, which is the combination worth seeing: VALUES is
+#  emitted before the BINDs, so a template may take a slot from an enumeration and produce
+#  one new node per value.
+
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/ops/> .
+@prefix :      <http://example.org/rules/> .
+
+@prefix v:     <http://example.org/rules/var/> .
+#################################################################
+#    Default graph: the rule and its variables
+#################################################################
+
+:ComplianceChecks
+    rdf:type srul:Rule ;
+    skos:prefLabel "Compliance check per regulation" ;
+    skos:definition """Every widget needs one compliance check per regulation we operate
+                       under. One match, three results.""" ;
+    srul:hasMatchPattern      :ComplianceChecks_L ;
+    srul:hasConstructPattern  :ComplianceChecks_R ;
+    srul:hasNegativeCondition :ComplianceChecks_NotYet ;
+    srul:rewriteMode          srul:_RewriteMode_assert ;
+    srul:strategy             srul:ToFixpoint ;
+    srul:maxIterations        5 .
+
+:ComplianceChecks_L rdf:type spat:SparqlPattern ;
+    skos:prefLabel "match: a widget with a code" .
+
+:ComplianceChecks_R rdf:type spat:SparqlPattern ;
+    skos:prefLabel "construct: its compliance check for one regulation" .
+
+:ComplianceChecks_NotYet rdf:type spat:SparqlPattern ;
+    skos:prefLabel "guard: that check does not exist yet" .
+
+# --- variables -------------------------------------------------------------
+
+v:_W rdf:type ex:Widget , spat:SparqlVariable ;
+    spat:variableText "?_W" ;
+    skos:definition "The widget. Bound by L." .
+
+v:_wcode
+    rdf:type spat:LiteralVariable , spat:SparqlVariable ;
+    spat:variableText "?wcode" ;
+    spat:requiresDatatype xsd:string ;
+    skos:definition "The widget's code. Bound by L, and one of the two slots the check IRI is minted from." .
+
+# Enumerated, and absent from L. The VALUES clause is therefore the only thing binding it,
+# which is exactly what makes it a generator: each solution of L is multiplied by the three
+# values, and R is instantiated once for each.
+v:_Reg rdf:type gist:Category , spat:SparqlVariable ;
+      spat:variableText "?_Reg" ;
+      spat:oneOf ( "EU" "US" "JP" ) ;
+      skos:definition "The regulation. Enumerated, so it generates rather than matches." .
+
+# Minted from a widget code AND an enumerated value. The two slots are separated by '/',
+# which ENCODE_FOR_URI escapes inside values -- an unreserved separator such as '_' could not
+# be told apart from the same character inside a code, and two widgets could collide onto one
+# check.
+v:_Check rdf:type ex:ComplianceCheck , spat:SparqlVariable ;
+        spat:variableText "?_Check" ;
+        spat:iriTemplate  "http://example.org/ops/check/{widget}/{reg}" ;
+        spat:hasSlot [ rdf:type spat:TemplateSlot ;
+                        spat:slotName  "widget" ;
+                        spat:hasSlotValue v:_wcode ] ,
+                      [ rdf:type spat:TemplateSlot ;
+                        spat:slotName  "reg" ;
+                        spat:hasSlotValue v:_Reg ] ;
+        skos:definition "The check, one per widget per regulation." .
+
+#################################################################
+#    L -- what must be true
+#################################################################
+
+:ComplianceChecks_L {
+    v:_W rdf:type ex:Widget ;
+        ex:code "?wcode"^^spat:var .
+}
+
+#################################################################
+#    R -- what becomes true
+#################################################################
+
+:ComplianceChecks_R {
+    v:_Check rdf:type ex:ComplianceCheck ;
+            ex:checks v:_W ;
+            ex:regulation v:_Reg .
+}
+
+#################################################################
+#    NAC -- what must NOT be true
+#################################################################
+
+:ComplianceChecks_NotYet {
+    v:_Check rdf:type ex:ComplianceCheck .
+}
+
+# The WHERE body compiles to, with VALUES first, the BIND once its slots are bound, and the
+# guard after it (an Assert rule: each solution's R is added, if not there yet):
+#
+#     VALUES ?_Reg { "EU" "JP" "US" }
+#     ?_W a ex:Widget .
+#     ?_W ex:code ?wcode .
+#     FILTER(DATATYPE(?wcode) IN (xsd:string, ...))
+#     BIND(IRI(CONCAT("http://example.org/ops/check/", ENCODE_FOR_URI(STR(?wcode)),
+#                     "/", ENCODE_FOR_URI(STR(?_Reg)))) AS ?_Check)
+#     FILTER NOT EXISTS { ?_Check a ex:ComplianceCheck . }
+#
+# The VALUES members are emitted sorted, not in list order: VALUES is a set of solutions, so
+# authored order carries no meaning, and sorting is what keeps compiled output byte-stable.

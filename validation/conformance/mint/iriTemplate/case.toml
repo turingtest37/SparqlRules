@@ -1,0 +1,2 @@
+description = """A variable in R that L does not bind, with a spat:iriTemplate, is minted from its slots (each ENCODE_FOR_URI'd)."""
+features = ["assert", "mint/iriTemplate"]

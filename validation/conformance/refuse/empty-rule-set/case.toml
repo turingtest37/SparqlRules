@@ -1,0 +1,3 @@
+description = """A rule set with no members runs nothing, which is almost always a mistake, so it is refused."""
+features = ["refuse", "ruleSet/sequence"]
+expect_error = "with no members runs nothing"

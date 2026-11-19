@@ -1,0 +1,32 @@
+# history/refuse-forEach-graph-variable: With a history, a rule set whose srul:forEach pattern reads a graph variable with no template is refused: its items would include the history's own graphs.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Batches a srul:RuleSet ; srul:strategy srul:Once ;
+    srul:forEach :Items ; srul:orderBy ( v:b ) .
+:Items a spat:SparqlPattern ; srul:inGraph v:g .
+:Items { v:b a ex:Batch . }
+:Batches_1 a gist:OrderedMember ; gist:isMemberOf :Batches ; gist:isFirstMemberOf :Batches ;
+    gist:providesOrderFor :Mark ; gist:sequence 1 .
+:Mark a srul:Rule ;
+    skos:prefLabel "Mark each lot a batch" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Mark_L ;
+    srul:hasConstructPattern :Mark_R .
+:Mark_L a spat:SparqlPattern .
+:Mark_L { v:b a ex:Lot . }
+:Mark_R a spat:SparqlPattern .
+:Mark_R { v:b a ex:Batch . }
+v:b a spat:SparqlVariable ; spat:variableText "?b" .
+v:g a spat:SparqlVariable ; spat:variableText "?g" .

@@ -1,0 +1,84 @@
+#  R1 -- flag an ALT result above three times the upper limit of normal.
+#
+#  The reason this rule needs a srul:FilterCondition at all: "above three times" compares two
+#  values the match pattern has bound, and no arrangement of triples can say that. A Basic
+#  Graph Pattern can require that a result HAS a value and HAS an upper limit; only an
+#  expression can relate the two.
+#
+#  The filter is strict. A result at exactly 3.0 x ULN (subject S004 in data.trig) is not
+#  flagged, and that boundary is the kind of thing a protocol states precisely and a rule
+#  must not blur. The literal-position variables ?value and ?uln are bound by L, which is
+#  what makes the filter legal: an unbound variable in a FILTER is not an error in SPARQL,
+#  it just silently drops every solution.
+#
+#  Mode Assert: the flag is ADDED beside the result, never in place of it. Strategy Once: the
+#  rule reads nothing it writes, so a second pass could derive nothing new.
+#
+#  srul:inGraph on L reads the raw extract; on R it sends the flag to the derived-facts graph.
+#  The raw extract stays exactly as it was loaded, and R2 reads the flags from the derived
+#  graph, so a flag raised last night is seen tonight and is not raised again.
+#
+#  I, and why it is not empty:
+#
+#      I     = { v:_Result }                         the flagged result is the matched one
+#      L \ I = (nothing is removed -- Assert only adds)
+#      R \ I = { v:_Result a lsx:ElevatedLiverEnzyme }
+#
+#  Expected on data.trig: three results flagged -- 1001 (S001), 1003 and 1004 (S003).
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix lsx:   <http://example.org/labsafety/ns/> .
+@prefix :      <http://example.org/labsafety/rules/> .
+
+@prefix v:     <http://example.org/labsafety/rules/var/> .
+:FlagElevatedALT
+    rdf:type srul:Rule ;
+    skos:prefLabel "Flag elevated ALT" ;
+    skos:definition """An ALT result above three times its upper limit of normal is flagged as an
+                       elevated liver enzyme.""" ;
+    srul:hasMatchPattern     :FlagElevatedALT_L ;
+    srul:hasConstructPattern :FlagElevatedALT_R ;
+    srul:hasFilterCondition  :AboveThreeTimesULN ;
+    srul:rewriteMode         srul:_RewriteMode_assert ;
+    srul:strategy            srul:Once .
+
+:FlagElevatedALT_L rdf:type spat:SparqlPattern ;
+    skos:prefLabel "match: an ALT result with a value and an upper limit of normal" ;
+    srul:inGraph <urn:sparqlrules:example:labsafety> .
+
+:FlagElevatedALT_R rdf:type spat:SparqlPattern ;
+    skos:prefLabel "construct: the result is an elevated liver enzyme" ;
+    srul:inGraph <urn:sparqlrules:example:labsafety:derived> .
+
+:AboveThreeTimesULN
+    rdf:type srul:FilterCondition ;
+    skos:prefLabel "value above three times the upper limit of normal" ;
+    srul:filterText "?value > 3 * ?uln" .
+
+v:_Result
+    rdf:type lsx:LabResult , spat:SparqlVariable ;
+    spat:variableText "?_Result" ;
+    skos:definition "The lab result under test. Bound by L." .
+
+:FlagElevatedALT_L {
+    v:_Result rdf:type lsx:LabResult ;
+             lsx:analyte lsx:ALT ;
+             lsx:value "?value"^^spat:var ;
+             lsx:upperLimitOfNormal "?uln"^^spat:var .
+}
+
+:FlagElevatedALT_R {
+    v:_Result rdf:type lsx:ElevatedLiverEnzyme .
+}
+
+# --- literal variables ---------------------------------------------------------
+# Each "?x"^^spat:var literal in a pattern is declared, so the compiler can tell a misspelt
+# variable from an intended one, and knows what datatype to give the value.
+v:value a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?value" ;
+    spat:requiresDatatype xsd:decimal .
+v:uln a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?uln" ;
+    spat:requiresDatatype xsd:decimal .

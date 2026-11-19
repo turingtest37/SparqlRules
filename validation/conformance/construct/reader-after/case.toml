@@ -1,0 +1,2 @@
+description = """A rule that reads a Construct rule's graph runs after it, whatever it reads there: A_Read looks for ex:old, which B_Build never writes, yet must not see the stale ex:old the refresh removes. Ordered by IRI alone it would run first and derive ex:wasOld."""
+features = ["construct", "assert", "inGraph", "order/derived"]

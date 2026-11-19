@@ -1,0 +1,40 @@
+#  The nightly lab-safety job, as a srul:RuleSet.
+#
+#  R2 reads what R1 writes, so the order is the whole point: in the wrong order R2 finds no
+#  flagged results and the job does nothing, quietly. A set states the order once, as data,
+#  instead of leaving it to whoever runs the rules.
+#
+#  Membership is reified -- each gist:OrderedMember carries gist:isMemberOf back to the set,
+#  gist:providesOrderFor out to the rule, and gist:sequence as its position -- so the same
+#  rule can sit at different positions in different sets, and one ORDER BY reads the order.
+#  Each membership has an IRI rather than a blank node, so loading this file twice does not
+#  silently add each rule a second time.
+#
+#  Strategy Once for the set: a single ordered pass reaches everything, because nothing R2
+#  writes feeds R1. A cascade where a later rule feeds an earlier one would need ToFixpoint
+#  here, which rule-level strategies alone cannot express.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix :      <http://example.org/labsafety/rules/> .
+
+:NightlyLabSafety
+    rdf:type srul:RuleSet ;
+    skos:prefLabel "Nightly lab safety" ;
+    skos:definition "Flag elevated ALT, then open a safety review for each affected subject." ;
+    srul:strategy srul:Once .
+
+:NightlyLabSafety_1
+    rdf:type gist:OrderedMember ;
+    gist:isMemberOf       :NightlyLabSafety ;
+    gist:isFirstMemberOf  :NightlyLabSafety ;
+    gist:providesOrderFor :FlagElevatedALT ;
+    gist:sequence         1 .
+
+:NightlyLabSafety_2
+    rdf:type gist:OrderedMember ;
+    gist:isMemberOf       :NightlyLabSafety ;
+    gist:providesOrderFor :OpenSafetyReview ;
+    gist:sequence         2 .

@@ -1,0 +1,2 @@
+description = """A rewrite deletes a triple whose literal is written in a form other than its canonical one ("01" for 1, "Z" for +00:00), on every backend, also where the runner applies the rewrite itself: here a ToFixpoint rule, whose change is counted."""
+features = ["rewrite", "ToFixpoint"]

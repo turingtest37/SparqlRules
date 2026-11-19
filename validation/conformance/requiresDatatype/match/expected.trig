@@ -1,0 +1,12 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:x1 ex:val "a" .
+d:x2 ex:val 5 .
+d:x3 ex:val "b"@en .
+d:x4 ex:val 2.5 .
+d:x5 ex:val 1.0E0 .
+d:x1 ex:copy "a" .

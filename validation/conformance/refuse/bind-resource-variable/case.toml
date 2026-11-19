@@ -1,0 +1,3 @@
+description = """A binding computes a value, so the variable it binds must be a spat:LiteralVariable; a computed IRI is what spat:iriTemplate is for."""
+features = ["assert", "refuse", "bindText"]
+expect_error = "which is not a spat:LiteralVariable"

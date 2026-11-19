@@ -1,0 +1,98 @@
+#  A rule that REMOVES facts, serialised as TriG.
+#
+#  The other two examples only add. This one migrates a modelling pattern: the gist ID
+#  structure -- a separate gist:ID node carrying the text -- is replaced by a flat
+#  ex:employeeNumber on the person, and the ID node is taken away.
+#
+#  That is what srul:_RewriteMode_rewrite is for, and it is the only mode where I matters. I is authored
+#  by repetition: `v:_P a gist:Person` appears in BOTH graphs, so it survives. Everything else
+#  in L is in L \ I and is deleted.
+#
+#      I     = { v:_P a gist:Person }                      preserved
+#      L \ I = { v:_P gist:isIdentifiedBy v:_I ,            deleted
+#                v:_I a gist:ID ,
+#                v:_I gist:containedText "?idText" }
+#      R \ I = { v:_P ex:employeeNumber "?idText" }        added
+#
+#  Note what would happen WITHOUT the repetition: `v:_P a gist:Person` would fall into L \ I
+#  and the rule would strip the person of their type on the way past. That is the whole
+#  reason the mode cannot be inferred from which triples happen to repeat.
+
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/hr/> .
+@prefix :      <http://example.org/rules/> .
+
+@prefix v:     <http://example.org/rules/var/> .
+#################################################################
+#    Default graph: the rule and its variables
+#################################################################
+
+:FlattenIdentifier
+    rdf:type srul:Rule ;
+    skos:prefLabel "Flatten identifier" ;
+    skos:definition """Replace a person's gist:ID structure with a flat ex:employeeNumber,
+                       removing the identifier node.""" ;
+    srul:hasMatchPattern     :FlattenIdentifier_L ;
+    srul:hasConstructPattern :FlattenIdentifier_R ;
+    # Rewrite: this one takes facts away. Compiles to DELETE { L \ I } INSERT { R \ I }.
+    srul:rewriteMode         srul:_RewriteMode_rewrite .
+
+:FlattenIdentifier_L rdf:type spat:SparqlPattern ;
+    skos:prefLabel "match: a Person identified by a gist:ID carrying text" .
+
+:FlattenIdentifier_R rdf:type spat:SparqlPattern ;
+    skos:prefLabel "construct: the same Person with a flat employee number" .
+
+# --- variables -------------------------------------------------------------
+
+v:_P rdf:type gist:Person , spat:SparqlVariable ;
+    spat:variableText "?_P" ;
+    skos:definition "The person. In I, because R repeats their type assertion." .
+
+v:_I rdf:type gist:ID , spat:SparqlVariable ;
+    spat:variableText "?_I" ;
+    skos:definition """The identifier node being removed. Appears only in L, so every
+                       triple mentioning it is deleted -- see the dangling note below.""" .
+
+#################################################################
+#    L -- what must be true
+#################################################################
+
+:FlattenIdentifier_L {
+    v:_P rdf:type gist:Person ;
+        gist:isIdentifiedBy v:_I .
+
+    v:_I rdf:type gist:ID ;
+        gist:containedText "?idText"^^spat:var .
+}
+
+#################################################################
+#    R -- what becomes true
+#################################################################
+
+:FlattenIdentifier_R {
+    # repeated from L on purpose: this is how a triple is placed in I and thereby preserved
+    v:_P rdf:type gist:Person ;
+        ex:employeeNumber "?idText"^^spat:var .
+}
+
+# Dangling note. v:_I loses every triple the pattern knows about and R never mentions it, so
+# anything OUTSIDE this pattern still pointing at that node is left referring to something
+# with no content. SPARQL Update is single-pushout and performs no dangling check; double-
+# pushout rewriting forbids exactly this. The compiler reports it rather than refusing,
+# because stripping a node is sometimes the intent and whether anything else references it
+# is a property of the data. A negative application condition would let the rule say "only
+# when nothing else refers to it" -- that vocabulary does not exist yet.
+
+# --- literal variables ---------------------------------------------------------
+# Each "?x"^^spat:var literal in a pattern is declared, so the compiler can tell a misspelt
+# variable from an intended one, and knows what datatype to give the value.
+v:idText a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?idText" ;
+    spat:requiresDatatype xsd:string .

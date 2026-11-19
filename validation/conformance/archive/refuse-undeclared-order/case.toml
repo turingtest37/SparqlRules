@@ -1,0 +1,4 @@
+description = """A rule in the base writes the graph being archived, so whether the copy is taken before or after it must be declared in a rule set; with none, it is refused."""
+features = ["archive", "construct", "refuse", "inGraph"]
+expect_error = "must be declared, in a srul:RuleSet"
+run_time = "2026-10-24T22:15:30Z"

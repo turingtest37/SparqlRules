@@ -1,0 +1,35 @@
+# mint/isMintedBy: A spat:MintingFunction's template is its namespace + localTemplate; a slot's value is percent-encoded, so the space becomes %20.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Pair a srul:Rule ;
+    skos:prefLabel "A pair node" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Pair_L ;
+    srul:hasConstructPattern :Pair_R .
+:Pair_L a spat:SparqlPattern .
+:Pair_L { v:l ex:left "?left"^^spat:var ; ex:right "?right"^^spat:var . }
+:Pair_R a spat:SparqlPattern .
+:Pair_R { v:pair a ex:Pair ; ex:from v:l . }
+v:l a spat:SparqlVariable ; spat:variableText "?l" .
+v:left a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?left" ;
+    spat:requiresDatatype xsd:string .
+v:right a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?right" ;
+    spat:requiresDatatype xsd:string .
+:_MintingFunction_Pair a spat:MintingFunction ;
+    spat:namespace "https://example.org/conformance/data/"^^xsd:anyURI ;
+    spat:localTemplate "_Pair_{left}:{right}" .
+v:pair a spat:SparqlVariable ; spat:variableText "?pair" ;
+    spat:isMintedBy :_MintingFunction_Pair ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "left" ; spat:hasSlotValue v:left ] ,
+                  [ a spat:TemplateSlot ; spat:slotName "right" ; spat:hasSlotValue v:right ] .

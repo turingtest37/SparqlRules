@@ -1,0 +1,2 @@
+description = """A negative condition may name a minted variable: it is tried after the mint, so the rule creates the node only if it is not there yet."""
+features = ["assert", "nac", "mint/iriTemplate"]

@@ -1,0 +1,28 @@
+# history/fixpoint-rounds: Each application of a ToFixpoint rule is its own record: closing a-b-c-d derives a-c and b-d in the first (record 1), a-d in the second (record 2), and nothing in the third, which writes no record.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Close a srul:Rule ;
+    skos:prefLabel "Close before transitively" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:ToFixpoint ;
+    srul:maxIterations 5 ;
+    srul:hasMatchPattern :Close_L ;
+    srul:hasConstructPattern :Close_R .
+:Close_L a spat:SparqlPattern .
+:Close_L { v:x ex:before v:y . v:y ex:before v:z . }
+:Close_R a spat:SparqlPattern .
+:Close_R { v:x ex:before v:z . }
+v:x a spat:SparqlVariable ; spat:variableText "?x" .
+v:y a spat:SparqlVariable ; spat:variableText "?y" .
+v:z a spat:SparqlVariable ; spat:variableText "?z" .

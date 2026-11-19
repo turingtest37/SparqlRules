@@ -1,0 +1,41 @@
+# construct/refuse-other-writer-runtime: A rule writing a graph variable is refused when the variable turns out, at run time, to be a Construct rule's graph.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Hire a srul:Rule ;
+    skos:prefLabel "Every person is on the staff" ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Hire_L ;
+    srul:hasConstructPattern :Hire_R .
+:Hire_L a spat:SparqlPattern ; srul:inGraph ex:people .
+:Hire_R a spat:SparqlPattern ; srul:inGraph ex:staff .
+
+:Hire_L { v:p a ex:Person ; ex:name "?n"^^spat:var . }
+:Hire_R { v:p a ex:Employee ; ex:label "?n"^^spat:var . }
+
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:string .
+
+:File a srul:Rule ;
+    skos:prefLabel "File each person in their folder" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :File_L ;
+    srul:hasConstructPattern :File_R .
+:File_L a spat:SparqlPattern ; srul:inGraph ex:people .
+:File_R a spat:SparqlPattern ; srul:inGraph v:folder .
+
+:File_L { v:p a ex:Person ; ex:folder v:folder . }
+:File_R { v:p ex:filed ex:Yes . }
+v:folder a spat:SparqlVariable ; spat:variableText "?folder" .

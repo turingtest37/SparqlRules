@@ -1,0 +1,39 @@
+# history/construct-two-writers: Two Construct rules share one output graph. Recorded, each adds what is new, and the graph's last writer removes what neither derived again: c, which only the second writer derives, is never removed and put back, and z, which neither derives, is removed once, by the second.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Seeing a srul:RuleSet ; srul:strategy srul:Once .
+:Seeing_1 a gist:OrderedMember ; gist:isMemberOf :Seeing ; gist:isFirstMemberOf :Seeing ;
+    gist:providesOrderFor :SeeItems ; gist:sequence 1 .
+:Seeing_2 a gist:OrderedMember ; gist:isMemberOf :Seeing ;
+    gist:providesOrderFor :SeeTools ; gist:sequence 2 .
+
+:SeeItems a srul:Rule ;
+    skos:prefLabel "Every item, seen" ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :SeeItems_L ;
+    srul:hasConstructPattern :Seen_R .
+:SeeTools a srul:Rule ;
+    skos:prefLabel "Every tool, seen" ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :SeeTools_L ;
+    srul:hasConstructPattern :Seen_R .
+:SeeItems_L a spat:SparqlPattern .
+:SeeItems_L { v:x a ex:Item . }
+:SeeTools_L a spat:SparqlPattern .
+:SeeTools_L { v:x a ex:Tool . }
+:Seen_R a spat:SparqlPattern ; srul:inGraph d:out .
+:Seen_R { v:x a ex:Seen . }
+v:x a spat:SparqlVariable ; spat:variableText "?x" .

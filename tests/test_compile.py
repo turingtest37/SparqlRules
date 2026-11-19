@@ -1,0 +1,270 @@
+"""What the compiler writes, for rule shapes the conformance suite does not pin down as text."""
+
+import textwrap
+from pathlib import Path
+
+import pytest
+from rdflib import Literal, URIRef
+
+from sparqlrules.backends import runnable
+from sparqlrules import RuleBase, RuleError, Runner
+
+ROOT_SUITE = Path(__file__).resolve().parent.parent / "validation" / "conformance"
+
+HEAD = """
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/t/> .
+@prefix v:     <https://example.org/t/var/> .
+@prefix :      <https://example.org/t/rules/> .
+v:t a spat:SparqlVariable ; spat:variableText "?t" .
+v:g a spat:SparqlVariable ; spat:variableText "?g" .
+"""
+
+REWRITE_IN_GRAPH = HEAD + """
+:Close a srul:Rule ; srul:rewriteMode srul:_RewriteMode_rewrite ;
+    srul:hasMatchPattern :Close_L ; srul:hasConstructPattern :Close_R .
+:Close_L a spat:SparqlPattern ; srul:inGraph ex:work .
+:Close_R a spat:SparqlPattern ; srul:inGraph ex:work .
+:Close_L { v:t ex:status ex:Open ; a ex:Task . }
+:Close_R { v:t ex:status ex:Closed ; a ex:Task . }
+"""
+
+
+def rules(tmp_path, text, **kw):
+    p = tmp_path / "rules.trig"
+    p.write_text(textwrap.dedent(text))
+    return RuleBase([p], output_prefixes=["rdf", "ex"], **kw)
+
+
+def test_rewrite_keeps_the_interface_and_its_graph(tmp_path):
+    rb = rules(tmp_path, REWRITE_IN_GRAPH)
+    text = rb.compile(rb.rules[0])
+    delete, insert = text.split("INSERT {")[0], text.split("INSERT {")[1].split("WHERE")[0]
+    assert "GRAPH ex:work" in delete and "?t ex:status ex:Open ." in delete
+    assert "a ex:Task" not in delete and "a ex:Task" not in insert      # the interface stays
+    assert "?t ex:status ex:Closed ." in insert
+
+
+@pytest.mark.parametrize("backend", runnable())
+def test_rewrite_runs_in_its_graph(tmp_path, backend):
+    rb = rules(tmp_path, REWRITE_IN_GRAPH)
+    run = Runner(rb, backend)
+    run.load("""@prefix ex: <https://example.org/t/> .
+        ex:work { ex:a a ex:Task ; ex:status ex:Open . }
+        ex:other { ex:b a ex:Task ; ex:status ex:Open . }""")
+    report = run.run(count=True)
+    ds = run.backend.dataset()
+    work = {(str(s), str(o)) for s, p, o in ds.graph(URIRef("https://example.org/t/work")) if str(p).endswith("status")}
+    other = {(str(s), str(o)) for s, p, o in ds.graph(URIRef("https://example.org/t/other")) if str(p).endswith("status")}
+    assert work == {("https://example.org/t/a", "https://example.org/t/Closed")}
+    assert other == {("https://example.org/t/b", "https://example.org/t/Open")}
+    assert report[0][1] == 2          # one triple deleted, one inserted
+
+
+def test_require_in_graph(tmp_path):
+    text = REWRITE_IN_GRAPH.replace(":Close_R a spat:SparqlPattern ; srul:inGraph ex:work .",
+                                    ":Close_R a spat:SparqlPattern .")
+    rules(tmp_path, text)                                    # fine by default
+    with pytest.raises(RuleError, match="no srul:inGraph"):
+        rules(tmp_path, text, require_in_graph=True)
+
+
+def test_allegrograph_pragma_only_in_its_dialect(tmp_path):
+    assert "franzOption" not in rules(tmp_path, REWRITE_IN_GRAPH).prologue()
+    assert "franzOption_clauseReorderer" in rules(tmp_path, REWRITE_IN_GRAPH, dialect="allegrograph").prologue()
+
+
+def test_misspelt_variable_is_refused(tmp_path):
+    with pytest.raises(RuleError, match="not a declared variable"):
+        rules(tmp_path, REWRITE_IN_GRAPH.replace(":Close_R { v:t ex:status", ":Close_R { v:tt ex:status"))
+
+
+ASSERT_TWO = HEAD + """
+:Copy a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :Copy_L ; srul:hasConstructPattern :Copy_R .
+:Copy_L a spat:SparqlPattern ; srul:inGraph ex:work .
+:Copy_R a spat:SparqlPattern ; srul:inGraph ex:done .
+:Copy_L { v:t a ex:Task ; ex:status ex:Open . }
+:Copy_R { v:t a ex:Task ; ex:status ex:Closed . }
+"""
+
+
+def test_jena_dialect_writes_a_plain_insert(tmp_path):
+    generic = rules(tmp_path, ASSERT_TWO)
+    jena = rules(tmp_path, ASSERT_TWO, dialect="jena")
+    assert "?__t" in generic.compile(generic.rules[0])          # unpivoted, one row per triple
+    text = jena.compile(jena.rules[0])
+    assert "?__" not in text and "NOT EXISTS" not in text and "DISTINCT" not in text
+    insert = text.split("WHERE")[0]
+    assert "GRAPH ex:done" in insert and "?t a ex:Task ." in insert and "?t ex:status ex:Closed ." in insert
+    assert jena.select(jena.rules[0]) == generic.select(generic.rules[0])    # the runner's query is the same
+
+
+def test_unknown_dialect_is_refused(tmp_path):
+    with pytest.raises(RuleError, match="unknown dialect"):
+        rules(tmp_path, ASSERT_TWO, dialect="Jena")
+
+
+@pytest.mark.parametrize("dialect", ["generic", "jena"])
+def test_assert_in_store_counts_only_new_triples(tmp_path, dialect):
+    """Both INSERT forms, run as updates in a store, add each triple once."""
+    from sparqlrules.backends.oxigraph import OxigraphBackend
+    rb = rules(tmp_path, ASSERT_TWO, dialect=dialect)
+    run = Runner(rb, OxigraphBackend(updates_in_store=True))
+    run.load("""@prefix ex: <https://example.org/t/> .
+        ex:work { ex:a a ex:Task ; ex:status ex:Open . ex:b a ex:Task ; ex:status ex:Open . }
+        ex:done { ex:a a ex:Task . }""")
+    assert run.run(count=True)[0][1] == 3                      # ex:a's type is there already
+    assert run.run(count=True)[0][1] == 0
+    done = run.backend.dataset().graph(URIRef("https://example.org/t/done"))
+    assert len(done) == 4
+
+
+MINT = HEAD + """
+v:id a spat:SparqlVariable , spat:LiteralVariable ; spat:variableText "?id" ;
+    spat:requiresDatatype xsd:string .
+v:n a spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:iriTemplate "https://example.org/t/n/{id}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "id" ; spat:hasSlotValue v:id ] .
+:Mint a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :Mint_L ; srul:hasConstructPattern :Mint_R .
+:Mint_L a spat:SparqlPattern .
+:Mint_R a spat:SparqlPattern .
+:Mint_L { v:t ex:id "?id"^^spat:var . }
+:Mint_R { v:t ex:node v:n . }
+"""
+
+
+def test_slot_value_is_named_by_has_slot_value(tmp_path):
+    rb = rules(tmp_path, MINT)
+    assert 'CONCAT("https://example.org/t/n/", ENCODE_FOR_URI(STR(?id)))' in rb.compile(rb.rules[0])
+    with pytest.raises(RuleError, match="spat:slotValue is not a property"):
+        rules(tmp_path, MINT.replace("spat:hasSlotValue", "spat:slotValue"))   # the old name
+
+
+def two_rules(write_scope: str, read_scope: str) -> str:
+    """:W writes ex:status, and :R reads it, each in the given srul:inGraph ("" for none). A
+    graph variable :W writes to is bound by its match."""
+    def scoped(pattern, scope):
+        return f"{pattern} a spat:SparqlPattern{' ; srul:inGraph ' + scope if scope else ''} ."
+    return HEAD + f"""
+:W a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :W_L ; srul:hasConstructPattern :W_R .
+{scoped(":W_L", "v:g" if write_scope == "v:g" else "ex:in")}
+{scoped(":W_R", write_scope)}
+:W_L {{ v:t a ex:Task . }}
+:W_R {{ v:t a ex:Task ; ex:status ex:Open . }}
+:R a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :R_L ; srul:hasConstructPattern :R_R .
+{scoped(":R_L", read_scope)}
+{scoped(":R_R", "ex:out")}
+:R_L {{ v:t ex:status ex:Open . }}
+:R_R {{ v:t ex:flag ex:Open . }}
+"""
+
+
+@pytest.mark.parametrize("write_scope, read_scope, feeds", [
+    ("ex:work", "ex:work", True),     # the same graph
+    ("ex:work", "ex:other", False),   # another graph, though the property is the same
+    ("", "", True),                   # both in the default graph
+    ("", "ex:work", False),           # the default graph is not a named graph
+    ("ex:work", "v:g", True),         # a graph variable can be any named graph
+    ("v:g", "ex:work", True),
+    ("", "v:g", False),               # but GRAPH ?g never matches the default graph
+    ("v:g", "", False),
+])
+def test_dependencies_follow_the_graphs(tmp_path, write_scope, read_scope, feeds):
+    rb = rules(tmp_path, two_rules(write_scope, read_scope))
+    edges = {(a.iri.split("/")[-1], b.iri.split("/")[-1]) for a, b in rb.dependency_edges()}
+    assert (("W", "R") in edges) == feeds
+    assert ("R", "W") not in edges
+
+
+@pytest.mark.parametrize("read_scope, feeds", [("ex:work", True), ("ex:other", False)])
+def test_a_rewrite_deletes_only_in_its_graph(tmp_path, read_scope, feeds):
+    """:Close deletes ex:status ex:Open in ex:work. A rule reading ex:status there must run after
+    it; one reading ex:status in another graph need not."""
+    text = REWRITE_IN_GRAPH + f"""
+:Read a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :Read_L ; srul:hasConstructPattern :Read_R .
+:Read_L a spat:SparqlPattern ; srul:inGraph {read_scope} .
+:Read_R a spat:SparqlPattern ; srul:inGraph ex:out .
+:Read_L {{ v:t ex:status ex:Open . }}
+:Read_R {{ v:t ex:wasOpen ex:Open . }}
+"""
+    rb = rules(tmp_path, text)
+    edges = {(a.iri.split("/")[-1], b.iri.split("/")[-1]) for a, b in rb.dependency_edges()}
+    assert (("Close", "Read") in edges) == feeds
+
+
+def test_what_a_template_could_mint():
+    from sparqlrules.rulebase import Minted, graphs_meet
+    base = Minted("https://x/_PlanBase:{id}")
+    assert base.could_be("https://x/_PlanBase:PHX5577G")
+    assert base.could_be("https://x/_PlanBase:PHX%20Gold")
+    assert not base.could_be("https://x/__master__")
+    assert not base.could_be("https://x/_PlanBase:clean:PHX")     # ENCODE_FOR_URI writes ':' as %3A
+    clean = Minted("https://x/_PlanBase:clean:{id}")
+    assert not base.overlaps(clean) and not clean.overlaps(base)
+    assert base.overlaps(Minted("https://x/_PlanBase:{other}"))
+    assert Minted("https://x/{a}-{b}").overlaps(Minted("https://x/{c}"))   # '-' can be in a slot
+    assert Minted("https://x/{a}").overlaps(Minted("https://x/{b}-{c}"))
+    assert not Minted("https://x/a/{s}").overlaps(Minted("https://x/b/{s}"))
+    assert graphs_meet(base, "*") and not graphs_meet(base, None)
+
+
+MINTED_GRAPHS = HEAD + """
+v:m a spat:SparqlVariable ; spat:variableText "?m" ;
+    spat:iriTemplate "https://example.org/t/m/{t}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "t" ; spat:hasSlotValue v:t ] .
+:W a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :W_L ; srul:hasConstructPattern :W_R .
+:W_L a spat:SparqlPattern ; srul:inGraph ex:in .
+:W_R a spat:SparqlPattern ; srul:inGraph v:m .
+:W_L { v:t a ex:Task . }
+:W_R { v:t a ex:Task ; ex:status ex:Open . }
+:R a srul:Rule ; srul:rewriteMode srul:{mode} ;
+    srul:hasMatchPattern :R_L ; srul:hasConstructPattern :R_R .
+:R_L a spat:SparqlPattern ; srul:inGraph {read} .
+:R_R a spat:SparqlPattern ; srul:inGraph ex:out .
+:R_L { v:t ex:status ex:Open . }
+:R_R { v:t ex:flag ex:Open . }
+"""
+
+
+@pytest.mark.parametrize("read, feeds", [
+    ("v:m", True),                                  # the graphs :W mints
+    ("v:g", True),                                  # any named graph
+    ("ex:work", False),                             # a constant the template cannot mint
+    ("<https://example.org/t/m/x>", True),          # one it can
+    ("ex:in", False),
+])
+def test_a_minted_graph_feeds_only_graphs_its_template_could_mint(tmp_path, read, feeds):
+    rb = rules(tmp_path, MINTED_GRAPHS.replace("{read}", read).replace("{mode}", "_RewriteMode_assert"))
+    edges = {(a.iri.split("/")[-1], b.iri.split("/")[-1]) for a, b in rb.dependency_edges()}
+    assert (("W", "R") in edges) == feeds
+    # :W writes ex:Task, which it reads, but only into graphs its template mints, never ex:in
+    assert ("R", "W") not in edges
+
+
+def test_a_minted_graph_is_read_with_a_check_and_written_without_one(tmp_path):
+    rb = rules(tmp_path, MINTED_GRAPHS.replace("{read}", "v:m").replace("{mode}", "_RewriteMode_assert"))
+    w, r = rb.rules
+    assert w.minted and not w.verified
+    assert r.verified and not r.minted
+    text = rb.compile(r)
+    assert 'FILTER(?m = IRI(CONCAT("https://example.org/t/m/", ENCODE_FOR_URI(STR(?t)))))' in text
+    assert "BIND(" not in text
+
+
+@pytest.mark.parametrize("read, guarded", [("v:m", False), ("v:g", True)])
+def test_the_runner_guards_a_construct_output_only_where_a_graph_could_reach_it(tmp_path, read, guarded):
+    """:R is a Construct rule writing ex:out. :W writes graphs minted under /m/, which can never
+    be ex:out, so it runs in the store; :R reads through ?g, which could be ex:out itself."""
+    rb = rules(tmp_path, MINTED_GRAPHS.replace("{read}", read).replace("{mode}", "_RewriteMode_construct"))
+    w, r = rb.rules
+    assert not rb.guarded(w)
+    assert rb.guarded(r) == guarded

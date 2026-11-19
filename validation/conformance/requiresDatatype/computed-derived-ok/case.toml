@@ -1,0 +1,2 @@
+description = """A computed value of a type derived from the required one is accepted: 6 + 4 is an xsd:integer, and ?r requires xsd:decimal."""
+features = ["assert", "requiresDatatype", "bindExpression", "fn/add"]

@@ -1,0 +1,31 @@
+# refuse/bind-resource-variable: A binding computes a value, so the variable it binds must be a spat:LiteralVariable; a computed IRI is what spat:iriTemplate is for.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Label a srul:Rule ;
+    skos:prefLabel "Label each person" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Label_L ;
+    srul:hasConstructPattern :Label_R ;
+    srul:hasBinding :Label_B .
+:Label_L a spat:SparqlPattern .
+:Label_L { v:p a ex:Person ; ex:name "?name"^^spat:var . }
+:Label_R a spat:SparqlPattern .
+:Label_R { v:p ex:page v:page . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:name a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?name" ;
+    spat:requiresDatatype xsd:string .
+
+:Label_B a srul:Binding ; srul:bindsVariable v:page ;
+    srul:bindText "IRI(CONCAT(\"https://example.org/conformance/data/page/\", ?name))" .
+v:page a spat:SparqlVariable ; spat:variableText "?page" .

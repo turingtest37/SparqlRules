@@ -1,0 +1,6 @@
+description = """A recorded assert: one record, numbered 1, whose added graph holds only what the store did not already hold (b was tagged before the run). The default graph is named srul:_Graph_default."""
+features = ["assert", "history"]
+run_time = "2026-11-05T12:00:00Z"
+
+[history]
+base = "urn:h:"

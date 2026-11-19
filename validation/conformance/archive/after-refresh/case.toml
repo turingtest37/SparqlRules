@@ -1,0 +1,3 @@
+description = """Placed after it, the same archiving rule keeps the new output instead: its position in the rule set is what it captures."""
+features = ["archive", "construct", "inGraph", "ruleSet/sequence"]
+run_time = "2026-10-24T22:15:30Z"

@@ -1,0 +1,30 @@
+# bindExpression/roundHalfAwayFromZero: Halves round away from zero: 2.5 -> 3 and -2.5 -> -3 (SPARQL's ROUND gives -2 for -2.5).
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Round a srul:Rule ;
+    skos:prefLabel "Round half away from zero" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Round_L ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:rounded ;
+        srul:bindExpression [ srul:function srul:_Function_roundHalfAwayFromZero ; srul:args ( v:value ) ] ] ;
+    srul:hasConstructPattern :Round_R .
+:Round_L a spat:SparqlPattern .
+:Round_L { v:h ex:value "?value"^^spat:var . }
+:Round_R a spat:SparqlPattern .
+:Round_R { v:h ex:rounded "?rounded"^^spat:var . }
+v:h a spat:SparqlVariable ; spat:variableText "?h" .
+v:value a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?value" ;
+    spat:requiresDatatype xsd:decimal .
+v:rounded a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?rounded" ;
+    spat:requiresDatatype xsd:decimal .

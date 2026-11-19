@@ -1,0 +1,4 @@
+description = """The archive's template has exactly one slot, {timestamp}, which the run fills; any other slot has nothing to fill it."""
+features = ["archive", "refuse"]
+expect_error = "must have exactly one slot"
+run_time = "2026-10-24T22:15:30Z"

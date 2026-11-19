@@ -1,0 +1,32 @@
+# refuse/fixpoint-set-aggregation: A srul:ToFixpoint rule set re-applies every member, so it cannot hold a rule that aggregates (a fold re-applied to its own output would count it again).
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Count a srul:Rule ;
+    skos:prefLabel "Count the people" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Count_L ;
+    srul:hasAggregation :Count_A ;
+    srul:hasConstructPattern :Count_R .
+:Count_L a spat:SparqlPattern .
+:Count_L { v:p a ex:Person . }
+:Count_A a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_count ;
+    srul:aggregatesVariable v:p ; srul:bindsVariable v:n .
+:Count_R a spat:SparqlPattern .
+:Count_R { ex:census ex:people "?n"^^spat:var . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:integer .
+:Set a srul:RuleSet ; skos:prefLabel "Census" ;
+    srul:strategy srul:ToFixpoint ; srul:maxIterations 3 .
+:Set_1 a gist:OrderedMember ; gist:isMemberOf :Set ; gist:providesOrderFor :Count ; gist:sequence 1 .

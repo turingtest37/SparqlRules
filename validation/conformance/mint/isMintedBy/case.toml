@@ -1,0 +1,2 @@
+description = """A spat:MintingFunction's template is its namespace + localTemplate; a slot's value is percent-encoded, so the space becomes %20."""
+features = ["assert", "mint/isMintedBy"]

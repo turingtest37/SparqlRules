@@ -1,0 +1,32 @@
+# order/derived-deletion: What a rewrite deletes is part of what it writes. A_Flag reads ex:hold, which B_Release deletes, so a derived order runs B_Release first and nothing is flagged; IRI order alone would run A_Flag first and flag the task.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:A_Flag a srul:Rule ;
+    skos:prefLabel "Flag held tasks" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :A_Flag_L ;
+    srul:hasConstructPattern :A_Flag_R .
+:A_Flag_L a spat:SparqlPattern .
+:A_Flag_L { v:t ex:hold ex:Yes . }
+:A_Flag_R a spat:SparqlPattern .
+:A_Flag_R { v:t ex:flagged ex:Yes . }
+:B_Release a srul:Rule ;
+    skos:prefLabel "Release held tasks" ;
+    srul:rewriteMode srul:_RewriteMode_rewrite ;
+    srul:hasMatchPattern :B_Release_L ;
+    srul:hasConstructPattern :B_Release_R .
+:B_Release_L a spat:SparqlPattern .
+:B_Release_L { v:t a ex:Task ; ex:hold ex:Yes . }
+:B_Release_R a spat:SparqlPattern .
+:B_Release_R { v:t a ex:Task ; ex:released ex:Yes . }
+v:t a spat:SparqlVariable ; spat:variableText "?t" .

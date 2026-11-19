@@ -1,0 +1,30 @@
+# requiresDatatype/nac-only: A literal variable bound only inside a negative condition has its datatype tested inside it: 'no integer age is recorded'. Bob's age is a string, so he is marked too. Tested outside the condition, where the variable is unbound, it would mark nobody.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:NeedsAge a srul:Rule ;
+    skos:prefLabel "Mark people with no integer age" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :NeedsAge_L ;
+    srul:hasConstructPattern :NeedsAge_R ;
+    srul:hasNegativeCondition :NeedsAge_N .
+:NeedsAge_L a spat:SparqlPattern .
+:NeedsAge_R a spat:SparqlPattern .
+
+:NeedsAge_L { v:p a ex:Person . }
+:NeedsAge_N a spat:SparqlPattern .
+:NeedsAge_N { v:p ex:age "?age"^^spat:var . }
+:NeedsAge_R { v:p ex:needsAge ex:Yes . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:age a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?age" ;
+    spat:requiresDatatype xsd:integer .

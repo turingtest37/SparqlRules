@@ -1,0 +1,50 @@
+# oneOf/predicate-order: A predicate variable with a spat:oneOf writes only the listed properties, so a derived order can use the list. B_Score writes ex:score, which A_Flag reads; C_Copy writes the ex:raw that B_Score reads. Taken as 'could write anything', B_Score would also feed C_Copy, and the three would form a cycle.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:A_Flag a srul:Rule ;
+    skos:prefLabel "Flag scored things" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :A_Flag_L ;
+    srul:hasConstructPattern :A_Flag_R .
+:A_Flag_L a spat:SparqlPattern .
+:A_Flag_R a spat:SparqlPattern .
+
+:B_Score a srul:Rule ;
+    skos:prefLabel "Score from the raw value" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :B_Score_L ;
+    srul:hasConstructPattern :B_Score_R .
+:B_Score_L a spat:SparqlPattern .
+:B_Score_R a spat:SparqlPattern .
+
+:C_Copy a srul:Rule ;
+    skos:prefLabel "Raw value from the label" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :C_Copy_L ;
+    srul:hasConstructPattern :C_Copy_R .
+:C_Copy_L a spat:SparqlPattern .
+:C_Copy_R a spat:SparqlPattern .
+
+:A_Flag_L { v:x ex:score "?v"^^spat:var . }
+:A_Flag_R { v:x ex:flagged ex:Yes . }
+:B_Score_L { v:x a ex:Thing ; ex:raw "?v"^^spat:var . }
+:B_Score_R { v:x v:p "?v"^^spat:var . }
+:C_Copy_L { v:x ex:label "?v"^^spat:var . }
+:C_Copy_R { v:x ex:raw "?v"^^spat:var . }
+v:x a spat:SparqlVariable ; spat:variableText "?x" .
+v:p a spat:SparqlVariable ; spat:variableText "?p" ; spat:oneOf ( ex:score ) .
+v:v a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?v" ;
+    spat:requiresDatatype xsd:string .

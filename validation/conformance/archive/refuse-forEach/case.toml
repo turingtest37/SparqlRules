@@ -1,0 +1,4 @@
+description = """An archiving rule copies its graph once per run; a srul:forEach set would copy it once per item, so it cannot hold one."""
+features = ["archive", "construct", "refuse", "forEach", "ruleSet/sequence"]
+expect_error = "cannot be a member of a srul:forEach set"
+run_time = "2026-10-24T22:15:30Z"

@@ -1,0 +1,3 @@
+description = """A Construct rule's graph holds its output and nothing else: an Assert rule writing it is refused."""
+features = ["construct", "assert", "refuse", "inGraph"]
+expect_error = "which holds only the output of Construct rule"

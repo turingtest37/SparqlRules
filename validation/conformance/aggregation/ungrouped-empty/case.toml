@@ -1,0 +1,2 @@
+description = """With nothing to group by and no match, there is no total: SPARQL alone would answer one row with a count of 0, and the vocabulary says a count is never zero."""
+features = ["assert", "aggregation", "agg/count"]

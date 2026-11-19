@@ -1,0 +1,2 @@
+description = """A literal variable requiring rdf:langString matches only language-tagged strings."""
+features = ["assert", "requiresDatatype"]

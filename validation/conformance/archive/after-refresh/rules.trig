@@ -1,0 +1,33 @@
+# archive/after-refresh: Placed after it, the same archiving rule keeps the new output instead: its position in the rule set is what it captures.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Keep a srul:ArchivingRule ;
+    skos:prefLabel "Keep a dated copy of the staff" ;
+    srul:archivesGraph ex:staff ;
+    srul:archiveIriTemplate "https://example.org/conformance/archive/staff/{timestamp}" .
+
+:Hire a srul:Rule ;
+    skos:prefLabel "Every person is on the staff" ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Hire_L ;
+    srul:hasConstructPattern :Hire_R .
+:Hire_L a spat:SparqlPattern ; srul:inGraph ex:people .
+:Hire_R a spat:SparqlPattern ; srul:inGraph ex:staff .
+:Hire_L { v:p a ex:Person . }
+:Hire_R { v:p a ex:Employee . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+
+:Nightly a srul:RuleSet ; skos:prefLabel "Nightly" .
+:Nightly_1 a gist:OrderedMember ; gist:isMemberOf :Nightly ; gist:providesOrderFor :Hire ; gist:sequence 1 .
+:Nightly_2 a gist:OrderedMember ; gist:isMemberOf :Nightly ; gist:providesOrderFor :Keep ; gist:sequence 2 .

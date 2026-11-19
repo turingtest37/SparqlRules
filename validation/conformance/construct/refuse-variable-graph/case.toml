@@ -1,0 +1,3 @@
+description = """The graph a Construct rule clears and refills must be known before it runs, so it must be a constant, not a graph variable."""
+features = ["construct", "refuse", "inGraph"]
+expect_error = "needs a srul:inGraph naming a constant graph"

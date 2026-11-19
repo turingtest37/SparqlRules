@@ -1,0 +1,94 @@
+# Changelog
+
+Every change to code, tests, vocabulary, examples, CI or dependencies has a line here (rule R-4 in
+[`specs/rules/dev-rules.md`](specs/rules/dev-rules.md)). The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are `A.B.C` as defined in rule R-6. Changes
+before this file was started (up to `514713f`) are in the git log.
+
+## [Unreleased]
+
+### Added
+- Development rules (`specs/rules/dev-rules.md`), the developer's requests verbatim, and a progress file.
+- Specifications of the current behaviour of every area (`specs/`, indexed in `specs/README.md`) and the
+  suspected bugs found while writing them, ranked for triage (`specs/FINDINGS.md`). Nothing was fixed.
+- `CHANGELOG.md`.
+- Agent hooks in `.claude/hooks/`: `git_guard.py` blocks a code commit without a changelog line, force-pushes,
+  pushes to `develop` and hand-made tags; `uncommitted_stop.py` blocks ending a turn once while files are
+  uncommitted. `.claude/settings.json` wires them and asks before any write to GitHub. Tests in
+  `tests/test_hooks.py`. The guard also counts files named in `git commit PATH`, force flags inside short-flag
+  clusters (`-uf`), `git push origin HEAD` from `develop`, a `cd` earlier in the command (variables expanded; unresolvable ones ignored), and ignores
+  heredoc bodies and separators inside quotes.
+- A read-only `reviewer` agent (`.claude/agents/reviewer.md`) for reviews before merge.
+- The usage skills `sparqlrules-add-rule` and `sparqlrules-update-deps` now live in `skills/`, versioned with
+  the code; `~/.claude/skills/` links to them. `sparqlrules-update-deps` merges into `develop` only when asked.
+- CI (`.github/workflows/ci.yml`): pytest and `verify.py` on Python 3.11 and 3.12 for pushes and pull
+  requests, with SparqlPatterns checked out beside it (same-named branch, else `develop`; needs the
+  `SPARQLPATTERNS_TOKEN` secret).
+- Release workflow (`.github/workflows/release.yml`, `.github/scripts/release_info.py`): a new
+  `## [vX.Y.Z] - title - date` heading on `develop` is tested, tagged and released with its changelog section.
+- `build/` is ignored; test reports go there.
+- A `sparqlrules-usage` skill (commands, Python API, backends, `sparqlrules.toml`, pitfalls) in `skills/`.
+- A `sparql-engines` knowledge skill (`.claude/skills/sparql-engines/`) with measured engine differences,
+  pitfalls, and offline copies of the SPARQL 1.1, SHACL, TriG, RDF 1.1, pyoxigraph, rdflib, pySHACL and Fuseki docs.
+- A test that `sparqlrules.__version__` equals `pyproject.toml`'s version.
+- The terms a run's history is written in (VOC-6): `gistr:RuleApplication` (a `gist:Event`),
+  `gistr:appliedRule` (a `gist:isBasedOn`), `gistr:addedGraph`, `gistr:removedGraph`, `gistr:targetGraph`,
+  `gistr:_Graph_default`, and the shape `gistrs:RuleApplicationShape` (SHP-4.23), with an example record and
+  its negative (`examples/example_history.trig`, `example_history_invalid.trig`) checked by `verify.py`.
+- A run's history (RUN-4): `Runner(rb, backend, history=History(base))` (also `run_graph` and `run_dataset`)
+  writes, with each application that changes the store and in the same request, a record of it: the rule,
+  its rule set, start and end, a `gist:sequence` continuing from the store's highest, and added and removed
+  graphs holding its exact net change. While recording every rule takes the SELECT path (also on Fuseki), a
+  Construct refresh is recorded as one net change instead of a clear, and an archive's copy is recorded. A
+  rule base that could read or write the history's graphs is refused. Construct output shared by several writers is refreshed
+  without churn: the last writer removes what none derived again (`history/construct-two-writers`).
+  A forEach pattern that could read the history is refused too (`history/refuse-forEach-graph-variable`),
+  as is an rdflib backend given a plain Graph; `undo` refuses a count below 1 and sends what it undid before
+  a refusal. The Fuseki blank-node refusal names the history.
+  Without a history nothing changes.
+- `gistr:Reversion` (a `gist:Event`, disjoint with `gistr:RuleApplication`) and `gistr:reverts`, for a
+  record that takes an earlier one's change back (VOC-6.8 to 6.10), with `gistrs:ReversionShape` (SHP-4.24);
+  the example history gains a reversion, and its negative two broken ones.
+- `gistr:HistoryRecord` (a `gist:Event`), the superclass of `gistr:RuleApplication` and `gistr:Reversion`, now the
+  domain of `gistr:addedGraph` and `gistr:removedGraph` and the range of `gistr:reverts` (VOC-6.3, VOC-6.11): with
+  `RuleApplication` as the domain, every reversion made the vocabulary and its log inconsistent under HermiT.
+  `verify.py` checks that no history property's domain or range excludes a kind of record (VOC-6.12).
+- `History.revert(backend, n)` takes record n back by writing its inverse as a new record, a `gistr:Reversion`, so the
+  history only grows; refused for a missing record, one already reverted, one under a later standing change to the
+  same quads, or a store changed outside any record (RUN-4.19 to 4.22). Readers count reversions as records.
+- Renamed `History.undo` to `History.rollback`, and its error messages with it (RUN-4.18; unreleased).
+- Reading and undoing a history: `History.latest`, `History.records` (`sparqlrules.Record`) and
+  `History.undo`, which takes back the latest records exactly and refuses if the store changed since
+  (RUN-4.16 to 4.18); `tests/test_history.py`. The `sparqlrules-usage` skill describes the history.
+- Conformance feature `history` and a `[history] base` key in `case.toml`; nine `history/*` cases, plus
+  `assert/copy-graph` (an unconstrained predicate variable) and `nac/nac-only-resource-variable`, which had
+  no case.
+
+### Changed
+- **The vocabularies move to namespaces of their own.** `gistr:` <https://w3id.org/semanticarts/ns/rules/gist/>
+  becomes `srul:` <https://w3id.org/sparqlrules/ns/> and `gistp:` <https://w3id.org/semanticarts/ns/patterns/gist/>
+  becomes `spat:` <https://w3id.org/sparqlpatterns/ns/>; the shapes' prefixes become `sruls:` and `spats:`. The
+  ontology IRIs move to `https://w3id.org/sparqlrules/ontology/SparqlRules{Definitions,Shapes}` and
+  `https://w3id.org/sparqlpatterns/ontology/SparqlPatterns{Definitions,Shapes}`, and SparqlPatterns' files are
+  now `ontologies/SparqlPatternsDefinitions.ttl` and `SparqlPatternsShapes.ttl`. The Python names follow:
+  `sparqlrules.SRUL` and `SPAT` (were `GISTR` and `GISTP`), `Vocab.srul_definitions` and `spat_definitions`, and
+  the `terms` check reports by prefix `srul`/`spat`. Compiled SPARQL is unchanged apart from the IRIs (every
+  example and conformance case compiled before and after, compared with the IRIs mapped back). The repositories
+  move to github.com/turingtest37. `tools/migrate_namespaces.py DIR` moves an app's rules, tests and golden files
+  (MIG-1, with tests: `.toml` prefix names, Python names, code in docs only, `--exclude` relative to DIR, line
+  endings kept). `sparqlrules` names a SparqlPatterns checkout from before the move instead of failing with a
+  traceback (LOC-4.17). The skills, specs and code comments no longer name an application or customer.
+- Licenses: Apache-2.0 for the software, CC BY 4.0 for the vocabulary and documentation (`LICENSE`,
+  `LICENSE-CC-BY-4.0`, `NOTICE`; `license` in `pyproject.toml`, `dcterms:license` on the ontologies).
+- Fixed (results change): on Fuseki, a rewrite the runner applies itself (counted, with a log or `count=True`, or any rule while a
+  history is kept) now deletes a literal stored in a non-canonical form (`"01"^^xsd:integer`, a `Z`
+  dateTime): results are read with `normalize=False`, as the store holds them (F-30, BE-3.5). This changes
+  results on Fuseki for such data; case `rewrite/non-canonical-literals`.
+- Every conformance comparison is recorded (`sparqlrules.conformance.REPORT`), and pytest writes them to
+  `build/reports/reference-comparisons.json` and `.md` (CONF-3.13 to CONF-3.15). Results and CLI output
+  are unchanged.
+- A backend's `apply` is now `delta` (the net change, read from the store) then `write` (that change,
+  written), both public (BE-1.16, BE-1.17), so a caller can see a change before it is made. Same results and
+  the same requests on every backend; tested in `tests/test_backends.py`.
+
+Version bump: A (the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals)

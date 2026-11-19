@@ -1,0 +1,2 @@
+description = """With no rule set, the vocabulary leaves the order open. An engine that derives it runs a rule after every rule whose output it reads, whatever their names."""
+features = ["assert", "bindText", "order/derived"]

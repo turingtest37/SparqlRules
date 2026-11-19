@@ -1,0 +1,2 @@
+description = """A spat:oneOf in a srul:forEach pattern restricts the items: only the debits are processed."""
+features = ["assert", "oneOf", "forEach", "ruleSet/sequence"]

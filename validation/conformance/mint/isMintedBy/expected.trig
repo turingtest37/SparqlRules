@@ -1,0 +1,6 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:l1 ex:left "A" ; ex:right "x y" .
+<https://example.org/conformance/data/_Pair_A:x%20y> a ex:Pair ; ex:from d:l1 .

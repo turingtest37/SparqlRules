@@ -1,0 +1,33 @@
+# oneOf/constrain-aggregation: A constraint applies before the fold: counting only euro orders gives c1 two, and c2, which has none, no total at all.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Euro a srul:Rule ;
+    skos:prefLabel "Count each customer's euro orders" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Euro_L ;
+    srul:hasConstructPattern :Euro_R ;
+    srul:hasAggregation :Euro_A .
+:Euro_L a spat:SparqlPattern .
+:Euro_R a spat:SparqlPattern .
+
+:Euro_L { v:o a ex:Order ; ex:customer v:c ; ex:currency v:cur . }
+:Euro_A a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_count ;
+    srul:aggregatesVariable v:o ; srul:bindsVariable v:n .
+:Euro_R { v:c ex:euroOrders "?n"^^spat:var . }
+v:cur a spat:SparqlVariable ; spat:variableText "?cur" ; spat:oneOf ( ex:EUR ) .
+
+v:o a spat:SparqlVariable ; spat:variableText "?o" .
+v:c a spat:SparqlVariable ; spat:variableText "?c" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:integer .

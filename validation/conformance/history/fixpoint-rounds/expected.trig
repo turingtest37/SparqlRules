@@ -1,0 +1,27 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+d:a ex:before d:b , d:c , d:d .
+d:b ex:before d:c , d:d .
+d:c ex:before d:d .
+<urn:h:log> {
+    <urn:h:1> a srul:RuleApplication ; gist:sequence 1 ; srul:appliedRule :Close ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ; gist:actualEndDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        srul:addedGraph <urn:h:1/added/1> .
+    <urn:h:1/added/1> srul:targetGraph srul:_Graph_default .
+    <urn:h:2> a srul:RuleApplication ; gist:sequence 2 ; srul:appliedRule :Close ;
+        gist:actualStartDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ; gist:actualEndDateTime "2026-11-05T12:00:00Z"^^xsd:dateTime ;
+        srul:addedGraph <urn:h:2/added/1> .
+    <urn:h:2/added/1> srul:targetGraph srul:_Graph_default .
+}
+<urn:h:1/added/1> { d:a ex:before d:c . d:b ex:before d:d . }
+<urn:h:2/added/1> { d:a ex:before d:d . }

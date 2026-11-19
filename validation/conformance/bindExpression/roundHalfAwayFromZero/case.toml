@@ -1,0 +1,2 @@
+description = """Halves round away from zero: 2.5 -> 3 and -2.5 -> -3 (SPARQL's ROUND gives -2 for -2.5)."""
+features = ["assert", "bindExpression", "fn/roundHalfAwayFromZero"]

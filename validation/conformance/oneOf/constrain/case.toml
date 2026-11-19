@@ -1,0 +1,2 @@
+description = """A spat:oneOf on a variable the match pattern binds constrains the match to the listed values: only the people in France or Germany are marked, not the one in the US."""
+features = ["assert", "oneOf"]

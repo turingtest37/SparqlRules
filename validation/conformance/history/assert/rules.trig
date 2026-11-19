@@ -1,0 +1,25 @@
+# history/assert: A recorded assert: one record, numbered 1, whose added graph holds only what the store did not already hold (b was tagged before the run). The default graph is named srul:_Graph_default.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Tag a srul:Rule ;
+    skos:prefLabel "Tag every item" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Tag_L ;
+    srul:hasConstructPattern :Tag_R .
+:Tag_L a spat:SparqlPattern .
+:Tag_L { v:x a ex:Item . }
+:Tag_R a spat:SparqlPattern .
+:Tag_R { v:x ex:status ex:Tagged . }
+v:x a spat:SparqlVariable ; spat:variableText "?x" .

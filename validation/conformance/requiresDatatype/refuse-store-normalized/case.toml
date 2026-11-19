@@ -1,0 +1,3 @@
+description = """xsd:int is refused as a required type: some stores report an xsd:int as xsd:integer, so the rule would match on one store and not another."""
+features = ["assert", "requiresDatatype", "refuse"]
+expect_error = "some stores report as its base type"

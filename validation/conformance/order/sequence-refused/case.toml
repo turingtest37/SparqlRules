@@ -1,0 +1,3 @@
+description = """An engine that checks a declared order against the dependencies refuses one that runs a rule before one whose output it reads."""
+features = ["assert", "ruleSet/sequence", "check/sequence-dependencies"]
+expect_error = "whose output it reads"

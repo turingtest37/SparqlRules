@@ -1,0 +1,3 @@
+description = """gist:precedesDirectly is deliberately unsupported: a rule set is ordered with gist:sequence."""
+features = ["assert", "refuse", "ruleSet/sequence"]
+expect_error = "gist:precedesDirectly is deliberately unsupported"

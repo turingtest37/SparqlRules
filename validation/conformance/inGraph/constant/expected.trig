@@ -1,0 +1,7 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+ex:people { d:alice a ex:Person ; ex:name "Alice" . }
+ex:other { d:bob a ex:Person ; ex:name "Bob" . }
+ex:labels { d:alice ex:label "Alice" . }

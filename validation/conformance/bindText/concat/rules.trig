@@ -1,0 +1,30 @@
+# bindText/concat: A srul:bindText expression binds a fresh variable from what L matched.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Greet a srul:Rule ;
+    skos:prefLabel "Greet each person" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Greet_L ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:greeting ;
+                     srul:bindText "CONCAT(\"Hello, \", ?name)" ] ;
+    srul:hasConstructPattern :Greet_R .
+:Greet_L a spat:SparqlPattern .
+:Greet_L { v:p a ex:Person ; ex:name "?name"^^spat:var . }
+:Greet_R a spat:SparqlPattern .
+:Greet_R { v:p ex:greeting "?greeting"^^spat:var . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:name a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?name" ;
+    spat:requiresDatatype xsd:string .
+v:greeting a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?greeting" ;
+    spat:requiresDatatype xsd:string .

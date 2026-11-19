@@ -1,0 +1,7 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:s1 ex:a 1 ; ex:b 2 ; ex:c 2 .
+d:s2 ex:a 3 ; ex:b 2 ; ex:c 5 .
+d:s3 ex:a 1 ; ex:b 3 ; ex:c 2 .

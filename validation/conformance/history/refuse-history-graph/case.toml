@@ -1,0 +1,7 @@
+description = """With a history, a rule that writes a graph inside the history's base is refused before anything runs."""
+features = ["assert", "inGraph", "refuse", "history"]
+expect_error = "which is inside the history"
+run_time = "2026-11-05T12:00:00Z"
+
+[history]
+base = "urn:h:"

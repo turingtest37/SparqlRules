@@ -1,0 +1,2 @@
+description = """A predicate variable with a spat:oneOf writes only the listed properties, so a derived order can use the list. B_Score writes ex:score, which A_Flag reads; C_Copy writes the ex:raw that B_Score reads. Taken as 'could write anything', B_Score would also feed C_Copy, and the three would form a cycle."""
+features = ["assert", "oneOf", "order/derived"]

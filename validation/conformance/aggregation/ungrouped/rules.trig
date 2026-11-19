@@ -1,0 +1,29 @@
+# aggregation/ungrouped: An aggregation with nothing to group by folds every match into one total.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Count a srul:Rule ;
+    skos:prefLabel "Count the orders" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Count_L ;
+    srul:hasAggregation :Count_A ;
+    srul:hasConstructPattern :Count_R .
+:Count_L a spat:SparqlPattern .
+:Count_L { v:o a ex:Order . }
+:Count_A a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_count ;
+    srul:aggregatesVariable v:o ; srul:bindsVariable v:n .
+:Count_R a spat:SparqlPattern .
+:Count_R { ex:shop ex:orderCount "?n"^^spat:var . }
+v:o a spat:SparqlVariable ; spat:variableText "?o" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:integer .

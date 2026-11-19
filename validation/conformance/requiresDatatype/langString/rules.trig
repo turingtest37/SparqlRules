@@ -1,0 +1,27 @@
+# requiresDatatype/langString: A literal variable requiring rdf:langString matches only language-tagged strings.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Copy a srul:Rule ;
+    skos:prefLabel "Copy the value" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Copy_L ;
+    srul:hasConstructPattern :Copy_R .
+:Copy_L a spat:SparqlPattern .
+:Copy_R a spat:SparqlPattern .
+
+:Copy_L { v:x ex:val "?v"^^spat:var . }
+:Copy_R { v:x ex:copy "?v"^^spat:var . }
+v:x a spat:SparqlVariable ; spat:variableText "?x" .
+v:v a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?v" ;
+    spat:requiresDatatype rdf:langString .

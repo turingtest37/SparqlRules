@@ -1,0 +1,26 @@
+# assert/copy-graph: A predicate variable no pattern constrains takes every property: the rule copies every triple of one named graph into another, literals and all, and leaves the source as it was.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Copy a srul:Rule ;
+    skos:prefLabel "Copy staging into working" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Copy_L ;
+    srul:hasConstructPattern :Copy_R .
+:Copy_L a spat:SparqlPattern ; srul:inGraph d:staging .
+:Copy_L { v:s v:p v:o . }
+:Copy_R a spat:SparqlPattern ; srul:inGraph d:working .
+:Copy_R { v:s v:p v:o . }
+v:s a spat:SparqlVariable ; spat:variableText "?s" .
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:o a spat:SparqlVariable ; spat:variableText "?o" .

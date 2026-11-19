@@ -1,0 +1,6 @@
+description = """A recorded archive: the copy and its two provenance triples are one record of the archiving rule, with the default graph (the provenance) first and the copy second."""
+features = ["archive", "history"]
+run_time = "2026-11-05T12:00:00Z"
+
+[history]
+base = "urn:h:"

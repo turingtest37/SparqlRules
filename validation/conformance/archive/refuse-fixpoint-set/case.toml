@@ -1,0 +1,4 @@
+description = """A srul:ToFixpoint set would copy the graph on every pass, so it cannot hold an archiving rule."""
+features = ["archive", "refuse", "ToFixpoint", "ruleSet/sequence"]
+expect_error = "would copy it on every pass"
+run_time = "2026-10-24T22:15:30Z"

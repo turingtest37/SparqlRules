@@ -1,0 +1,15 @@
+SparqlRules
+Copyright 2026 Doug Beeson
+
+The software in this repository (src/, tests/, tools/, validation/*.py, .github/ and .claude/hooks/)
+is licensed under the Apache License, Version 2.0; the full text is in LICENSE.
+
+The vocabulary and its documentation (ontologies/, examples/, queries/, validation/conformance/,
+documentation/, specs/ and skills/) are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0); the full text is in LICENSE-CC-BY-4.0.
+
+.claude/skills/sparql-engines/docs/ holds copies of third-party documentation (W3C
+recommendations, Apache Jena, rdflib, pyoxigraph, pySHACL), each under its own license.
+
+SparqlRules uses the SparqlPatterns vocabulary (https://github.com/turingtest37/SparqlPatterns)
+and gist (https://github.com/semanticarts/gist), both licensed under CC BY 4.0.

@@ -1,0 +1,10 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:o1 a ex:Order ; ex:line d:l1 , d:l2 , d:l3 .
+d:l1 ex:amount 5 .
+d:l2 ex:amount "x" .
+d:l3 ex:amount 7 .

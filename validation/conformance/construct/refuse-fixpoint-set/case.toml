@@ -1,0 +1,3 @@
+description = """A srul:ToFixpoint rule set would union a Construct rule's output over several passes, so it cannot hold one."""
+features = ["construct", "refuse", "ToFixpoint", "ruleSet/sequence"]
+expect_error = "a srul:ToFixpoint set would union"

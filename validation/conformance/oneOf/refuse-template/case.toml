@@ -1,0 +1,3 @@
+description = """A variable cannot be both enumerated and minted: one says its value is one of these, the other that it is computed."""
+features = ["assert", "oneOf", "refuse", "mint/iriTemplate"]
+expect_error = "carries both spat:oneOf and a template"

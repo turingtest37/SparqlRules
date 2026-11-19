@@ -1,0 +1,32 @@
+# filterText/reads-minted: A filter may read a minted variable: the mint is written before the filter that reads it. Only the item whose minted node is not the excluded one gets a node.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Node a srul:Rule ;
+    skos:prefLabel "A node for each item, except one" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Node_L ;
+    srul:hasFilterCondition :Node_F ;
+    srul:hasConstructPattern :Node_R .
+:Node_L a spat:SparqlPattern .
+:Node_L { v:i a ex:Item ; ex:code "?code"^^spat:var . }
+:Node_F a srul:FilterCondition ;
+    srul:filterText "?node != <https://example.org/conformance/data/node/B>" .
+:Node_R a spat:SparqlPattern .
+:Node_R { v:i ex:node v:node . }
+v:i a spat:SparqlVariable ; spat:variableText "?i" .
+v:code a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?code" ;
+    spat:requiresDatatype xsd:string .
+v:node a spat:SparqlVariable ; spat:variableText "?node" ;
+    spat:iriTemplate "https://example.org/conformance/data/node/{code}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "code" ; spat:hasSlotValue v:code ] .

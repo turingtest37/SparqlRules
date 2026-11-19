@@ -1,0 +1,71 @@
+#  Lab results from a small clinical trial, as a monitoring job would find them overnight.
+#
+#  ALT (alanine aminotransferase) above three times the upper limit of normal is the
+#  conventional first signal of drug-induced liver injury. Each subject below is here to
+#  exercise one edge of the rules in this directory:
+#
+#    S001  one ALT result at 4.05 x ULN                  flagged, and a review is opened
+#    S002  one ALT result at 2.4 x ULN                   below the threshold: nothing
+#    S003  two ALT results, both above 3 x ULN           both flagged, ONE review citing both
+#    S004  ALT at exactly 3.0 x ULN, and AST at 5 x ULN  neither: the test is strictly greater,
+#                                                        and AST is not the analyte the rule reads
+#
+#  The extract lives in one named graph and is never written to. What the rules derive goes to
+#  <urn:sparqlrules:example:labsafety:derived> (see srul:inGraph on each construct pattern), and the
+#  job reads both graphs through `source`.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix lsx:   <http://example.org/labsafety/ns/> .
+@prefix :      <http://example.org/labsafety/data/> .
+
+<urn:sparqlrules:example:labsafety> {
+
+    :_Subject_S001 rdf:type gist:Person ; gist:idText "S001" .
+    :_Subject_S002 rdf:type gist:Person ; gist:idText "S002" .
+    :_Subject_S003 rdf:type gist:Person ; gist:idText "S003" .
+    :_Subject_S004 rdf:type gist:Person ; gist:idText "S004" .
+
+    :_LabResult_1001 rdf:type lsx:LabResult ;
+        lsx:subject            :_Subject_S001 ;
+        lsx:analyte            lsx:ALT ;
+        lsx:value              162.0 ;
+        lsx:upperLimitOfNormal 40.0 ;
+        gist:atDateTime        "2026-03-02T09:15:00Z"^^xsd:dateTime .
+
+    :_LabResult_1002 rdf:type lsx:LabResult ;
+        lsx:subject            :_Subject_S002 ;
+        lsx:analyte            lsx:ALT ;
+        lsx:value              95.0 ;
+        lsx:upperLimitOfNormal 40.0 ;
+        gist:atDateTime        "2026-03-02T09:40:00Z"^^xsd:dateTime .
+
+    :_LabResult_1003 rdf:type lsx:LabResult ;
+        lsx:subject            :_Subject_S003 ;
+        lsx:analyte            lsx:ALT ;
+        lsx:value              130.0 ;
+        lsx:upperLimitOfNormal 40.0 ;
+        gist:atDateTime        "2026-03-02T10:05:00Z"^^xsd:dateTime .
+
+    :_LabResult_1004 rdf:type lsx:LabResult ;
+        lsx:subject            :_Subject_S003 ;
+        lsx:analyte            lsx:ALT ;
+        lsx:value              151.0 ;
+        lsx:upperLimitOfNormal 40.0 ;
+        gist:atDateTime        "2026-03-09T10:10:00Z"^^xsd:dateTime .
+
+    :_LabResult_1005 rdf:type lsx:LabResult ;
+        lsx:subject            :_Subject_S004 ;
+        lsx:analyte            lsx:ALT ;
+        lsx:value              120.0 ;
+        lsx:upperLimitOfNormal 40.0 ;
+        gist:atDateTime        "2026-03-02T11:20:00Z"^^xsd:dateTime .
+
+    :_LabResult_1006 rdf:type lsx:LabResult ;
+        lsx:subject            :_Subject_S004 ;
+        lsx:analyte            lsx:AST ;
+        lsx:value              200.0 ;
+        lsx:upperLimitOfNormal 40.0 ;
+        gist:atDateTime        "2026-03-02T11:20:00Z"^^xsd:dateTime .
+}

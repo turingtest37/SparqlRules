@@ -1,0 +1,2 @@
+description = """Two Construct rules may share one graph: it is emptied once, before the first of them, and holds the output of both."""
+features = ["construct", "inGraph"]

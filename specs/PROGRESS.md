@@ -1,0 +1,94 @@
+# Progress
+
+After any interruption, read this file and `git log --oneline -20` first (R-13).
+
+- **Branch:** `feature/history`, **stacked on `feature/agent-dev-rules`** (at `4c1fb26`, not yet merged into
+  `develop`), at the developer's choice (Q-3): the specs and rules this work follows exist only there. It merges
+  after that branch. Worked in a worktree at an application's `.deps/SparqlRules`. SparqlPatterns: untouched (no `spat:`
+  term changes), on `develop` `55c577e`.
+- **Task:** an opt-in history of every change a run makes (request Q-3, 2026-11-05): RUN-4, VOC-6.
+
+## Current: B-4, revert and rollback (feature/revert, stacked on feature/history), Q-6
+
+| # | Step | State |
+|---|---|---|
+| 1 | Specs: RUN-4.18 renamed, RUN-4.19 to 4.22, E7 to E10, VOC-6.8 to 6.10, SHP-4.24, Q-6 | done |
+| 2 | Vocabulary and shape; `verify.py`; example and negative | done |
+| 3 | `History.revert`, `rollback`; readers count reversions; tests | done: pytest 686 passed with Fuseki (mem); conformance 109 PASS on oxigraph, rdflib, fuseki; verify.py ALL PASS |
+| 4 | Skills (R-11); reviewer (R-10) | review 1: CHANGES REQUESTED (a reversion inconsistent with the change graphs' domain) → `srul:HistoryRecord`, verify check, HermiT consistent on the example; re-review: APPROVE (692 passed with Fuseki; verify ALL PASS; conformance 109 PASS; fuzzing against an independent model, no violations). Stopped at a reviewed branch, not merged (R-8). Open for the developer: the name `srul:HistoryRecord` (R-19) |
+
+## Steps (feature/history)
+
+| # | Step | State |
+|---|---|---|
+| 1 | Specs: RUN-4, VOC-6, BE-1.16/1.17, CONF-2.13, changed tags, Q-3, index, coverage | done |
+| 2 | Vocabulary terms and shape; `verify.py`; example and negative | done |
+| 3 | `delta`/`write` split in the backends (no change in behaviour) | done: pytest 349 passed, 8 skipped; with Fuseki 5.6.0 (mem) 557 passed |
+| 4 | `history.py` and the runner hooks; conformance feature `history`; first cases | done |
+| 5 | Construct, archive, refusals; the remaining cases | done: 106 cases PASS on oxigraph, rdflib and Fuseki 5.6.0 (mem); pytest 373 passed, 8 skipped |
+| 6 | Reading and undo; `tests/test_history.py`; the Fuseki test | done: pytest 414 passed, 8 skipped; with Fuseki (mem) 654 passed; conformance 106 PASS on oxigraph, rdflib, fuseki generic and jena; verify.py ALL CHECKS PASSED |
+| 7 | Skills (R-11), the sparql-engines skill (R-12); reviewer (R-10) | review 1: CHANGES REQUESTED (B1 forEach scope not checked; B2 Fuseki non-canonical literals, F-30) → fixed with 9 of 10 non-blocking; re-review: APPROVE (674 passed with Fuseki, verify ALL PASS, conformance 109 PASS on oxigraph, rdflib, fuseki generic and jena). Stopped at a reviewed branch: not merged (R-8). Open for the developer (R-19): the VOC-6 term names; whether a graph variable restricted by `spat:oneOf` may be recorded (today refused, so the `forEach/graphs` pattern cannot be) |
+
+Baseline on this branch, 2026-11-05: pytest 343 passed, 8 skipped.
+
+Verified facts (2026-11-05):
+- rdflib 7.6.0 rewrites an `xsd:dateTime` into `+00:00` form whenever it builds or parses a Literal; a term
+  written in `Z` form is then not equal to itself read back (rdflib backend; Fuseki 5.6.0 mem `DELETE DATA`).
+  The history writes rdflib's form (RUN-4.9). Recorded in the sparql-engines skill.
+
+Backlog (Q-4, Q-5, 2026-11-05): `specs/BACKLOG.md`, B-1 to B-4, not started. Decided (Q-5): B-1's RML
+approach, B-2's four decisions, B-4 option 2 (revert by a new record, undo kept as a rollback). B-2 would be
+`feature/rule-set-validity` and B-4 `feature/revert`, each stacked on this branch.
+
+## Earlier task: adopt the development rules (feature/agent-dev-rules)
+
+### Steps
+
+| # | Step | State |
+|---|---|---|
+| 1 | Rule file, request log, progress file | done |
+| 2 | `CHANGELOG.md` with `[Unreleased]` and the bump line | done |
+| 3 | Hooks (changelog guard, uncommitted-work stop) and `.claude/settings.json` permissions | done |
+| 4 | Reviewer agent `.claude/agents/reviewer.md` | done |
+| 5 | Usage skills moved into `skills/`, symlinked from `~/.claude/skills/`; new `sparqlrules-usage` | done; `sparqlrules-usage` to re-check against the CLI specs |
+| 6 | Knowledge skill `.claude/skills/sparql-engines/` with offline docs | done |
+| 7 | CI: `.github/workflows/ci.yml` and `release.yml` | done (not run on GitHub yet) |
+| 8 | Retrofit specs: vocabulary, compiler (rulebase, SPARQL generation), runtime, CLI, testing (six parallel agents) | done: 32 files, ~560 requirements |
+| 9 | `specs/README.md` index and `specs/FINDINGS.md` ranked | done: 6 high, 22 medium; top 4 high and F-6, F-13 reproduced by the lead |
+| 10 | Shared reference-comparison helper with a report (R-3) | done: CONF-3.13 to 3.15 |
+| 11 | `CLAUDE.md` summary of the rules | done |
+| 12 | Review by the reviewer agent; fix blocking findings | done: CHANGES REQUESTED (3 doc fixes) → fixed → APPROVE; its non-blocking guard findings fixed too |
+| 13 | Report to the developer | done |
+
+### Verified facts
+
+- Baseline on `develop` `514713f`, 2026-10-29: `pytest` 294 passed, 8 skipped (Fuseki cases, no
+  `$SPARQLRULES_FUSEKI_TEST`), 1511 warnings; `validation/verify.py` ALL CHECKS PASSED.
+- `pyproject.toml` version is `0.1.0`; no tags, no CHANGELOG, no CI existed before this branch.
+- `feature/compile-file` (`0399dcb`, adds `sparqlrules compile --file`) is not merged into `develop`, so its
+  feature is not in the retrofit specs of this branch.
+- Local git is 2.15.0 (no `git init -b`, no `git branch --show-current`); hook tests avoid both.
+
+- After the report change, 2026-10-29: pytest 327 passed, 8 skipped; 190 comparisons recorded, all PASS.
+
+- End state, 2026-10-29: pytest 343 passed, 8 skipped; `verify.py` ALL CHECKS PASSED; 190 reference
+  comparisons recorded, all PASS.
+
+### Next steps (not started; each needs the developer)
+
+1. Triage `specs/FINDINGS.md`. For each confirmed bug: a strict xfail test of the correct behaviour (R-3),
+   then the fix on its own branch.
+2. Make existing tests and conformance cases cite their requirement IDs (R-3); retrofit specs list them.
+3. Merge this branch into `develop` when the developer asks (R-8); until then the `~/.claude/skills`
+   symlinks dangle whenever another branch is checked out here.
+
+### Open items for the developer
+
+- Add the repository secret `SPARQLPATTERNS_TOKEN` (read access to SparqlPatterns contents; both repos are
+  private, checked 2026-10-29) so CI can check SparqlPatterns out. The workflows have not run on GitHub yet.
+- `gh` 2.103.3 installed at `/usr/local/bin/gh` on 2026-10-30 (checksum verified against the release's
+  `gh_2.103.3_checksums.txt`). Logged in as turingtest37 with a fine-grained token (checked 2026-10-30):
+  it reads code and branches of semanticarts/SparqlRules and SparqlPatterns, but not pull requests,
+  issues, Actions runs or commit statuses (HTTP 403) until those read permissions are added.
+
+- Adopting these rules in SparqlPatterns (deferred by the developer, 2026-10-29).

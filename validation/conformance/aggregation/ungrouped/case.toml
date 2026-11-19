@@ -1,0 +1,2 @@
+description = """An aggregation with nothing to group by folds every match into one total."""
+features = ["assert", "aggregation", "agg/count"]

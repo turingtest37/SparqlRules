@@ -1,0 +1,6 @@
+description = """An application that changes nothing writes no record, and no log graph at all: every item is already tagged."""
+features = ["assert", "history"]
+run_time = "2026-11-05T12:00:00Z"
+
+[history]
+base = "urn:h:"

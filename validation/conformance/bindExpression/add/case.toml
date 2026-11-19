@@ -1,0 +1,2 @@
+description = """srul:_Function_add takes two or more arguments: variables or constants."""
+features = ["assert", "bindExpression", "fn/add"]

@@ -1,0 +1,2 @@
+description = """A srul:filterText keeps only the matches it holds for."""
+features = ["assert", "filterText"]

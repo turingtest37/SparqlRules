@@ -1,0 +1,7 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:ann a ex:Person ; ex:name "Ann" ; ex:card <https://example.org/conformance/data/card/Ann> .
+d:bob a ex:Person ; ex:name "Bob" ; ex:card <https://example.org/conformance/data/card/Robert> .

@@ -1,0 +1,108 @@
+#  R2 -- open one safety review per subject with an elevated liver enzyme.
+#
+#  This rule reads what R1 writes: nothing is a lsx:ElevatedLiverEnzyme until R1 has run. Run
+#  alone against the raw data it matches nothing, which is exactly why the two belong in an
+#  ordered srul:RuleSet (lab-safety.trig) rather than being run by hand in the right order.
+#
+#  The review is MINTED: v:_Review is absent from L, and its IRI is built from the subject's
+#  identifier by spat:iriTemplate. Minting by subject rather than by result is what makes
+#  "one review per subject" hold -- S003's two elevated results both expand to the same IRI,
+#  so they produce one review that cites both, not two reviews.
+#
+#  The negative condition guards the mint. It names the minted variable itself, so it reads
+#  "no review for this subject exists yet", and it is what makes the nightly job safe to run
+#  every night: a subject already under review is left alone. The consequence is deliberate
+#  and worth knowing: a NEW elevated result for a subject already under review is not
+#  attached to the existing review by this rule. Attaching evidence to an open review is a
+#  different rule with a different guard.
+#
+#  The guard only works if tonight's job can SEE last night's reviews. That is why R writes
+#  into the derived-facts graph with srul:inGraph, and why the guard reads that same graph: a
+#  review written anywhere else would be invisible to it, and the subject would get a second
+#  review every night.
+#
+#  L is two patterns, joined on v:_Result, because the facts it needs live in two graphs: the
+#  flag R1 wrote is in the derived graph, and the result's subject is in the raw extract.
+#
+#  I = { v:_Result, v:_Subject }. Nothing is deleted.
+#
+#  Expected on data.trig after R1: two reviews -- S001 citing 1001, S003 citing 1003 and 1004.
+#  Expected on a second run of the set: nothing.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix lsx:   <http://example.org/labsafety/ns/> .
+@prefix :      <http://example.org/labsafety/rules/> .
+
+@prefix v:     <http://example.org/labsafety/rules/var/> .
+:OpenSafetyReview
+    rdf:type srul:Rule ;
+    skos:prefLabel "Open safety review" ;
+    skos:definition """A subject with an elevated liver enzyme gets a safety review, unless one is
+                       already open for them.""" ;
+    srul:hasMatchPattern      :OpenSafetyReview_Flagged , :OpenSafetyReview_L ;
+    srul:hasConstructPattern  :OpenSafetyReview_R ;
+    srul:hasNegativeCondition :OpenSafetyReview_NoReviewYet ;
+    srul:rewriteMode          srul:_RewriteMode_assert ;
+    srul:strategy             srul:Once .
+
+:OpenSafetyReview_Flagged     rdf:type spat:SparqlPattern ;
+    skos:prefLabel "match: a result R1 flagged as elevated" ;
+    srul:inGraph <urn:sparqlrules:example:labsafety:derived> .
+:OpenSafetyReview_L           rdf:type spat:SparqlPattern ;
+    skos:prefLabel "match: the subject the result belongs to" ;
+    srul:inGraph <urn:sparqlrules:example:labsafety> .
+:OpenSafetyReview_R           rdf:type spat:SparqlPattern ;
+    skos:prefLabel "construct: a review of the subject, citing the result" ;
+    srul:inGraph <urn:sparqlrules:example:labsafety:derived> .
+:OpenSafetyReview_NoReviewYet rdf:type spat:SparqlPattern ;
+    skos:prefLabel "guard: no review for this subject exists yet" ;
+    srul:inGraph <urn:sparqlrules:example:labsafety:derived> .
+
+v:_Result
+    rdf:type lsx:LabResult , spat:SparqlVariable ;
+    spat:variableText "?_Result" .
+
+v:_Subject
+    rdf:type gist:Person , spat:SparqlVariable ;
+    spat:variableText "?_Subject" .
+
+#  Declared, because a template slot names its value by IRI. Inside L it is still the literal
+#  "?subjectId"^^spat:var.
+v:_subjectId
+    rdf:type spat:LiteralVariable , spat:SparqlVariable ;
+    spat:variableText "?subjectId" ;
+    spat:requiresDatatype xsd:string ;
+    skos:definition "The subject's trial identifier. The controlled value the review IRI is minted from." .
+
+#  Minted. Absent from L; present in R and in the guard.
+v:_Review
+    rdf:type lsx:SafetyReview , spat:SparqlVariable ;
+    spat:variableText "?_Review" ;
+    spat:iriTemplate  "http://example.org/labsafety/data/review/{subject}" ;
+    spat:hasSlot [ rdf:type spat:TemplateSlot ;
+                    spat:slotName  "subject" ;
+                    spat:hasSlotValue v:_subjectId ] .
+
+:OpenSafetyReview_Flagged {
+    v:_Result rdf:type lsx:ElevatedLiverEnzyme .
+}
+
+:OpenSafetyReview_L {
+    v:_Result lsx:subject v:_Subject .
+    v:_Subject gist:idText "?subjectId"^^spat:var .
+}
+
+:OpenSafetyReview_R {
+    v:_Review rdf:type lsx:SafetyReview , gist:Task ;
+             lsx:reviews v:_Subject ;
+             lsx:triggeredBy v:_Result .
+}
+
+:OpenSafetyReview_NoReviewYet {
+    v:_Review rdf:type lsx:SafetyReview .
+}

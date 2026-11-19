@@ -1,0 +1,3 @@
+description = """A vocabulary property the engine does not implement is refused, not ignored: here srul:priority, which the vocabulary no longer defines."""
+features = ["assert", "refuse"]
+expect_error = "srul:priority is not a property"

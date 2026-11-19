@@ -1,0 +1,2 @@
+description = """A spat:oneOf variable read only by a negative condition is enumerated inside it: 'holds none of these roles'. Read as a generator outside it, ann (an Admin) would pass for Owner and be marked ordinary."""
+features = ["assert", "oneOf", "nac"]

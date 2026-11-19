@@ -1,0 +1,32 @@
+# requiresDatatype/forEach-items: The items of a srul:forEach set are restricted by their variables' datatypes: the transaction whose sequence number is a string is not an item.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Process a srul:Rule ;
+    skos:prefLabel "Process the transaction" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Process_L ;
+    srul:hasConstructPattern :Process_R .
+:Process_L a spat:SparqlPattern .
+:Process_R a spat:SparqlPattern .
+
+:Process_L { v:t a ex:Txn . }
+:Process_R { v:t ex:processed ex:Yes . }
+:Items a spat:SparqlPattern .
+:Items { v:t a ex:Txn ; ex:seq "?seq"^^spat:var . }
+:Set a srul:RuleSet ; skos:prefLabel "Transactions, in order" ;
+    srul:forEach :Items ; srul:orderBy ( v:seq ) .
+:Set_1 a gist:OrderedMember ; gist:isMemberOf :Set ; gist:providesOrderFor :Process ; gist:sequence 1 .
+v:t a spat:SparqlVariable ; spat:variableText "?t" .
+v:seq a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?seq" ;
+    spat:requiresDatatype xsd:integer .

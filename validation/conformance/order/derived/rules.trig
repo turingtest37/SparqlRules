@@ -1,0 +1,41 @@
+# order/derived: With no rule set, the vocabulary leaves the order open. An engine that derives it runs a rule after every rule whose output it reads, whatever their names.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:A_Shout a srul:Rule ;
+    skos:prefLabel "Shout the label" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :A_Shout_L ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:loud ; srul:bindText "UCASE(?label)" ] ;
+    srul:hasConstructPattern :A_Shout_R .
+:A_Shout_L a spat:SparqlPattern .
+:A_Shout_L { v:p ex:label "?label"^^spat:var . }
+:A_Shout_R a spat:SparqlPattern .
+:A_Shout_R { v:p ex:shout "?loud"^^spat:var . }
+:B_Label a srul:Rule ;
+    skos:prefLabel "Label with the name" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :B_Label_L ;
+    srul:hasConstructPattern :B_Label_R .
+:B_Label_L a spat:SparqlPattern .
+:B_Label_L { v:p a ex:Person ; ex:name "?name"^^spat:var . }
+:B_Label_R a spat:SparqlPattern .
+:B_Label_R { v:p ex:label "?name"^^spat:var . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:label a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?label" ;
+    spat:requiresDatatype xsd:string .
+v:loud a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?loud" ;
+    spat:requiresDatatype xsd:string .
+v:name a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?name" ;
+    spat:requiresDatatype xsd:string .

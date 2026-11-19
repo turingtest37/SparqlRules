@@ -1,0 +1,3 @@
+description = """A srul:forEach set runs its members once per item, which would clear a Construct rule's graph once per item, so it cannot hold one."""
+features = ["construct", "refuse", "forEach", "ruleSet/sequence"]
+expect_error = "cannot be a member of a srul:forEach set"

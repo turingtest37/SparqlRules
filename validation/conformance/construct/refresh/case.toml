@@ -1,0 +1,2 @@
+description = """A Construct rule's graph holds f(G) of the current input and nothing else: what an earlier run left there is gone after this one."""
+features = ["construct", "inGraph"]

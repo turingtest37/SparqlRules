@@ -1,0 +1,3 @@
+description = """A spat:oneOf member that does not have the variable's required datatype could never match."""
+features = ["assert", "oneOf", "requiresDatatype", "refuse"]
+expect_error = "could never match"

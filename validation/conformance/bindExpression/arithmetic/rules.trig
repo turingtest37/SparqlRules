@@ -1,0 +1,35 @@
+# bindExpression/arithmetic: Nested trees: ((x - y) * 3) / 2. Dividing integers gives a decimal.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Calc a srul:Rule ;
+    skos:prefLabel "((x - y) * 3) / 2" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Calc_L ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:calc ;
+                     srul:bindExpression [ srul:function srul:_Function_divide ; srul:args (
+        [ srul:function srul:_Function_multiply ; srul:args (
+            [ srul:function srul:_Function_subtract ; srul:args ( v:x v:y ) ] 3 ) ]
+        2 ) ] ] ;
+    srul:hasConstructPattern :Calc_R .
+:Calc_L a spat:SparqlPattern .
+:Calc_L { v:n ex:x "?x"^^spat:var ; ex:y "?y"^^spat:var . }
+v:n a spat:SparqlVariable ; spat:variableText "?n" .
+v:x a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?x" ;
+    spat:requiresDatatype xsd:integer .
+v:y a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?y" ;
+    spat:requiresDatatype xsd:integer .
+:Calc_R a spat:SparqlPattern .
+:Calc_R { v:n ex:calc "?calc"^^spat:var . }
+v:calc a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?calc" ;
+    spat:requiresDatatype xsd:decimal .

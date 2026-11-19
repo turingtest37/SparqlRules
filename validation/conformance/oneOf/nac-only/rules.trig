@@ -1,0 +1,29 @@
+# oneOf/nac-only: A spat:oneOf variable read only by a negative condition is enumerated inside it: 'holds none of these roles'. Read as a generator outside it, ann (an Admin) would pass for Owner and be marked ordinary.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Ordinary a srul:Rule ;
+    skos:prefLabel "Mark people with no privileged role" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Ordinary_L ;
+    srul:hasConstructPattern :Ordinary_R ;
+    srul:hasNegativeCondition :Ordinary_N .
+:Ordinary_L a spat:SparqlPattern .
+:Ordinary_R a spat:SparqlPattern .
+
+:Ordinary_L { v:p a ex:Person . }
+:Ordinary_N a spat:SparqlPattern .
+:Ordinary_N { v:p ex:holds v:role . }
+:Ordinary_R { v:p ex:ordinary ex:Yes . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:role a spat:SparqlVariable ; spat:variableText "?role" ; spat:oneOf ( ex:Admin ex:Owner ) .
