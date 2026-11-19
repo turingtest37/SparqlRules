@@ -3,7 +3,7 @@
 ID prefix `SRL-1.`. The developer's request is Q-7 (2026-11-13). This file specifies:
 - what the `srl` target (TGT-1) writes for a rule base;
 - what it refuses;
-- the check that the SPARQL-RL rule set means what the gistr rules mean.
+- the check that the SPARQL-RL rule set means what the srul: rules mean.
 
 It follows **SPARQL 1.2 RL, W3C Working Draft 12 November 2026** (`.claude/skills/sparql-engines/docs/
 w3c-sparql12-rl.html`, cited below as "SRL §n"). A later draft that changes anything used here is a
@@ -17,7 +17,7 @@ does three things:
 - it evaluates each stratum until nothing new is inferred;
 - it returns the *inference graph*: the new triples only, of one base graph (SRL §3.10).
 
-There are no named graphs and no deletion. A gistr rule base whose steps all add triples to the default
+There are no named graphs and no deletion. A srul: rule base whose steps all add triples to the default
 graph can be written as one SPARQL-RL rule set, and this file says how. For anything else, the target
 refuses the whole rule base and gives every reason (Q-7). The target is compile-only: no SPARQL-RL engine
 is available (read 2026-11-13: the draft names no implementations, and Jena 5.6.0 has none). The text is
@@ -163,13 +163,13 @@ therefore checked against expected text written by hand, not by running it (SRL-
       a closed dependency (SRL §4.4.1).
     - R1 = R2 and the edge open: R1 must be applied to a fixpoint (its own strategy or its rule set's is
       `srul:ToFixpoint`), else RB-6.135.
-  - **Why this gives SRL-1.2's meaning.** No rule reads a rule that runs after it, so gistr's order is a
+  - **Why this gives SRL-1.2's meaning.** No rule reads a rule that runs after it, so srul:'s order is a
     stratification:
     - every closed edge goes to a strictly earlier rule;
     - the only cycles are open self-loops.
 
     In both languages each rule then runs on the complete output of everything it reads. A self-loop runs
-    to its fixpoint in both, and a srul:ToFixpoint set's later passes add nothing. gistr's own order
+    to its fixpoint in both, and a srul:ToFixpoint set's later passes add nothing. srul:'s own order
     (RB-5) may differ from SPARQL-RL's dependencies, so this check is needed:
     - RB-5 compares predicate keys, so F-1 is missed (`?t a ?c` read, `?t a ex:C` written);
     - RB-5 resolves variable predicates against reference data.
