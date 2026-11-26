@@ -1,0 +1,3 @@
+description = """A Construct rule may read none of the graphs it writes, including its second construct pattern"s."""
+features = ["construct", "inGraph", "multiConstruct", "refuse"]
+expect_error = "the graph it writes"

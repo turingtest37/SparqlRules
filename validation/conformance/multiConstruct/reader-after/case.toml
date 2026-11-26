@@ -1,0 +1,2 @@
+description = """With no rule set, a rule that reads the graph another rule"s second construct pattern writes runs after it, whatever their names."""
+features = ["assert", "inGraph", "order/derived", "multiConstruct"]

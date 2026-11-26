@@ -1,0 +1,11 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+ex:teamA { d:ann a ex:Person , ex:Member . }
+ex:teamB { d:bob a ex:Person , ex:Member . }
+ex:roster {
+    d:ann a ex:Listed .
+    d:bob a ex:Listed .
+}

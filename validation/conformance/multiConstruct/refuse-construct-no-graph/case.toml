@@ -1,0 +1,3 @@
+description = """Under Construct every construct pattern needs a constant graph of its own: a second one with no srul:inGraph is refused."""
+features = ["construct", "inGraph", "multiConstruct", "refuse"]
+expect_error = "needs a srul:inGraph naming a constant graph"

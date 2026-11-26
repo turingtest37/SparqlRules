@@ -1,0 +1,29 @@
+# multiConstruct/graph-variable: One construct pattern writes the graph the match found the person in (a graph variable), the other a constant graph, from the same solution.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Enrol a srul:Rule ;
+    skos:prefLabel "Mark each person a member of their team, and list them" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Enrol_L ;
+    srul:hasConstructPattern :Enrol_Team , :Enrol_Roster .
+:Enrol_L a spat:SparqlPattern ; srul:inGraph v:g .
+:Enrol_Team a spat:SparqlPattern ; srul:inGraph v:g .
+:Enrol_Roster a spat:SparqlPattern ; srul:inGraph ex:roster .
+
+:Enrol_L { v:p a ex:Person . }
+:Enrol_Team { v:p a ex:Member . }
+:Enrol_Roster { v:p a ex:Listed . }
+
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:g a spat:SparqlVariable ; spat:variableText "?g" .

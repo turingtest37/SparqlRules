@@ -1,0 +1,40 @@
+# multiConstruct/refuse-other-writer: No other kind of rule may write a Construct rule's graph, through any of its construct patterns.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Staff a srul:Rule ;
+    skos:prefLabel "The staff list" ;
+    srul:rewriteMode srul:_RewriteMode_construct ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Staff_L ;
+    srul:hasConstructPattern :Staff_R .
+:Staff_L a spat:SparqlPattern ; srul:inGraph ex:people .
+:Staff_R a spat:SparqlPattern ; srul:inGraph ex:staff .
+:Staff_L { v:p a ex:Person . }
+:Staff_R { v:p a ex:Employee . }
+
+:Badge a srul:Rule ;
+    skos:prefLabel "Badges, and a staff entry" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Badge_L ;
+    srul:hasConstructPattern :Badge_R , :Badge_Staff .
+:Badge_L a spat:SparqlPattern ; srul:inGraph ex:people .
+:Badge_R a spat:SparqlPattern ; srul:inGraph ex:badges .
+:Badge_Staff a spat:SparqlPattern ; srul:inGraph ex:staff .
+:Badge_L { v:p a ex:Person ; ex:name "?n"^^spat:var . }
+:Badge_R { v:p ex:badge "?n"^^spat:var . }
+:Badge_Staff { v:p ex:hasBadge true . }
+
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:string .

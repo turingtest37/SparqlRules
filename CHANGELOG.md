@@ -69,7 +69,8 @@ before this file was started (up to `514713f`) are in the git log.
   rule clears every graph it writes. In the generic and allegrograph dialects an R in several graphs compiles to
   one INSERT whose unpivot gives each graph its own columns (EMIT-2.17); in jena, one `GRAPH` block per graph.
   `Rule.construct_patterns`, `RuleBase.construct_groups(r)`, `examples/example_multi_construct_rule.trig`, and
-  the conformance feature `multiConstruct`.
+  the conformance feature `multiConstruct` with 11 cases (`validation/conformance/multiConstruct/`), and
+  `tests/test_multi_construct.py`.
 
 ### Changed
 - A rule with two or more construct patterns now loads, where it was refused (RB-6.56 now reads `needs at least

@@ -172,7 +172,8 @@ base class `emit.Emitter`, the SPARQL writer.
 - **RB-1.21** [since vNEXT] `Rule.construct` is a read-only property: the rule's one construct
   pattern. For a rule with several it raises `RuleError` `{label}: has {n} construct patterns;
   read Rule.construct_patterns`. So code written for one R keeps working for every rule base it
-  could load before (R-7). The package itself reads only `construct_patterns`.
+  could load before (R-7). The package itself reads only `construct_patterns`. Tested by
+  `test_multi_construct_python_api`.
 
 ## Specifications
 

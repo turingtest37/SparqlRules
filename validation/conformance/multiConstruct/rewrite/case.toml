@@ -1,0 +1,2 @@
+description = """A rewrite with two construct patterns: I is taken per graph, so a match triple repeated in another graph"s construct pattern is added there, not preserved."""
+features = ["rewrite", "inGraph", "multiConstruct"]

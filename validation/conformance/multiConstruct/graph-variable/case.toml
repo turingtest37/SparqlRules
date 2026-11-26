@@ -1,0 +1,2 @@
+description = """One construct pattern writes the graph the match found the person in (a graph variable), the other a constant graph, from the same solution."""
+features = ["assert", "inGraph", "multiConstruct"]

@@ -130,7 +130,8 @@ if they had never happened: for a mistake nobody has read yet, and for tests.
   stays what RUN-3.2 says: the quads it produced that earlier writers of the graph in this run had
   not (all of them, for the first writer), not the net change. A Construct rule that writes several
   graphs (VOC-1.21) does this for each graph, with the quads it derives in that graph, and makes one
-  record of the whole change; its count is the sum over its graphs [changed vNEXT].
+  record of the whole change; its count is the sum over its graphs [changed vNEXT]
+  (`test_construct_two_graphs_under_a_history`).
 - **RUN-4.14** [since vNEXT] Archiving steps (RUN-3.6 changes). While recording, the copy is not
   an `ADD` in the store: the runner reads the source's quads and writes them into the target, with
   the two `prov:` triples, through one `write`, recorded as the archiving rule's application. The

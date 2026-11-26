@@ -1,0 +1,28 @@
+# multiConstruct/rewrite: A rewrite with two construct patterns: I is taken per graph, so a match triple repeated in another graph's construct pattern is added there, not preserved.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:File a srul:Rule ;
+    skos:prefLabel "File new messages, and copy them to the archive" ;
+    srul:rewriteMode srul:_RewriteMode_rewrite ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :File_L ;
+    srul:hasConstructPattern :File_Inbox , :File_Archive .
+:File_L a spat:SparqlPattern ; srul:inGraph ex:inbox .
+:File_Inbox a spat:SparqlPattern ; srul:inGraph ex:inbox .
+:File_Archive a spat:SparqlPattern ; srul:inGraph ex:archive .
+
+:File_L { v:m a ex:Message ; ex:status ex:new . }
+:File_Inbox { v:m a ex:Message ; ex:status ex:filed . }
+:File_Archive { v:m a ex:Message . }
+
+v:m a spat:SparqlVariable ; spat:variableText "?m" .

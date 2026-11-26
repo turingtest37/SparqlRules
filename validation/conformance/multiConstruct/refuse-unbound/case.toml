@@ -1,0 +1,3 @@
+description = """A variable in any construct pattern must be bound by the rule: the second pattern"s ?q is not."""
+features = ["assert", "inGraph", "multiConstruct", "refuse"]
+expect_error = "the construct pattern reads ?q, which nothing binds"

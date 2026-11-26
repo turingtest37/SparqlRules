@@ -1,0 +1,2 @@
+description = """A Construct rule with two construct patterns owns both graphs: each is cleared and holds only what this run writes into it."""
+features = ["construct", "inGraph", "multiConstruct"]

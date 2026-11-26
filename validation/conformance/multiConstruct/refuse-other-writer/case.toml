@@ -1,0 +1,3 @@
+description = """No other kind of rule may write a Construct rule"s graph, through any of its construct patterns."""
+features = ["assert", "construct", "inGraph", "multiConstruct", "refuse"]
+expect_error = "which holds only the output of Construct rule"

@@ -1,0 +1,40 @@
+# multiConstruct/reader-after: With no rule set, a rule that reads the graph another rule's second construct pattern writes runs after it, whatever their names.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:A_Report a srul:Rule ;
+    skos:prefLabel "Report everyone who has a badge" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :A_Report_L ;
+    srul:hasConstructPattern :A_Report_R .
+:A_Report_L a spat:SparqlPattern ; srul:inGraph ex:badges .
+:A_Report_R a spat:SparqlPattern ; srul:inGraph ex:report .
+:A_Report_L { v:p ex:badge "?n"^^spat:var . }
+:A_Report_R { v:p a ex:Badged . }
+
+:B_Hire a srul:Rule ;
+    skos:prefLabel "Every person is on the staff and has a badge" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :B_Hire_L ;
+    srul:hasConstructPattern :B_Hire_Staff , :B_Hire_Badge .
+:B_Hire_L a spat:SparqlPattern ; srul:inGraph ex:people .
+:B_Hire_Staff a spat:SparqlPattern ; srul:inGraph ex:staff .
+:B_Hire_Badge a spat:SparqlPattern ; srul:inGraph ex:badges .
+:B_Hire_L { v:p a ex:Person ; ex:name "?n"^^spat:var . }
+:B_Hire_Staff { v:p a ex:Employee . }
+:B_Hire_Badge { v:p ex:badge "?n"^^spat:var . }
+
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:string .
