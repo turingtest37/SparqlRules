@@ -7,7 +7,7 @@ could change the query around it, a declared order that runs a rule before one i
 
 What loads:
   * srul:_RewriteMode_assert and srul:_RewriteMode_rewrite rules, srul:Once or srul:ToFixpoint;
-  * match patterns, negative conditions and one construct pattern, each a named graph, each
+  * match patterns, negative conditions and construct patterns, each a named graph, each
     optionally in a srul:inGraph (a constant graph or a variable); without one, the default graph;
   * srul:Binding (srul:bindText or a srul:bindExpression tree), srul:FilterCondition (srul:filterText
     or a srul:filterExpression tree), srul:Aggregation;
@@ -149,7 +149,7 @@ class Rule:
     label: str
     match: list              # [Part]
     negatives: list          # [Part]
-    construct: Part
+    construct_patterns: list  # [Part], R: one or more, sorted by IRI (VOC-1.21)
     bindings: list           # [Binding], in dependency order once checked
     filters: list            # [Filter]
     aggregations: list       # [(function, folded variable IRI, bound variable IRI)]
@@ -170,9 +170,18 @@ class Rule:
     # when the rule runs, since nothing in SPARQL can refuse a value
     typed_outputs: dict = field(default_factory=dict)
     graph_reads: set = field(default_factory=set)   # constant graphs its patterns read, ANY, or Minted
-    clears: set = field(default_factory=set)        # the graph a Construct rule clears and fills
+    clears: set = field(default_factory=set)        # the graphs a Construct rule clears and fills
     reads: set = field(default_factory=set)
     writes: set = field(default_factory=set)
+
+    @property
+    def construct(self) -> Part:
+        """The rule's one construct pattern (RB-1.21): for code written before a rule could have
+        several. The package reads construct_patterns."""
+        if len(self.construct_patterns) != 1:
+            raise RuleError(f"{self.label}: has {len(self.construct_patterns)} construct patterns; "
+                            "read Rule.construct_patterns")
+        return self.construct_patterns[0]
 
     @property
     def rewrite(self) -> bool:
@@ -180,7 +189,7 @@ class Rule:
 
     @property
     def constructs(self) -> bool:
-        """Construct mode: R's graph holds f(G) alone, cleared and refilled on each run."""
+        """Construct mode: R's graphs hold f(G) alone, cleared and refilled on each run."""
         return self.mode == SRUL._RewriteMode_construct
 
     @property
@@ -322,7 +331,7 @@ class RuleBase(Emitter):
                             "write the same graph")
 
     def _may_write(self, r: Rule, g) -> bool:
-        scopes = [r.construct.scope]
+        scopes = [p.scope for p in r.construct_patterns]
         if r.rewrite:
             scopes += [s for s, _ in self.rewrite_templates(r)[0]]
         return any(s == g or (s is not None and self.is_var(s)) for s in scopes)
@@ -349,7 +358,7 @@ class RuleBase(Emitter):
 
     @property
     def uses_graphs(self) -> bool:
-        parts = [p for r in self.rules for p in (*r.match, *r.negatives, r.construct)]
+        parts = [p for r in self.rules for p in (*r.match, *r.negatives, *r.construct_patterns)]
         return any(p.scope is not None for p in parts) or bool(self.archives) or (
             self.for_each is not None and self.for_each.scope is not None)
 
@@ -641,7 +650,7 @@ class RuleBase(Emitter):
     def rule_vars(self, r: Rule) -> set:
         """Every variable the rule mentions."""
         used = set()
-        for part in (*r.match, *r.negatives, r.construct):
+        for part in (*r.match, *r.negatives, *r.construct_patterns):
             used |= self.part_vars(part)
         for b in r.bindings:
             used |= self.binding_reads(b) | {self.term(b.var)}
@@ -701,9 +710,9 @@ class RuleBase(Emitter):
         if len(modes) != 1 or modes[0] not in known:
             raise RuleError(f"{label}: needs exactly one srul:rewriteMode, one of srul:_RewriteMode_assert, "
                             f"_RewriteMode_rewrite and _RewriteMode_construct (found {modes or 'none'})")
-        constructs = list(m.objects(iri, SRUL.hasConstructPattern))
-        if len(constructs) != 1:
-            raise RuleError(f"{label}: needs exactly one srul:hasConstructPattern")
+        constructs = sorted(m.objects(iri, SRUL.hasConstructPattern))
+        if not constructs:
+            raise RuleError(f"{label}: needs at least one srul:hasConstructPattern")
         match = [self._part(p) for p in sorted(m.objects(iri, SRUL.hasMatchPattern))]
         if not match:
             raise RuleError(f"{label}: needs at least one srul:hasMatchPattern")
@@ -737,7 +746,7 @@ class RuleBase(Emitter):
             raise RuleError(f"{label}: a rule that aggregates must be applied srul:Once")
         return Rule(iri, label, match,
                     [self._part(p) for p in sorted(m.objects(iri, SRUL.hasNegativeCondition))],
-                    self._part(constructs[0]), binds, filters, aggs, modes[0], strategy, limit)
+                    [self._part(p) for p in constructs], binds, filters, aggs, modes[0], strategy, limit)
 
     def _load_for_each(self):
         rs, m = self.rule_set, self.meta
@@ -760,7 +769,7 @@ class RuleBase(Emitter):
     # -- checks -------------------------------------------------------------------------
 
     def _check(self, r: Rule):
-        for part in (*r.match, *r.negatives, r.construct):
+        for part in (*r.match, *r.negatives, *r.construct_patterns):
             for tr in part.triples:
                 for t in tr:
                     if isinstance(t, BNode):
@@ -853,7 +862,7 @@ class RuleBase(Emitter):
             if not reads <= visible:
                 raise RuleError(f"{r.label}: filter {f.iri} reads {', '.join(sorted(reads - visible))}, "
                                 "which nothing binds")
-        for t in sorted(self.part_vars(r.construct)):
+        for t in sorted(set().union(*(self.part_vars(p) for p in r.construct_patterns))):
             if t not in visible:
                 raise RuleError(f"{r.label}: the construct pattern reads {t}, which nothing binds"
                                 + (" after the aggregation folds it" if t in folded else ""))
@@ -868,7 +877,7 @@ class RuleBase(Emitter):
         if not self.enum_text:
             return
         nac = set().union(*(self.part_vars(n) for n in r.negatives)) if r.negatives else set()
-        other = self.part_vars(r.construct)
+        other = set().union(*(self.part_vars(p) for p in r.construct_patterns))
         for b in r.bindings:
             other |= self.binding_reads(b)
         for f in r.filters:
@@ -879,7 +888,7 @@ class RuleBase(Emitter):
         r.enum_constraints = enum & matched
         r.enum_generators = (enum & other) - matched
         r.enum_nac_only = (enum & nac) - matched - r.enum_generators
-        for part in (*r.match, *r.negatives, r.construct):
+        for part in (*r.match, *r.negatives, *r.construct_patterns):
             iri_only = {self.term(p) for _, p, _ in part.triples if self.is_var(p)}
             if part.scope is not None and self.is_var(part.scope):
                 iri_only.add(self.term(part.scope))
@@ -892,7 +901,7 @@ class RuleBase(Emitter):
     def _mint_candidates(self, r: Rule, bound: set) -> list:
         """The variables with a template that R or a negative condition use, in a triple or as
         their srul:inGraph, and nothing else binds: these the rule mints."""
-        parts = (r.construct, *r.negatives)
+        parts = (*r.construct_patterns, *r.negatives)
         out = {t for part in parts for tr in part.triples for t in tr if t in self.templates}
         out |= {part.scope for part in parts if part.scope in self.templates}
         return sorted((t for t in out if self.var_text[t] not in bound), key=str)
@@ -923,20 +932,21 @@ class RuleBase(Emitter):
             r.graph_reads = {self._graph(s) for s in scopes if s is not None}
             if not r.constructs:
                 continue
-            g = r.construct.scope
-            if g is None or self.is_var(g):
+            graphs = [p.scope for p in r.construct_patterns]
+            if any(g is None or self.is_var(g) for g in graphs):
                 raise RuleError(f"{r.label}: a Construct rule writes its own graph, which it clears and refills on "
                                 "each run, so its construct pattern needs a srul:inGraph naming a constant graph")
             if r.strategy != SRUL.Once:
                 raise RuleError(f"{r.label}: a Construct rule computes f(G) once; it cannot be srul:ToFixpoint")
-            if g in r.graph_reads:
-                raise RuleError(f"{r.label}: reads <{g}>, the graph it writes; f(G) is computed from its input")
-            r.clears = {g}
+            for g in graphs:
+                if g in r.graph_reads:
+                    raise RuleError(f"{r.label}: reads <{g}>, the graph it writes; f(G) is computed from its input")
+            r.clears = set(graphs)
         self.construct_outputs = {g: r for r in self.rules for g in r.clears}
         for r in self.rules:
             if r.constructs:
                 continue
-            written = [r.construct.scope]
+            written = [p.scope for p in r.construct_patterns]
             if r.rewrite:
                 written += [s for s, _ in self.rewrite_templates(r)[0]]
             for g in written:
@@ -1042,7 +1052,8 @@ class RuleBase(Emitter):
         outputs = set(self.construct_outputs)
         if not outputs:
             return False
-        if not r.constructs and self.is_var(r.construct.scope) and self.could_name(r.construct.scope, outputs):
+        if not r.constructs and any(self.is_var(p.scope) and self.could_name(p.scope, outputs)
+                                    for p in r.construct_patterns):
             return True
         return r.constructs and any(self.is_var(p.scope) and self.could_name(p.scope, r.clears)
                                     for p in r.match)
@@ -1052,7 +1063,7 @@ class RuleBase(Emitter):
         (rdf:type, class) pair, or ANY."""
         ctx = [t for part in (*r.match, *r.negatives) for t in part.triples]
         reads = {(self._graph(p.scope), k) for p in (*r.match, *r.negatives) for k in self._keys(p.triples, ctx)}
-        written = [(r.construct.scope, r.construct.triples)]
+        written = [(p.scope, p.triples) for p in r.construct_patterns]
         if r.rewrite:      # what a rewrite deletes is written too: a reader of it must not run first
             written += self.rewrite_templates(r)[0]
         writes = {(self._graph(scope), k) for scope, ts in written for k in self._keys(ts, ctx)}

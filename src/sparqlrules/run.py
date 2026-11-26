@@ -164,10 +164,10 @@ class Runner:
             if r.rewrite:                    # only when not counted: see in_store
                 be.update(text)
                 return 1
-            dest = self._destination(r, item)
-            before = be.count(dest) if exact else 0
+            dests = self._destinations(r, item)
+            before = sum(be.count(d) for d in dests) if exact else 0
             be.update(text)
-            return be.count(dest) - before if exact else 1
+            return sum(be.count(d) for d in dests) - before if exact else 1
         query, names = self._text(r, "select", item if inline else None, assume)
         rows = be.select(query, names, bindings, key=None if inline else (r.iri, "select"))
         if guarded:
@@ -175,7 +175,7 @@ class Runner:
         if r.rewrite:
             delete, insert = rb.rewrite_templates(r)
         else:
-            delete, insert = [], [(r.construct.scope, r.construct.triples)]
+            delete, insert = [], rb.construct_groups(r)
         gone, added = set(), set()
         for row in rows:
             sol = {**bindings, **row}
@@ -202,10 +202,14 @@ class Runner:
         # RUN-4.13: a Construct rule's output is refreshed as one net change, not a CLEAR. Each writer
         # adds what is new; the graph's last writer in the run removes what no writer derived again.
         # The count is what RUN-3.2 says: what this writer produced that earlier writers had not.
-        g = r.construct.scope
-        count = len(added - self._derived[g])
-        self._derived[g] |= added
-        stale = self._old[g] - self._derived[g] if self.rb.last_writer(g) is r else set()
+        # A rule that writes several graphs (VOC-1.21) does this for each, with what it derives there.
+        count, stale = 0, set()
+        for g in sorted(r.clears):
+            mine = {q for q in added if q[3] == g}
+            count += len(mine - self._derived[g])
+            self._derived[g] |= mine
+            if self.rb.last_writer(g) is r:
+                stale |= self._old[g] - self._derived[g]
         removed, inserted = be.delta(stale, added)
         self._write(r.iri, started, removed, inserted)
         return count
@@ -250,10 +254,11 @@ class Runner:
         outputs = rb.construct_outputs
         for row in rows:
             sol = {**bindings, **row}
-            g = self._instantiate(r.construct.scope, sol)
-            if g in outputs and not r.constructs:
-                raise RuleError(f"{r.label}: writes <{g}>, which holds only the output of Construct rule "
-                                f"{outputs[g].label}")
+            for part in r.construct_patterns if not r.constructs else ():
+                g = self._instantiate(part.scope, sol)
+                if g in outputs:
+                    raise RuleError(f"{r.label}: writes <{g}>, which holds only the output of Construct rule "
+                                    f"{outputs[g].label}")
             for p in r.match:
                 if r.constructs and p.scope is not None and rb.is_var(p.scope) and \
                         sol.get(rb.term(p.scope)) in r.clears:
@@ -271,16 +276,22 @@ class Runner:
             self._cache[key] = text
         return text
 
-    def _destination(self, r, item):
-        """The graph an assert rule writes, to count what it adds: its constant graph, the
-        default graph, the item's graph -- or, for a graph its own match binds, every graph."""
-        scope = r.construct.scope
-        if scope is None:
-            return None
-        if not self.rb.is_var(scope):
-            return str(scope)
-        name = self.rb.term(scope)
-        return str(item[name]) if item and name in item else ALL
+    def _destinations(self, r, item) -> list:
+        """The graphs an assert or Construct rule writes, to count what it adds (RUN-2.8): each
+        group's constant graph, the default graph, the item's graph -- or, for a graph its own
+        match binds, every graph, which is then counted alone."""
+        out = []
+        for scope, _ in self.rb.construct_groups(r):
+            if scope is None or not self.rb.is_var(scope):
+                d = None if scope is None else str(scope)
+            else:
+                name = self.rb.term(scope)
+                d = str(item[name]) if item and name in item else ALL
+            if d is ALL:
+                return [ALL]
+            if d not in out:
+                out.append(d)
+        return out
 
     def _instantiate(self, t, sol):
         if t is None:

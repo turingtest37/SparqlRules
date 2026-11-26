@@ -1,0 +1,77 @@
+# A rule whose R is several construct patterns, each written into its own graph.
+#
+# srul:inGraph scopes a whole pattern, so one pattern writes one graph. Writing a result into
+# two graphs therefore takes two construct patterns -- and R is their union: every solution of
+# L instantiates both, so what they share (here the minted shipment IRI) is the same node in
+# both graphs. The mirror image of example_multi_match_rule.trig, where L is several patterns.
+#
+# Here: an accepted order becomes a shipment for the warehouse and an invoice line for
+# accounts. Each team reads a graph of its own; both must name the same shipment, or the
+# invoice could not be traced to what was sent.
+#
+#     default graph          the Rule, its patterns' scopes, its variables
+#     named graph   _L       an accepted order                    (read in <.../orders>)
+#     named graph   _Ship    the shipment                         (written to <.../warehouse>)
+#     named graph   _Bill    the invoice line, for that shipment  (written to <.../accounts>)
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/orders/> .
+@prefix :      <http://example.org/rules/> .
+
+@prefix v:     <http://example.org/rules/var/> .
+:ShipAndBill
+    rdf:type srul:Rule ;
+    skos:prefLabel "Ship and bill an accepted order" ;
+    skos:definition """An accepted order is shipped by the warehouse and billed by accounts, and
+                       the invoice line names the shipment.""" ;
+    srul:hasMatchPattern     :ShipAndBill_L ;
+    srul:hasConstructPattern :ShipAndBill_Ship ,
+                            :ShipAndBill_Bill ;
+    srul:rewriteMode         srul:_RewriteMode_assert ;
+    srul:strategy            srul:Once .
+
+:ShipAndBill_L    rdf:type spat:SparqlPattern ;
+    srul:inGraph <http://example.org/orders/graph/orders> .
+:ShipAndBill_Ship rdf:type spat:SparqlPattern ;
+    srul:inGraph <http://example.org/orders/graph/warehouse> .
+:ShipAndBill_Bill rdf:type spat:SparqlPattern ;
+    srul:inGraph <http://example.org/orders/graph/accounts> .
+
+v:_Order    rdf:type gist:Contract , spat:SparqlVariable ; spat:variableText "?_Order" .
+v:_Customer rdf:type gist:Organization , spat:SparqlVariable ; spat:variableText "?_Customer" .
+
+# Minted from the order's number, where R uses it: one IRI per order, the same in both graphs.
+v:_Shipment rdf:type gist:Event , spat:SparqlVariable ;
+    spat:variableText "?_Shipment" ;
+    spat:iriTemplate "http://example.org/orders/data/_Shipment_{number}" ;
+    spat:hasSlot [ rdf:type spat:TemplateSlot ; spat:slotName "number" ; spat:hasSlotValue v:number ] .
+
+:ShipAndBill_L {
+    v:_Order rdf:type ex:Order ;
+        ex:status ex:_Status_accepted ;
+        ex:orderNumber "?number"^^spat:var ;
+        ex:amount "?amount"^^spat:var ;
+        ex:placedBy v:_Customer .
+}
+
+:ShipAndBill_Ship {
+    v:_Shipment rdf:type ex:Shipment ;
+        ex:fulfils v:_Order ;
+        ex:shipTo v:_Customer .
+}
+
+:ShipAndBill_Bill {
+    v:_Shipment ex:billedTo v:_Customer ;
+        ex:amountDue "?amount"^^spat:var .
+}
+
+# --- literal variables ---------------------------------------------------------
+v:number a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?number" ;
+    spat:requiresDatatype xsd:string .
+v:amount a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?amount" ;
+    spat:requiresDatatype xsd:decimal .

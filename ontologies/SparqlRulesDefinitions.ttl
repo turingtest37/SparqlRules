@@ -301,9 +301,17 @@ srul:hasBinding rdf:type owl:ObjectProperty ;
 srul:hasConstructPattern rdf:type owl:ObjectProperty ;
                          rdfs:domain srul:Rule ;
                          rdfs:range spat:SparqlPattern ;
-                         skos:definition "The pattern instantiated into the result graph: R in the rewrite span." ;
+                         skos:definition "A pattern instantiated into the result graph. One or more; R in the rewrite span is their union." ;
                          skos:prefLabel "has construct pattern" ;
-                         skos:scopeNote "A pattern carrying instructionText must not be used in this role. Free-text instruction is typically a FILTER or similar, which has no meaning in a construct template." .
+                         skos:scopeNote """
+                 Several construct patterns are one R: every solution of L instantiates every one,
+                 each into the graph its own srul:inGraph names, so a variable or a minted IRI has the
+                 same value in all of them. This is how one rule writes several graphs. Under
+                 _RewriteMode_construct every construct pattern names a constant graph of the rule's
+                 own. A pattern carrying instructionText must not be used in this role: free-text
+                 instruction is typically a FILTER or similar, which has no meaning in a construct
+                 template.
+                 """ .
 
 
 ###  https://w3id.org/sparqlrules/ns/hasFilterCondition

@@ -81,7 +81,7 @@ specified under `specs/compiler/`.
   Enforced: at least one, IRI-valued — SHP-4.3.
 - **VOC-1.9** `[since v0.1.0]` `srul:hasConstructPattern` (domain `srul:Rule`, range
   `spat:SparqlPattern`): one or more per rule [changed vNEXT: was exactly one; several are one R,
-  VOC-1.21, Q-9]; "the pattern instantiated into the result graph: R in the rewrite span". A
+  VOC-1.21, Q-9]; "A pattern instantiated into the result graph. One or more; R in the rewrite span is their union." A
   pattern carrying `spat:instructionText` must not be used as R. Enforced: at least one,
   IRI-valued — SHP-4.3, SHP-4.6. (The compiler refuses `spat:instructionText` on any node.)
 - **VOC-1.10** `[since v0.1.0]` `srul:hasNegativeCondition` (domain `srul:Rule`, range

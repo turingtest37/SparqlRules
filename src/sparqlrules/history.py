@@ -91,7 +91,7 @@ class History:
     def check(self, rb):
         """RUN-4.15: refuse a rule base that could read or write the history's graphs."""
         for r in rb.rules:
-            for part in (*r.match, *r.negatives, r.construct):
+            for part in (*r.match, *r.negatives, *r.construct_patterns):
                 g = rb._graph(part.scope)
                 if g is ANY:
                     raise RuleError(f"{r.label}: a graph variable with no template could name the history's "

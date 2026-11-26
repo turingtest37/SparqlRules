@@ -64,7 +64,19 @@ before this file was started (up to `514713f`) are in the git log.
   `assert/copy-graph` (an unconstrained predicate variable) and `nac/nac-only-resource-variable`, which had
   no case.
 
+- Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
+  its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct
+  rule clears every graph it writes. In the generic and allegrograph dialects an R in several graphs compiles to
+  one INSERT whose unpivot gives each graph its own columns (EMIT-2.17); in jena, one `GRAPH` block per graph.
+  `Rule.construct_patterns`, `RuleBase.construct_groups(r)`, `examples/example_multi_construct_rule.trig`, and
+  the conformance feature `multiConstruct`.
+
 ### Changed
+- A rule with two or more construct patterns now loads, where it was refused (RB-6.56 now reads `needs at least
+  one srul:hasConstructPattern`); `sruls:RuleShape` drops its `maxCount 1`, and `sruls:ConstructModeShape` checks
+  every construct pattern of a Construct rule, with the message `each of its construct patterns needs a
+  srul:inGraph naming that graph`. `Rule.construct` is now a property that raises for a rule with several.
+  A rule with one construct pattern compiles to the same text as before, in every dialect.
 - **The vocabularies move to namespaces of their own.** `gistr:` <https://w3id.org/semanticarts/ns/rules/gist/>
   becomes `srul:` <https://w3id.org/sparqlrules/ns/> and `gistp:` <https://w3id.org/semanticarts/ns/patterns/gist/>
   becomes `spat:` <https://w3id.org/sparqlpatterns/ns/>; the shapes' prefixes become `sruls:` and `spats:`. The
@@ -91,4 +103,4 @@ before this file was started (up to `514713f`) are in the git log.
   written), both public (BE-1.16, BE-1.17), so a caller can see a change before it is made. Same results and
   the same requests on every backend; tested in `tests/test_backends.py`.
 
-Version bump: A (the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals)
+Version bump: A (several construct patterns per rule, a B, rides on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals)

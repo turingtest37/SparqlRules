@@ -34,16 +34,18 @@ sruls:RuleShape
         sh:nodeKind sh:IRI ;
         sh:name "match pattern" ;
         # No maxCount: several match patterns are one L, their conjunction, each in its own
-        # srul:inGraph. Several construct patterns are not -- which R would be a guess.
+        # srul:inGraph.
         sh:message "A Rule must have at least one srul:hasMatchPattern (its L; several are a conjunction)." ;
     ] ;
 
     sh:property [
         sh:path srul:hasConstructPattern ;
-        sh:minCount 1 ; sh:maxCount 1 ;
+        # No maxCount either: several construct patterns are one R, their union. Every solution
+        # of L instantiates all of them, each into its own srul:inGraph.
+        sh:minCount 1 ;
         sh:nodeKind sh:IRI ;
         sh:name "construct pattern" ;
-        sh:message "A Rule must have exactly one srul:hasConstructPattern (its R)." ;
+        sh:message "A Rule must have at least one srul:hasConstructPattern (its R; several are one R, written together)." ;
     ] ;
 
     # Zero or more, unlike the two patterns above. Each compiles to its own
@@ -93,17 +95,21 @@ sruls:RuleShape
 
 
 # A Construct rule's result is f(G) alone, kept in a graph of its own that a runner clears and
-# fills again on each run. So R must name that graph, and the rule is applied once: f(G) is
-# not iterated. Whether the graph is a constant rather than a graph variable, and that no other
+# fills again on each run. So R must name that graph -- every construct pattern, when there are
+# several -- and the rule is applied once: f(G) is not iterated. Whether the graph is a constant rather than a graph variable, and that no other
 # rule writes it, needs a lookup and every rule at once; both are left to the compiler.
 sruls:ConstructModeShape
     rdf:type sh:NodeShape ;
     sh:targetClass srul:Rule ;
     sh:or (
         [ sh:not [ sh:path srul:rewriteMode ; sh:hasValue srul:_RewriteMode_construct ] ]
-        [ sh:path ( srul:hasConstructPattern srul:inGraph ) ; sh:minCount 1 ; sh:nodeKind sh:IRI ]
+        [ sh:property [
+            sh:path srul:hasConstructPattern ;
+            sh:minCount 1 ;
+            sh:node [ sh:property [ sh:path srul:inGraph ; sh:minCount 1 ; sh:nodeKind sh:IRI ] ] ;
+        ] ]
     ) ;
-    sh:message "A srul:_RewriteMode_construct rule writes its own graph, which a runner clears and fills again on each run: its construct pattern needs a srul:inGraph naming that graph." .
+    sh:message "A srul:_RewriteMode_construct rule writes its own graph, which a runner clears and fills again on each run: each of its construct patterns needs a srul:inGraph naming that graph." .
 
 sruls:ConstructOnceShape
     rdf:type sh:NodeShape ;

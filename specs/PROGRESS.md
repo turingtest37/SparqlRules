@@ -12,8 +12,8 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 | # | Step | State |
 |---|---|---|
 | 1 | Specs: VOC-1.21, EMIT-2.16, EMIT-2.17, RB-1.21; changed tags; Q-9; CONF-2.5 | done |
-| 2 | Vocabulary shape, definition; `verify.py`; example and negative | |
-| 3 | Compiler and runner: `construct_patterns`, groups, generic INSERT, Construct outputs, history | |
+| 2 | Vocabulary shape, definition; `verify.py`; example and negative | done: verify.py ALL CHECKS PASSED |
+| 3 | Compiler and runner: `construct_patterns`, groups, generic INSERT, Construct outputs, history | done: pytest 458 passed, 8 skipped (no Fuseki); every example and conformance rule compiles to the same text as on develop, in all three dialects (compile, select, construct, listing) |
 | 4 | Conformance feature `multiConstruct` and cases; pytest | |
 | 5 | Skills (R-11), sparql-engines skill (R-12); changelog; reviewer (R-10) | |
 

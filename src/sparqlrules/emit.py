@@ -249,7 +249,7 @@ class Emitter:
             inner_vars |= self.part_vars(part)
         inner_nacs = [n for n in r.negatives if self.part_vars(n) <= inner_vars]
         outer_nacs = [n for n in r.negatives if n not in inner_nacs]
-        used = self.part_vars(r.construct)
+        used = set().union(*(self.part_vars(p) for p in r.construct_patterns))
         for b in r.bindings:
             used |= self.binding_reads(b)
         for f in r.filters:
@@ -296,7 +296,7 @@ class Emitter:
         the same graph."""
         def keyed(parts):
             return [(p.scope, t) for p in parts for t in p.triples]
-        left, right = keyed(r.match), keyed([r.construct])
+        left, right = keyed(r.match), keyed(r.construct_patterns)
         interface = set(left) & set(right)
 
         def grouped(rows):
@@ -307,6 +307,14 @@ class Emitter:
             return list(out.items())
         return grouped(left), grouped(right)
 
+    def construct_groups(self, r) -> list:
+        """R as [(scope, [triples])]: the construct patterns in IRI order, grouped by graph in
+        first-seen order (EMIT-2.16). One construct pattern is one group."""
+        out = {}
+        for part in r.construct_patterns:
+            out.setdefault(part.scope, []).extend(part.triples)
+        return list(out.items())
+
     def compile(self, r, item: dict | None = None, prologue: bool = True,
                 assume: set | None = None, fanout: dict | None = None) -> str:
         """The rule as one SPARQL update (see the module's docstring)."""
@@ -314,13 +322,16 @@ class Emitter:
         lines = self._where(r, item, self._assume(item, assume), fanout)
         strategy = "once" if r.strategy == SRUL.Once else f"to a fixpoint, at most {r.max_iterations} times"
         head = f"# {r.label}\n# <{r.iri}>  ({r.mode_name.lower()}, {strategy})\n"
-        if r.constructs:
-            head += (f"# Construct: <{r.construct.scope}> holds this output alone; a runner clears it once per "
+        if r.constructs and len(r.clears) == 1:
+            head += (f"# Construct: <{next(iter(r.clears))}> holds this output alone; a runner clears it once per "
                      "run, before its first writer (see the listing)\n")
+        elif r.constructs:
+            head += (f"# Construct: {', '.join(f'<{g}>' for g in sorted(r.clears))} hold this output alone; a runner "
+                     "clears each once per run, before its first writer (see the listing)\n")
         for v, dt in sorted(r.typed_outputs.items()):
             head += (f"# The runner refuses a computed {v} that is not a {self._q_any(dt)}; a store running "
                      "this text alone does not check it\n")
-        body = self._rewrite(r, lines) if r.rewrite else self._insert(r.construct, lines)
+        body = self._rewrite(r, lines) if r.rewrite else self._insert(self.construct_groups(r), lines)
         return head + (self.prologue() if prologue else "") + body
 
     def select(self, r, item: dict | None = None, assume: set | None = None,
@@ -334,7 +345,7 @@ class Emitter:
             delete, insert = self.rewrite_templates(r)
             parts = [(s, ts) for s, ts in (*delete, *insert)]
         else:
-            parts = [(r.construct.scope, r.construct.triples)]
+            parts = self.construct_groups(r)
         proj = set()
         for scope, ts in parts:
             proj |= {self.term(x) for t in ts for x in t if self.is_var(x)}
@@ -352,7 +363,7 @@ class Emitter:
         a rule's effect off a graph, e.g. to split a result into what each rule produced."""
         item = self.normalize_item(item) if item else {}
         lines = self._where(r, item, self._assume(item, None), None)
-        groups = self.rewrite_templates(r)[1] if r.rewrite else [(r.construct.scope, r.construct.triples)]
+        groups = self.rewrite_templates(r)[1] if r.rewrite else self.construct_groups(r)
         tmpl = "\n".join(self._wrap(s, [self.triple_text(t) for t in ts], "  ") for s, ts in groups)
         body = "\n".join(lines)
         return f"{self.prologue()}CONSTRUCT {{\n{tmpl}\n}}\nWHERE {{\n{body}\n}}\n"
@@ -366,8 +377,9 @@ class Emitter:
         return (f"DELETE {{\n{block(delete)}\n}}\nINSERT {{\n{block(insert)}\n}}\n"
                 f"WHERE {{\n{body}\n}}")
 
-    def _insert(self, construct, lines: list) -> str:
-        """INSERT the construct from the distinct solutions of lines, skipping triples already there.
+    def _insert(self, groups: list, lines: list) -> str:
+        """INSERT R, as its groups [(scope, [triples])], from the distinct solutions of lines,
+        skipping triples already there.
 
         Jena keeps a set of quads, so inserting a triple that is there changes nothing, and the
         jena dialect writes the plain INSERT { R } WHERE { ... }. The general form costs Jena
@@ -376,20 +388,24 @@ class Emitter:
         whole match once per construct triple."""
         if self.dialect == "jena":
             body = "\n".join(lines)
-            return f"INSERT {{\n{self.group(construct, '  ')}\n}}\nWHERE {{\n{body}\n}}"
-        scope = construct.scope
+            tmpl = "\n".join(self._wrap(s, [self.triple_text(tr) for tr in ts], "  ") for s, ts in groups)
+            return f"INSERT {{\n{tmpl}\n}}\nWHERE {{\n{body}\n}}"
+        if len(groups) > 1:
+            return self._insert_groups(groups, lines)
+        [(scope, triples)] = groups
         graph_var = [self.term(scope)] if scope is not None and self.is_var(scope) else []
-        if len(construct.triples) == 1:
-            proj = sorted(self.part_vars(construct))
+        if len(triples) == 1:
+            tmpl = self._wrap(scope, [self.triple_text(triples[0])], "  ")
+            proj = sorted({self.term(x) for x in triples[0] if self.is_var(x)} | set(graph_var))
             body = textwrap.indent("\n".join(lines), "  ")
-            return (f"INSERT {{\n{self.group(construct, '  ')}\n}}\nWHERE {{\n"
+            return (f"INSERT {{\n{tmpl}\n}}\nWHERE {{\n"
                     f"  {{ SELECT DISTINCT {' '.join(proj) or '*'}\n    WHERE {{\n{body}\n    }} }}\n"
-                    f"{self.not_exists(construct, '  ', 'not already there')}\n}}")
+                    f"  # not already there\n  FILTER NOT EXISTS {{\n{self._wrap(scope, [self.triple_text(triples[0])], '    ')}\n  }}\n}}")
         # several triples: one row per (s, p, o), so that each is distinct and checked alone
-        n = len(construct.triples)
+        n = len(triples)
         pick = []
         for pos, name in enumerate(("?__s", "?__p", "?__o")):
-            terms = [self.term(tr[pos]) for tr in construct.triples]
+            terms = [self.term(tr[pos]) for tr in triples]
             expr = terms[-1]
             for k in range(n - 2, -1, -1):
                 expr = f"IF(?__t = {k + 1}, {terms[k]}, {expr})"
@@ -402,6 +418,35 @@ class Emitter:
                 f"  # the construct's {n} triples, one row each\n"
                 f"  {{ SELECT DISTINCT {proj}\n    WHERE {{\n{body}\n    }} }}\n"
                 f"  # not already there\n  FILTER NOT EXISTS {{\n{self._wrap(scope, spo, '    ')}\n  }}\n}}")
+
+    def _insert_groups(self, groups: list, lines: list) -> str:
+        """R in several graphs, generic dialect (EMIT-2.17): one unpivot over all of R's triples,
+        each group with columns of its own, so that L is evaluated once. On a row of another
+        group a column's pick is ?__unbound, which leaves it unbound: the template triple is
+        then not inserted, and !BOUND keeps the row from its NOT EXISTS."""
+        n = sum(len(ts) for _, ts in groups)
+        picks, templates, guards, cols, graph_vars, first = [], [], [], [], set(), 1
+        for j, (scope, triples) in enumerate(groups, 1):
+            names = [f"?__s{j}", f"?__p{j}", f"?__o{j}"]
+            cols += names
+            if scope is not None and self.is_var(scope):
+                graph_vars.add(self.term(scope))
+            for pos, name in enumerate(names):
+                expr = "?__unbound"
+                for k in range(len(triples) - 1, -1, -1):
+                    expr = f"IF(?__t = {first + k}, {self.term(triples[k][pos])}, {expr})"
+                picks.append(f"    BIND({expr} AS {name})")
+            spo = [" ".join(names) + " ."]
+            templates.append(self._wrap(scope, spo, "  "))
+            guards.append(f"  FILTER(!BOUND({names[0]}) || NOT EXISTS {{\n{self._wrap(scope, spo, '    ')}\n  }})")
+            first += len(triples)
+        body = textwrap.indent("\n".join(lines + [f"    VALUES ?__t {{ {' '.join(str(k + 1) for k in range(n))} }}"]
+                                         + picks), "  ")
+        proj = " ".join(sorted(graph_vars) + cols)
+        return (f"INSERT {{\n" + "\n".join(templates) + "\n}\nWHERE {\n"
+                f"  # the construct's {n} triples in {len(groups)} graphs, one row each\n"
+                f"  {{ SELECT DISTINCT {proj}\n    WHERE {{\n{body}\n    }} }}\n"
+                f"  # not already there, each in its own graph\n" + "\n".join(guards) + "\n}")
 
     # -- whole rule bases -------------------------------------------------------------
 
@@ -463,7 +508,10 @@ class Emitter:
 
     def destination(self, r, item: dict) -> str | None:
         """The IRI of the graph the rule writes, or None for the default graph."""
-        s = r.construct.scope
+        groups = self.construct_groups(r)
+        if len(groups) != 1:
+            raise RuleError(f"{r.label}: writes {len(groups)} graphs; destination() names one")
+        s = groups[0][0]
         if s is None:
             return None
         if self.is_var(s):
