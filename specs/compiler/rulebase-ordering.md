@@ -18,7 +18,8 @@ use the same properties in different graphs do not depend on each other.
   - The *context* is every triple of the match patterns and negative conditions.
   - `reads` = `{(_graph(p.scope), k)}` over each match and negative pattern `p` and each key
     `k` of `_keys(p.triples, context)`.
-  - The written groups are `[(R.scope, R.triples)]`, plus for a rewrite the deleted groups
+  - The written groups are one `(scope, triples)` per construct pattern [changed vNEXT: was
+    `[(R.scope, R.triples)]`, VOC-1.21], plus for a rewrite the deleted groups
     (`rewrite_templates(r)[0]`, RB-4.1).
   - `writes` = `{(_graph(scope), k)}` over the keys of each written group, also resolved
     against the same context.

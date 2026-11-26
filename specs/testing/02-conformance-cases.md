@@ -46,10 +46,10 @@ it; the `sparqlrules` compiler runs it on every backend.
   `aggregation`, `mint/iriTemplate`, `mint/isMintedBy`, `mint/read`, `mint/graph`, `nac`,
   `inGraph`, `forEach`, `ToFixpoint`, `ruleSet/sequence`, `refuse`, `order/derived`,
   `check/sequence-dependencies`, `check/variable-namespace`, `oneOf`, `requiresDatatype`,
-  `construct`, `archive`, `history` [since vNEXT]; plus `fn/<name>` for each `srul:_Function_<name>` in `ns.ARITY`
+  `construct`, `archive`, `history` [since vNEXT], `multiConstruct` [since vNEXT]; plus `fn/<name>` for each `srul:_Function_<name>` in `ns.ARITY`
   (`add`, `and`, `divide`, `if`, `lessThan`, `lessThanOrEqual`, `multiply`,
   `roundHalfAwayFromZero`, `substring`, `subtract`) and `agg/<name>` for each
-  `srul:_Aggregate_<name>` in `ns.AGGREGATES` (`sum`, `count`, `min`, `max`, `avg`): 40 names [changed vNEXT: `history` added].
+  `srul:_Aggregate_<name>` in `ns.AGGREGATES` (`sum`, `count`, `min`, `max`, `avg`): 41 names [changed vNEXT: `history` added; `multiConstruct` added, Q-9].
   A case naming any other feature FAILs (CONF-3.2).
 - **CONF-2.6** `[since v0.1.0]` `order/derived`, `check/sequence-dependencies` and
   `check/variable-namespace` are an engine's choices, not vocabulary requirements; an engine that

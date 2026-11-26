@@ -227,11 +227,12 @@ pattern), `for_each`, and the methods `term`, `is_var`, `part_vars`, `binding_re
   datatype (`r.typed_outputs`, for the runner to check). With nothing to project the head is
   `(1 AS ?__one)` and `names` is `[]`. The text is the same in every dialect except for the
   allegrograph prologue lines (EMIT-2.2).
-- **EMIT-1.20** [since v0.1.0] **`construct(r, item=None)`**: `<prologue>CONSTRUCT {` / R (or R∖I for a
-  rewrite), graph-wrapped per EMIT-1.3 at a two-space indent / `}` / `WHERE {` / body / `}`. Nothing
+- **EMIT-1.20** [since v0.1.0] **`construct(r, item=None)`**: `<prologue>CONSTRUCT {` / R's groups
+  (EMIT-2.16 [changed vNEXT]; or R∖I for a rewrite), each graph-wrapped per EMIT-1.3 at a two-space indent / `}` / `WHERE {` / body / `}`. Nothing
   in the package calls it.
 - **EMIT-1.21** [since v0.1.0] **Reserved names.** The compiler's own variables are `?__s`, `?__p`, `?__o`,
-  `?__t` (EMIT-2.5) and `?__one`; the rule base refuses user variables whose text starts `?__`.
+  `?__t` (EMIT-2.5), `?__one`, and `?__unbound` with `?__s<k>`, `?__p<k>`, `?__o<k>` for k ≥ 1
+  (EMIT-2.17) [changed vNEXT]; the rule base refuses user variables whose text starts `?__`.
 
 ## Specifications
 

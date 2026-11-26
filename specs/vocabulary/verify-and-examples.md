@@ -180,7 +180,8 @@ Not in this list: `example_multi_match_rule.trig`, `example_binding_rule.trig`,
 `example_rule.trig`, `example_minting_rule.trig`, `example_rewrite_rule.trig`, `example_nac_rule.trig`,
 `example_oneof_rule.trig`, `example_graph_rule.trig`, `example_multi_match_rule.trig`,
 `example_binding_rule.trig`, `example_minting_function_rule.trig`, `example_aggregation_rule.trig`,
-`example_for_each_rule_set.trig`, `example_archiving_rule.trig`.
+`example_for_each_rule_set.trig`, `example_archiving_rule.trig`, `example_multi_construct_rule.trig`
+[since vNEXT].
 
 ### §4 expected findings (label → needle searched in the report text)
 
@@ -188,7 +189,6 @@ Not in this list: `example_multi_match_rule.trig`, `example_binding_rule.trig`,
 |---|---|
 | missing rewriteMode | `NoMode` |
 | instructionText on R | `InstructionOnR_R` |
-| two construct patterns | `exactly one srul:hasConstructPattern` |
 | bad variableText | `not a variable` |
 | bad iriTemplate | `:_D_<id>` |
 | template with no slot | `at least one slot` |
@@ -259,7 +259,7 @@ things into one node`, `could never fire`, `one says its value is enumerated`, `
 |---|---|---|
 | `:NoMode` | no `srul:rewriteMode` | Rules |
 | `:InstructionOnR_R` | `spat:instructionText` on R | Rules |
-| `:TwoConstructs` | two construct patterns | Rules |
+| `:TwoConstructs` | a Construct rule with two construct patterns, the second with no `srul:inGraph` (SHP-4.4, checked by focus node) [changed vNEXT: was "two construct patterns", now legal] | Rules |
 | `v:_D_1` | `variableText "not a variable"`; `iriTemplate ":_D_<id>"` | Patterns |
 | `:EmptyInterface` | L and R share no variable (for `empty_interface.rq`) | query |
 | `v:_G_1` | template with no slot | Patterns |

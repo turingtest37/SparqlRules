@@ -82,7 +82,7 @@ change the query around them.
   folded variable.
 - **RB-3.14** [since v0.1.0] Reads of a binding or filter: for a tree, `Expressions.vars`
   (RB-3.21); for a text, `text_vars` (RB-3.17).
-- **RB-3.15** [since v0.1.0] Every variable of R, in sorted order, must be in *visible*.
+- **RB-3.15** [since v0.1.0] Every variable of R (of every construct pattern [changed vNEXT]), in sorted order, must be in *visible*.
   Otherwise RB-6.81 is raised, with the suffix " after the aggregation folds it" when the
   variable is folded. Then each negative condition whose scope is a variable must have that
   variable in *visible* (RB-6.82).

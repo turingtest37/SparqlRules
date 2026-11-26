@@ -50,7 +50,8 @@ Construct clearing, the run-time guard and archiving are RUN-3; backends are BE-
   are checked first (RUN-3.4). Templates: for a rewrite, `rb.rewrite_templates(r)` gives the
   delete groups (L∖I) and insert groups (R∖I), each a list of `(scope, triples)` where I (the
   interface) is the set of `(scope, triple)` pairs written identically in L and R; for any other
-  mode there is no delete group and one insert group, `(r.construct.scope, r.construct.triples)`.
+  mode there is no delete group and the insert groups are R's groups, `rb.construct_groups(r)`
+  (EMIT-2.16) [changed vNEXT: was one group, `(r.construct.scope, r.construct.triples)`].
 - **RUN-2.6** [since v0.1.0] For each row, the solution is `{**bindings, **row}` (row values win).
   Every typed output that is bound must satisfy `rb.has_datatype` (a literal whose datatype, or
   `rdf:langString`/`xsd:string` for untyped ones, is among the accepted datatypes of the required
@@ -74,10 +75,12 @@ Construct clearing, the run-time guard and archiving are RUN-3; backends are BE-
 - **RUN-2.8** [since v0.1.0] In the store, the text is `rb.compile(r, item if inline else None,
   assume=assume, fanout=…)`. A rewrite (only reached when its count is not needed) is sent with
   `backend.update(text)` and returns 1. An assert or Construct rule: when `exact`, the runner counts
-  the destination graph before and after the update and returns the difference; otherwise it
-  returns 1. The destination is: the default graph when the construct pattern has no
+  the destination graphs before and after the update and returns the difference; otherwise it
+  returns 1. Each group's destination (EMIT-2.16) is: the default graph when it has no
   `srul:inGraph`; the constant graph; the item's value when the graph variable is an item
-  variable present in the item; otherwise `ALL` (every graph and the default graph). In the
+  variable present in the item; otherwise `ALL` (every graph and the default graph). If any is
+  `ALL`, `ALL` alone is counted; otherwise the distinct destinations are each counted and summed
+  [changed vNEXT: several destinations, VOC-1.21]. In the
   generic dialect an assert is an `INSERT` guarded by `NOT EXISTS` from `DISTINCT` solutions; in
   the jena dialect a plain `INSERT { R } WHERE { … }` (the SELECT text is identical in both
   dialects).

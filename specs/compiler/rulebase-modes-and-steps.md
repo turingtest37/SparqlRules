@@ -21,7 +21,7 @@ repeated.
   rewrite deletes with `Emitter.rewrite_templates(r)`. It returns `(L∖I, R∖I)`, each as a list
   of `(scope, [triples])` grouped by scope in first-seen order. Here I is the set of
   `(scope, triple)` pairs that occur identically, variables included, in some match pattern
-  and in R. A match triple in another graph is not in I. The deleted groups count as writes
+  and in R (in any construct pattern [changed vNEXT: VOC-1.21]). A match triple in another graph is not in I. The deleted groups count as writes
   (RB-5.1, RB-4.5, RB-4.13).
 - **RB-4.2** [since v0.1.0] Strategy of a rule or of the set (`_strategy(s, label)`):
   - `srul:strategy` is single-valued and defaults to `srul:Once`; it must be `srul:Once` or
@@ -41,20 +41,24 @@ repeated.
 - **RB-4.4** [since v0.1.0] For every rule, `graph_reads` is the set of `_graph(scope)`
   (RB-5.3) over the match and negative patterns that have a scope. The default graph is never
   in it. For each Construct rule, in rule order:
-  - R's scope must be a constant IRI, so `None` or a variable is refused (RB-6.84);
+  - each construct pattern's scope must be a constant IRI, so `None` or a variable is refused
+    (RB-6.84);
   - its strategy must be `srul:Once` (RB-6.85);
-  - R's scope must not be in its own `graph_reads` (RB-6.86).
+  - no construct pattern's scope may be in its own `graph_reads` (RB-6.86).
 
-  Only an exact constant match counts for the last check. Then `clears = {R's scope}`.
+  Only an exact constant match counts for the last check. Then `clears` is the set of the
+  construct patterns' scopes [changed vNEXT: was `{R's scope}`; several construct patterns,
+  VOC-1.21]. The checks run in that order, each over the construct patterns in IRI order.
 - **RB-4.5** [since v0.1.0] `construct_outputs` maps each cleared graph to the Construct rule
   that writes it. With several Construct writers of one graph, the last in rule order is the
   one named. Several Construct rules may share a graph. For each non-Construct rule, every
-  written scope (R's scope, plus the deleted groups' scopes for a rewrite) equal to a key of
+  written scope (every construct pattern's scope [changed vNEXT], plus the deleted groups' scopes for a rewrite) equal to a key of
   `construct_outputs` raises RB-6.87. Only constant scopes can be equal; a graph variable is
   left to the run-time guard (RB-4.6).
 - **RB-4.6** [since v0.1.0] `guarded(r)` says whether the runner must see this rule's rows.
-  It is False when there are no Construct outputs. It is True for a non-Construct rule whose
-  R scope is a variable that `could_name` (RB-5.10) a Construct output. It is True for a
+  It is False when there are no Construct outputs. It is True for a non-Construct rule with a
+  construct pattern whose scope is a variable that `could_name` (RB-5.10) a Construct output
+  [changed vNEXT: any of its construct patterns]. It is True for a
   Construct rule with a match pattern whose scope is a variable that could name one of the
   rule's own `clears`. Otherwise it is False. Negative conditions and a rewrite's deletion
   scopes are not considered.
@@ -108,7 +112,7 @@ repeated.
 
   `positions` maps member IRI → sequence. The declared order is the order that runs: no
   re-sorting.
-- **RB-4.13** [since v0.1.0] `_may_write(r, g)` is True if R's scope, or for a rewrite any
+- **RB-4.13** [since v0.1.0] `_may_write(r, g)` is True if any construct pattern's scope [changed vNEXT], or for a rewrite any
   deleted group's scope, equals `g` or is a variable (any variable, a minted one included).
 - **RB-4.14** [since v0.1.0] Set strategy (`_check_set`, after the order check RB-5.8): the
   set's own `_strategy` (RB-4.2), labelled with the set's label. Under `srul:ToFixpoint`:

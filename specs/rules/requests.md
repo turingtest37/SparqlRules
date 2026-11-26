@@ -111,6 +111,31 @@ Then, 2026-11-19:
 So the skills, specs and examples name no application or customer; the published
 repositories start from a single commit of the cleaned tree; both stay private.
 
+## Q-9. 2026-11-26, several construct patterns
+
+> Is there a good reason why the Sparqlrules system cannot support multiple R-side graphs?
+
+The agent's answer: nothing in SPARQL or in the compiler needs one R. One update can write several
+graphs, L already spans graphs, and a rewrite already deletes from several. The only reason given
+anywhere was the shape's comment, that with several construct patterns "which R would be a guess".
+Then:
+
+> yes, prototype it on a SparqlRules feature branch
+
+That is, the design the agent proposed: lift the refusal and the shape, let a rule hold a list of
+construct patterns, and fix the places that assume one graph. Choices the agent made as defaults,
+for the developer to confirm (R-19):
+
+1. Several `srul:hasConstructPattern` values are one R, their union: every solution of L
+   instantiates every one of them (as several match patterns are one L, their conjunction). That
+   removes the guess the shape's comment names.
+2. The term is reused, not replaced by a new one: a rule base with two construct patterns was
+   refused before, so no rule base that loads today changes meaning (R-7). A B bump.
+3. `Rule.construct` keeps working for a rule with one construct pattern; the list is
+   `Rule.construct_patterns`.
+4. In the generic dialect, an R in several graphs compiles to one INSERT whose unpivot gives each
+   graph its own columns (EMIT-2.17), so L is evaluated once and the update stays one operation.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -121,4 +146,5 @@ repositories start from a single commit of the cleaned tree; both stay private.
 | Q-4 | R-1, R-19 | `specs/BACKLOG.md` (B-1 to B-4) |
 | Q-5 | R-19 | `specs/BACKLOG.md` (B-1 approach, B-2 decisions, B-4 decision) |
 | Q-6 | R-1, R-2, R-19 | RUN-4.18 (renamed), RUN-4.19 to 4.22, RUN-4-E7 to E10, VOC-6.3 (changed), VOC-6.8 to 6.12, SHP-4.24; `specs/BACKLOG.md` B-4 |
+| Q-9 | R-1, R-2, R-7, R-19, R-20 | VOC-1.9, VOC-1.13, VOC-1.14 (changed), VOC-1.21; SHP-4.3, SHP-4.4 (changed); RB-1.17, RB-1.18 (changed), RB-1.21; RB-3.15, RB-4.1, RB-4.4, RB-4.5, RB-4.6, RB-4.13, RB-5.1, RB-6.56 (changed); EMIT-1.20, EMIT-1.21, EMIT-2.3 to 2.6, EMIT-2.14 (changed), EMIT-2.16, EMIT-2.17; RUN-2.5, RUN-2.8, RUN-3.1, RUN-3.4, RUN-3.5, RUN-4.13 (changed); CONF-2.5 (changed); VOC-5 (§3, §4 and the negative table) |
 | Q-8 | R-6, R-7, R-19, R-20 | `tools/migrate_namespaces.py`, `specs/tools/migrate-namespaces.md` (MIG-1), LOC-4.17, `LICENSE`, `LICENSE-CC-BY-4.0`, `NOTICE`, `CLAUDE.md` (Naming), every spec and file naming a namespace |

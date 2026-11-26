@@ -117,7 +117,7 @@ stage, rows are listed in the order the code tests them.
 | RB-6.53 [since v0.1.0] | members | the `gist:isFirstMemberOf` subjects ≠ {lowest-sequence membership} | `{set}: gist:isFirstMemberOf contradicts gist:sequence` |
 | RB-6.54 [since v0.1.0] | forEach | `forEach` or `orderBy` present but not exactly one of each | `{set}: a srul:forEach set needs exactly one srul:forEach and one srul:orderBy` |
 | RB-6.55 [since v0.1.0] | `_load` | not exactly one known `srul:rewriteMode` | `{label}: needs exactly one srul:rewriteMode, one of srul:_RewriteMode_assert, _RewriteMode_rewrite and _RewriteMode_construct (found {modes})`, where `{modes}` is the Python list repr of the URIRefs, or `none` |
-| RB-6.56 [since v0.1.0] | `_load` | not exactly one construct pattern | `{label}: needs exactly one srul:hasConstructPattern` |
+| RB-6.56 [since v0.1.0] [changed vNEXT: several are allowed, VOC-1.21] | `_load` | no construct pattern | `{label}: needs at least one srul:hasConstructPattern` |
 | RB-6.57 [since v0.1.0] | `_load` | no match pattern | `{label}: needs at least one srul:hasMatchPattern` |
 | RB-6.58 [since v0.1.0] | `_load` | an aggregation lacks one of its three properties, or has more | `{label}: a srul:Aggregation needs exactly one aggregateFunction, one aggregatesVariable and one bindsVariable` |
 | RB-6.59 [since v0.1.0] | `_load` | the function is not in `AGGREGATES` | `{label}: unknown srul:aggregateFunction {iri}` |
@@ -157,9 +157,9 @@ stage, rows are listed in the order the code tests them.
 
 | ID | Condition | Message |
 |---|---|---|
-| RB-6.84 [since v0.1.0] | a Construct rule's R has no scope, or a variable scope | `{label}: a Construct rule writes its own graph, which it clears and refills on each run, so its construct pattern needs a srul:inGraph naming a constant graph` |
+| RB-6.84 [since v0.1.0] | a Construct rule's construct pattern (any of them [changed vNEXT]) has no scope, or a variable scope | `{label}: a Construct rule writes its own graph, which it clears and refills on each run, so its construct pattern needs a srul:inGraph naming a constant graph` |
 | RB-6.85 [since v0.1.0] | a Construct rule is ToFixpoint | `{label}: a Construct rule computes f(G) once; it cannot be srul:ToFixpoint` |
-| RB-6.86 [since v0.1.0] | a Construct rule reads its own graph (constant scope) | `{label}: reads <{g}>, the graph it writes; f(G) is computed from its input` |
+| RB-6.86 [since v0.1.0] | a Construct rule reads a graph it writes (constant scope; any of its construct patterns' graphs [changed vNEXT]) | `{label}: reads <{g}>, the graph it writes; f(G) is computed from its input` |
 | RB-6.87 [since v0.1.0] | another kind of rule writes or deletes in a Construct output (constant scope) | `{label}: writes <{g}>, which holds only the output of Construct rule {construct label}` |
 | RB-6.88 [since v0.1.0] | an archiving rule in a forEach set | `{set}: {archive label} is an archiving rule, which copies a graph once per run; it cannot be a member of a srul:forEach set` |
 | RB-6.89 [since v0.1.0] | a Construct rule in a forEach set | `{set}: {label} is a Construct rule, which clears and refills its graph once per run; it cannot be a member of a srul:forEach set` |

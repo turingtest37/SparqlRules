@@ -80,9 +80,10 @@ specified under `specs/compiler/`.
   preserved. "An engine may refuse several match patterns under `_RewriteMode_rewrite`."
   Enforced: at least one, IRI-valued — SHP-4.3.
 - **VOC-1.9** `[since v0.1.0]` `srul:hasConstructPattern` (domain `srul:Rule`, range
-  `spat:SparqlPattern`): exactly one per rule; "the pattern instantiated into the result graph: R
-  in the rewrite span". A pattern carrying `spat:instructionText` must not be used as R.
-  Enforced — SHP-4.3, SHP-4.6. (The compiler refuses `spat:instructionText` on any node.)
+  `spat:SparqlPattern`): one or more per rule [changed vNEXT: was exactly one; several are one R,
+  VOC-1.21, Q-9]; "the pattern instantiated into the result graph: R in the rewrite span". A
+  pattern carrying `spat:instructionText` must not be used as R. Enforced: at least one,
+  IRI-valued — SHP-4.3, SHP-4.6. (The compiler refuses `spat:instructionText` on any node.)
 - **VOC-1.10** `[since v0.1.0]` `srul:hasNegativeCondition` (domain `srul:Rule`, range
   `spat:SparqlPattern`): zero or more; each is a pattern that must NOT match (a negative
   application condition). It is a Basic Graph Pattern — no FILTER, OPTIONAL or UNION, hence no
@@ -109,17 +110,28 @@ specified under `specs/compiler/`.
   rule, never inferred.
 - **VOC-1.13** `[since v0.1.0]` `srul:_RewriteMode_assert` (prefLabel "Assert"): inflationary,
   result G ∪ f(G). R's instances are added to the graph R names (the default graph if it names
-  none), once, or under `srul:ToFixpoint` until nothing new is added. Monotone; the inference-rule
+  none; each construct pattern's to its own, VOC-1.21 [changed vNEXT]), once, or under `srul:ToFixpoint` until nothing new is added. Monotone; the inference-rule
   reading. Compiles to `INSERT { R } WHERE { L }`, adding only what is not there yet.
 - **VOC-1.14** `[since v0.1.0]` `srul:_RewriteMode_construct` (prefLabel "Construct"): pure
   function, result f(G), "kept in a graph of its own". R must name its graph with a **constant**
-  `srul:inGraph`; that graph holds f(G) and nothing else. A runner empties it once per run, just
+  `srul:inGraph` (every construct pattern, when there are several, each a graph of the rule's own
+  [changed vNEXT: VOC-1.21]); that graph holds f(G) and nothing else. A runner empties it once per run, just
   before the first Construct rule that writes it; every Construct rule writing it adds its
   instances; several Construct rules may share one graph. No other kind of rule may write it; a
   Construct rule may not read the graph it writes; a rule that reads it runs after its writers.
   Applied once: it cannot be `srul:ToFixpoint`, nor a member of a `srul:ToFixpoint` set or a
   `srul:forEach` set. The input is never written. Shapes enforce "R has an IRI `inGraph`" and "not
   ToFixpoint" (SHP-4.4, SHP-4.5); the rest is the compiler's.
+- **VOC-1.21** `[since vNEXT]` Several construct patterns are one R, their union (Q-9,
+  2026-11-26). Every solution of L instantiates every construct pattern, each into the graph its
+  own `srul:inGraph` names (the default graph when it names none), in the same application, so a
+  variable, a minted IRI or a computed value has the same value in all of them. Construct
+  patterns with the same `srul:inGraph` write the same graph. I (VOC-1.7) is taken over the whole
+  of R: a match triple repeated in any construct pattern, in the same graph, is preserved. Under
+  `_RewriteMode_construct` every construct pattern names a constant graph (VOC-1.14), the rule
+  clears every one, and it may read none of them. The shape used to allow one construct pattern
+  because "which R would be a guess"; read as a union, like several match patterns, there is
+  nothing to guess.
 - **VOC-1.15** `[since v0.1.0]` `srul:_RewriteMode_rewrite` (prefLabel "Rewrite"): stateful
   in-place rewrite: triples in L∖I removed, triples in R∖I added. Compiles to
   `DELETE { L∖I } INSERT { R∖I } WHERE { L }` — single-pushout (SPO); no dangling check (in RDF it
@@ -195,7 +207,7 @@ specified under `specs/compiler/`.
 | Property | Type | Domain | Range | Cardinality (enforced by) |
 |---|---|---|---|---|
 | `hasMatchPattern` | Object | `Rule` | `spat:SparqlPattern` | ≥1, IRI (shape + compiler) |
-| `hasConstructPattern` | Object | `Rule` | `spat:SparqlPattern` | exactly 1, IRI (shape + compiler) |
+| `hasConstructPattern` | Object | `Rule` | `spat:SparqlPattern` | ≥1, IRI (shape + compiler) [changed vNEXT: was exactly 1] |
 | `hasNegativeCondition` | Object | `Rule` | `spat:SparqlPattern` | ≥0, IRI (shape) |
 | `rewriteMode` | Object | `Rule` | `RewriteMode` | exactly 1 of 3 (shape + compiler) |
 | `strategy` | Object | `Rule` ∪ `RuleSet` | `ApplicationStrategy` | ≤1, `Once`/`ToFixpoint` (shape + compiler) |
@@ -219,12 +231,12 @@ compiler `RuleError`s. Shape messages relevant here:
 | Situation | Level | Exact message (shape) |
 |---|---|---|
 | no / non-IRI match pattern | Violation | `A Rule must have at least one srul:hasMatchPattern (its L; several are a conjunction).` |
-| not exactly one construct pattern | Violation | `A Rule must have exactly one srul:hasConstructPattern (its R).` |
+| no / non-IRI construct pattern | Violation | `A Rule must have at least one srul:hasConstructPattern (its R; several are one R, written together).` |
 | non-IRI negative condition | Violation | `srul:hasNegativeCondition must name a SparqlPattern by IRI; the pattern IS its named graph.` |
 | bad / two strategies | Violation | `srul:strategy must be srul:Once or srul:ToFixpoint.` |
 | bad maxIterations | Violation | `srul:maxIterations must be a single integer of at least 1. Zero or a negative bound cannot be satisfied by any run.` |
 | missing / bad rewriteMode | Violation | `A Rule must state exactly one srul:rewriteMode, one of srul:_RewriteMode_construct, srul:_RewriteMode_assert or srul:_RewriteMode_rewrite. The fork between f(G), G union f(G) and DELETE/INSERT is semantic and must not be left implied.` |
-| Construct without R graph | Violation | `A srul:_RewriteMode_construct rule writes its own graph, which a runner clears and fills again on each run: its construct pattern needs a srul:inGraph naming that graph.` |
+| Construct without R graph | Violation | `A srul:_RewriteMode_construct rule writes its own graph, which a runner clears and fills again on each run: each of its construct patterns needs a srul:inGraph naming that graph.` |
 | Construct ToFixpoint | Violation | `A srul:_RewriteMode_construct rule computes f(G) once: it cannot be srul:ToFixpoint.` |
 | literal inGraph | Violation | `srul:inGraph must name a graph by IRI -- either a declared spat:SparqlVariable or a constant graph. No literal can name a graph.` |
 | instructionText on R | Violation | `A pattern used as srul:hasConstructPattern must not carry spat:instructionText: instruction such as a FILTER is meaningless in a construct template.` |
@@ -233,7 +245,7 @@ compiler `RuleError`s. Shape messages relevant here:
 Compiler-side messages for the same terms (from `rulebase.py`; listed so the layering is visible,
 specified in `specs/compiler/`): `"{label}: needs exactly one srul:rewriteMode, one of
 srul:_RewriteMode_assert, _RewriteMode_rewrite and _RewriteMode_construct (found …)"`,
-`"{label}: needs exactly one srul:hasConstructPattern"`, `"{label}: needs at least one
+`"{label}: needs at least one srul:hasConstructPattern"`, `"{label}: needs at least one
 srul:hasMatchPattern"`, `"{label}: unknown srul:strategy {strategy}"`, `"{label}:
 srul:ToFixpoint needs a srul:maxIterations"`, `"{label}: srul:maxIterations is only read under
 srul:ToFixpoint"`, `"{label}: srul:maxIterations must be an xsd:integer, not {n3}"`,
@@ -306,7 +318,8 @@ ToFixpoint with its budget: `srul:strategy srul:ToFixpoint ; srul:maxIterations 
 | VOC-1.6 | **No test**. |
 | VOC-1.7 | verify.py §5, §6, §7c; `examples/example_rewrite_rule.trig`. |
 | VOC-1.8 | verify.py §3 (`example_multi_match_rule.trig conforms`), §6 (multi-match not empty-I); conformance `inGraph/constant`, `order/sequence-graphs`. |
-| VOC-1.9 | verify.py §4 `caught: two construct patterns`, `caught: instructionText on R`; conformance `refuse/instruction-text`. |
+| VOC-1.9 | verify.py §3 `example_multi_construct_rule.trig conforms`, §4 `caught: instructionText on R`; conformance `multiConstruct/*`, `refuse/instruction-text`. |
+| VOC-1.21 | conformance `multiConstruct/*` (assert, rewrite and Construct; one graph, two, a graph variable, a shared mint; the refusals); verify.py §4 focus `TwoConstructs`. |
 | VOC-1.10 | verify.py §4 `caught: instructionText on a NAC`, §7d; conformance `nac`, `nac/minted`, `oneOf/nac-only`. |
 | VOC-1.11 | verify.py §2 (`L graph populated` 4 triples, `R graph populated` 2 triples). |
 | VOC-1.12 | verify.py §4 `caught: missing rewriteMode` (weak, see Suspected bugs). |

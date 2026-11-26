@@ -52,13 +52,16 @@ runs updates in the store (Fuseki, or `OxigraphBackend(updates_in_store=True)`).
      `construct` (the IRI's text after its last `_`, lower-cased); `<strategy>` is `once` for
      srul:Once, else `to a fixpoint, at most <N> times` with N the rule's srul:maxIterations;
   3. for a Construct rule: `# Construct: <<graph>> holds this output alone; a runner clears it once per
-     run, before its first writer (see the listing)`;
+     run, before its first writer (see the listing)`; when it writes several graphs [since vNEXT]:
+     `# Construct: <<g1>>, <<g2>> hold this output alone; a runner clears each once per run, before
+     its first writer (see the listing)`, the graphs sorted by IRI and joined by `, `;
   4. per computed variable that requires a datatype (`r.typed_outputs`), sorted by name:
      `# The runner refuses a computed ?v that is not a <dt>; a store running this text alone does not
      check it` — `<dt>` as `xsd:`/`rdf:`/`rdfs:` prefixed name, else `<iri>`.
 
   `item`, `assume` and `fanout` are passed to the WHERE body (EMIT-1.6, 1.7, 1.9).
-- **EMIT-2.4** [since v0.1.0] **Assert or Construct, generic/allegrograph, R of one triple:**
+- **EMIT-2.4** [since v0.1.0] **Assert or Construct, generic/allegrograph, R of one triple** (R in one
+  graph, EMIT-2.16 [changed vNEXT]):
 
   ```
   INSERT {
@@ -79,7 +82,8 @@ runs updates in the store (Fuseki, or `OxigraphBackend(updates_in_store=True)`).
   The DISTINCT keeps a store that holds duplicate triples (AllegroGraph) from getting copies; the
   `NOT EXISTS` skips triples already there.
 - **EMIT-2.5** [since v0.1.0] **Assert or Construct, generic/allegrograph, R of n ≥ 2 triples
-  (unpivot):** one row per (solution, construct triple), each tested on its own:
+  (unpivot):** (R in one graph, EMIT-2.16 [changed vNEXT]; its triples are its one group's) one row
+  per (solution, construct triple), each tested on its own:
 
   ```
   INSERT {
@@ -107,7 +111,7 @@ runs updates in the store (Fuseki, or `OxigraphBackend(updates_in_store=True)`).
   (EMIT-1.4) — `rdf:type` as a term, not `a`; identical terms are still repeated. The four trailing
   lines carry six spaces of indent.
 - **EMIT-2.6** [since v0.1.0] **Assert or Construct, jena dialect:** the plain form, since Jena keeps a set
-  of quads:
+  of quads. R is written as its groups (EMIT-2.16) in order, each GRAPH-wrapped [changed vNEXT]:
 
   ```
   INSERT {
@@ -208,12 +212,58 @@ runs updates in the store (Fuseki, or `OxigraphBackend(updates_in_store=True)`).
   `sparqlrules: <message>` on stderr, exit status 2.
 - **EMIT-2.14** [since v0.1.0] **`destination(r, item)`**: the IRI text of R's graph — `None` for the
   default graph, the constant's IRI, or the item's value for a graph variable (`KeyError` when the item
-  lacks it). Nothing in the package calls it (the runner has its own `Runner._destination`).
+  lacks it). When R writes several graphs (EMIT-2.16) it raises `RuleError` `{label}: writes {n}
+  graphs; destination() names one` [changed vNEXT]. Nothing in the package calls it (the runner has its own `Runner._destination`).
 - **EMIT-2.15** [since v0.1.0] **The runner's use of the text** (for reference; specified with the
   runtime): a rule runs as `compile(r, item-or-None, assume=..., fanout=...)` with the prologue when the
   backend runs updates in the store and the rule is not a counted rewrite, has no typed outputs and is
   not guarded; otherwise as `select(...)`. The item is inlined as VALUES (EMIT-1.6) for an
   aggregation, an in-store update, or a backend that takes no bindings.
+- **EMIT-2.16** [since vNEXT] **R's groups** (`construct_groups(r)`, Q-9): the construct patterns in
+  IRI order, their triples in authored order (EMIT-1.4), grouped by scope (the `srul:inGraph` term,
+  `None` for the default graph) in first-seen order, as `[(scope, [triples])]`. A rule with one
+  construct pattern has one group, its scope and triples, so its text is what it was. Two construct
+  patterns with the same scope make one group. EMIT-2.4 and 2.5 are the forms for R in one group;
+  EMIT-2.17 for R in several. `select` (EMIT-1.19) projects the variables of every group and each
+  group's graph variable; the runner instantiates every group (RUN-2.5).
+- **EMIT-2.17** [since vNEXT] **Assert or Construct, generic/allegrograph, R in k ≥ 2 groups:** one
+  INSERT, the unpivot of EMIT-2.5 over all n of R's triples (group order, then authored order), with
+  each group's own columns, so that L is evaluated once:
+
+  ```
+  INSERT {
+    ?__s1 ?__p1 ?__o1 .                    group 1's three, GRAPH-wrapped when it has a graph
+    ...
+    ?__sk ?__pk ?__ok .                    group k's
+  }
+  WHERE {
+    # the construct's <n> triples in <k> graphs, one row each
+    { SELECT DISTINCT <each group's graph variable, sorted, deduplicated> ?__s1 ?__p1 ?__o1 ... ?__sk ?__pk ?__ok
+      WHERE {
+        <the body lines, indented two more spaces>
+        VALUES ?__t { 1 2 ... n }
+        BIND(<group 1's pick of subjects> AS ?__s1)
+        BIND(<group 1's pick of predicates> AS ?__p1)
+        BIND(<group 1's pick of objects> AS ?__o1)
+        ...                                (three BINDs per group, in group order)
+      } }
+    # not already there, in group j's graph
+    FILTER(!BOUND(?__sj) || NOT EXISTS {
+      ?__sj ?__pj ?__oj .                  GRAPH-wrapped when group j has a graph
+    })
+    ...                                    (one per group, in group order)
+  }
+  ```
+
+  Group j's triples are numbered i..m in the VALUES. Its pick for a position is
+  `IF(?__t = i, ti, IF(?__t = i+1, t(i+1), ... IF(?__t = m, tm, ?__unbound)))`: on a row of another
+  group the pick is `?__unbound`, a variable nothing binds, so the BIND's expression is an error
+  and the column is left unbound (SPARQL 1.1 §18.6, Extend). A template triple with an unbound
+  variable is not inserted (§3.1.3 of SPARQL 1.1 Update), so each row writes one triple, in its
+  group's graph; and `!BOUND(?__sj)` keeps the rows of other groups, which `NOT EXISTS` over an
+  unbound triple would drop. The `#` comment lines, indents and line breaks are as in EMIT-2.5.
+  Measured 2026-11-26 on pyoxigraph 0.5.12 and rdflib 7.6.0 (a default-graph group and a named one,
+  a triple already there skipped); Fuseki is run through the conformance suite.
 
 ## Specifications
 
@@ -430,7 +480,9 @@ CLEAR SILENT GRAPH <http://example.org/shop/graph/prices> ;
 | EMIT-2.11 | `test_listing_and_script_are_each_one_request` (syntax only); an app's `sparqlrules check` golden stage compares it with its committed file. The header text: none |
 | EMIT-2.12 | `test_listing_and_script_are_each_one_request` (syntax only, rule bases without forEach, `unroll=2`); the refusal without `now`: none |
 | EMIT-2.13 | none (no CLI test) |
-| EMIT-2.14 | none |
+| EMIT-2.14 | none; the several-graphs refusal: `test_multi_construct_python_api` |
+| EMIT-2.16 | conformance `multiConstruct/*`; `test_one_construct_pattern_compiles_as_before` (text unchanged) |
+| EMIT-2.17 | conformance `multiConstruct/*` on Fuseki, generic dialect; on oxigraph with `updates_in_store=True` (`test_multi_construct_generic_update_in_store`) |
 | EMIT-2.15 | `test_assert_in_store_counts_only_new_triples`; conformance on Fuseki; specified and tested with the runtime |
 
 No independent reference exists for the update text: the only references are the conformance

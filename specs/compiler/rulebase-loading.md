@@ -135,7 +135,7 @@ base class `emit.Emitter`, the SPARQL writer.
   included). The pattern node need not be typed `spat:SparqlPattern`.
 - **RB-1.17** [since v0.1.0] Rule loading (`_load(iri)`), in this order: exactly one
   `srul:rewriteMode`, one of `srul:_RewriteMode_assert`, `_rewrite`, `_construct` (RB-6.55);
-  exactly one `srul:hasConstructPattern` (RB-6.56); every `srul:hasMatchPattern` (sorted) read
+  at least one `srul:hasConstructPattern` (RB-6.56) [changed vNEXT: was exactly one]; every `srul:hasMatchPattern` (sorted) read
   with `_part`, at least one (RB-6.57); each `srul:hasAggregation` (sorted) with exactly one
   `aggregateFunction`, `aggregatesVariable`, `bindsVariable` (RB-6.58), the function a key of
   `AGGREGATES` (RB-6.59), kept as the tuple `(function, folded var IRI, bound var IRI)`; each
@@ -144,10 +144,10 @@ base class `emit.Emitter`, the SPARQL writer.
   `str()` of the literal, whatever its datatype); each `srul:hasFilterCondition` (sorted) with
   exactly one of `filterExpression` / `filterText` (RB-6.61) → `Filter(node, tree, text)`;
   strategy (RB-4.2); an aggregating rule must be `srul:Once` (RB-6.62); then the negative
-  conditions (sorted, `_part`) and the construct pattern (`_part`). All rules are loaded before
+  conditions (sorted, `_part`) and the construct patterns (sorted, `_part`). All rules are loaded before
   any is checked.
 - **RB-1.18** [since v0.1.0] `Rule` fields: `iri`, `label`, `match` [Part], `negatives` [Part],
-  `construct` Part, `bindings` [Binding] (dependency order after checking, RB-3.11), `filters`
+  `construct_patterns` [Part] (sorted by IRI) [changed vNEXT: was `construct`, one Part; RB-1.21], `bindings` [Binding] (dependency order after checking, RB-3.11), `filters`
   [Filter], `aggregations` [(fn, folded, bound)], `mode` (default assert), `strategy` (default
   `srul:Once`), `max_iterations` (int or None), `minted`, `verified` (variable IRIs),
   `enum_constraints`, `enum_generators`, `enum_nac_only` (variable texts), `typed_outputs`
@@ -168,6 +168,11 @@ base class `emit.Emitter`, the SPARQL writer.
   fully matches `LOCAL_NAME = [A-Za-z_][A-Za-z0-9_-]*` → `prefix:local` (first matching prefix
   in dict order); anything else → `t.n3()`. `is_var(t)`: `t` is a key of `var_text`, or a
   literal of datatype `spat:var` (declared or not).
+
+- **RB-1.21** [since vNEXT] `Rule.construct` is a read-only property: the rule's one construct
+  pattern. For a rule with several it raises `RuleError` `{label}: has {n} construct patterns;
+  read Rule.construct_patterns`. So code written for one R keeps working for every rule base it
+  could load before (R-7). The package itself reads only `construct_patterns`.
 
 ## Specifications
 

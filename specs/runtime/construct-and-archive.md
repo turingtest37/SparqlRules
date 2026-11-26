@@ -16,7 +16,7 @@ here only where the runner relies on them.
 ### Construct output graphs
 
 - **RUN-3.1** [since v0.1.0] [changed vNEXT: while a history records, the output is not cleared but its quads are deleted by its first writer, RUN-4.13] Each pattern rule has `r.clears`: for a Construct rule, the set
-  `{its construct pattern's constant srul:inGraph}`; for any other rule, empty. Just before the
+  of its construct patterns' constant `srul:inGraph`s [changed vNEXT: several, VOC-1.21]; for any other rule, empty. Just before the
   first application of a rule in a pass, the runner empties every graph in
   `r.clears − self._cleared` (sorted by IRI) with `backend.clear(g)` and adds it to
   `self._cleared`. `self._cleared` is reset at the start of each `run()`, so each output graph is
@@ -31,16 +31,16 @@ here only where the runner relies on them.
   `CLEAR SILENT GRAPH <g>` sent through `backend.update` (queued on fuseki). The IRI is written
   between angle brackets without escaping.
 - **RUN-3.4** [since v0.1.0] Run-time guard. `rb.guarded(r)` is true when the rule base has at
-  least one Construct output and either (a) `r` is not a Construct rule and its construct
-  pattern's `srul:inGraph` is a variable that could name an output graph (a plain graph variable
+  least one Construct output and either (a) `r` is not a Construct rule and one of its construct
+  patterns' `srul:inGraph` [changed vNEXT] is a variable that could name an output graph (a plain graph variable
   always could; a variable with an IRI template only if the template could mint that IRI), or
   (b) `r` is a Construct rule and one of its match patterns is in a graph variable that could
   name its own output. A guarded rule always runs on the SELECT path (RUN-2.1); before anything
-  is written, every row is checked: (a) the instantiated write graph, for a non-Construct rule,
-  must not be a Construct output (RUN-3-E1); (b) for a Construct rule, the value of each match
+  is written, every row is checked: (a) each construct pattern's instantiated write graph, in IRI
+  order, for a non-Construct rule, must not be a Construct output (RUN-3-E1); (b) for a Construct rule, the value of each match
   pattern's graph variable must not be in `r.clears` (RUN-3-E2). The first offending row raises;
   nothing of that application is written.
-- **RUN-3.5** [since v0.1.0] Only the construct pattern's graph is guarded. Graphs a rewrite
+- **RUN-3.5** [since v0.1.0] Only the construct patterns' graphs are guarded. Graphs a rewrite
   deletes from (its match patterns' graphs, L∖I) are not part of `guarded` nor of the row check,
   and negative conditions' graph variables are not checked (see Suspected bugs 1).
 

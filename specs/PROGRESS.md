@@ -2,6 +2,29 @@
 
 After any interruption, read this file and `git log --oneline -20` first (R-13).
 
+## Current: several construct patterns (feature/multiple-construct-patterns), Q-9
+
+- **Branch:** `feature/multiple-construct-patterns` from `develop` `588d964`, worked in the worktree at
+  an application's `.deps/SparqlRules`. SparqlPatterns: not implicated (no `spat:` term or shape counts construct
+  patterns; checked 2026-11-26), on `develop` `dab1b7c`.
+- **Task:** let a rule have several `srul:hasConstructPattern`, one R written into several graphs (VOC-1.21).
+
+| # | Step | State |
+|---|---|---|
+| 1 | Specs: VOC-1.21, EMIT-2.16, EMIT-2.17, RB-1.21; changed tags; Q-9; CONF-2.5 | done |
+| 2 | Vocabulary shape, definition; `verify.py`; example and negative | |
+| 3 | Compiler and runner: `construct_patterns`, groups, generic INSERT, Construct outputs, history | |
+| 4 | Conformance feature `multiConstruct` and cases; pytest | |
+| 5 | Skills (R-11), sparql-engines skill (R-12); changelog; reviewer (R-10) | |
+
+Verified facts (2026-11-26):
+- The EMIT-2.17 form (per-group unpivot columns, `?__unbound` in the last `IF`, `!BOUND(..) || NOT EXISTS`) gives
+  the expected dataset on pyoxigraph 0.5.12 and rdflib 7.6.0: a default-graph group and a named one, a
+  triple already there skipped.
+- No application (three checked) reads `Rule.construct`.
+
+## Earlier: history (feature/history)
+
 - **Branch:** `feature/history`, **stacked on `feature/agent-dev-rules`** (at `4c1fb26`, not yet merged into
   `develop`), at the developer's choice (Q-3): the specs and rules this work follows exist only there. It merges
   after that branch. Worked in a worktree at an application's `.deps/SparqlRules`. SparqlPatterns: untouched (no `spat:`

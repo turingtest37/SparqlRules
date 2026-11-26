@@ -45,6 +45,7 @@ There are **no golden files** in this repository (golden files are an applicatio
 | `ruleSet/sequence` | `order/sequence*`, many others | H |
 | `order/derived`, `check/sequence-dependencies`, `check/variable-namespace` | `order/*`, `refuse/undeclared-variable` | H |
 | `archive` | `archive/*` (4 result, 5 refusal) | H |
+| `multiConstruct` (several `srul:hasConstructPattern`, VOC-1.21) | `multiConstruct/*` | H |
 | `refuse` (documented refusals) | 44 refusal cases + 5 pytest refusals (`require_in_graph`, misspelt variable, unknown dialect, `spat:slotValue`, `example_rule_invalid.trig`) | H / A; the compiler has ~118 `RuleError(` sites (`rulebase.py` 99, `expr.py` 11, `run.py` 7, `emit.py` 1), most without a test |
 | Case rules conform to both shape files (CONF-2.8) | `sparqlrules conformance` only | H (CLI only; **not in pytest**, CONF-3.B2) |
 

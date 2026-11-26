@@ -27,7 +27,7 @@ check SHACL cannot make (the derived interface).
   | path | constraints | `sh:name` |
   |---|---|---|
   | `srul:hasMatchPattern` | `minCount 1`, `nodeKind sh:IRI` | "match pattern" |
-  | `srul:hasConstructPattern` | `minCount 1`, `maxCount 1`, `nodeKind sh:IRI` | "construct pattern" |
+  | `srul:hasConstructPattern` | `minCount 1`, `nodeKind sh:IRI` [changed vNEXT: no `maxCount`, VOC-1.21] | "construct pattern" |
   | `srul:hasNegativeCondition` | `nodeKind sh:IRI` | — |
   | `srul:strategy` | `maxCount 1`, `sh:in (srul:Once srul:ToFixpoint)` | — |
   | `srul:maxIterations` | `maxCount 1`, `datatype xsd:integer`, `minInclusive 1` | — |
@@ -35,8 +35,10 @@ check SHACL cannot make (the derived interface).
   Each property shape has one `sh:message` used for any of its constraints (table under Errors).
 - **SHP-4.4** `[since v0.1.0]` `sruls:ConstructModeShape` — `targetClass srul:Rule`;
   `sh:or ( [ sh:not [ sh:path srul:rewriteMode ; sh:hasValue srul:_RewriteMode_construct ] ]
-  [ sh:path ( srul:hasConstructPattern srul:inGraph ) ; sh:minCount 1 ; sh:nodeKind sh:IRI ] )`:
-  a Construct rule's R has an IRI `srul:inGraph`. Whether that IRI is a constant (not a graph
+  [ sh:property [ sh:path srul:hasConstructPattern ; sh:minCount 1 ; sh:node [ sh:property [
+  sh:path srul:inGraph ; sh:minCount 1 ; sh:nodeKind sh:IRI ] ] ] ] )`: every construct pattern
+  of a Construct rule has an IRI `srul:inGraph` [changed vNEXT: was the path
+  `( srul:hasConstructPattern srul:inGraph )`, which one graph among several would satisfy]. Whether that IRI is a constant (not a graph
   variable) and that no other rule writes it are left to the compiler.
 - **SHP-4.5** `[since v0.1.0]` `sruls:ConstructOnceShape` — `targetClass srul:Rule`;
   `sh:or ( [ sh:not [ rewriteMode hasValue construct ] ] [ sh:path srul:strategy ; sh:not [ sh:in
@@ -122,7 +124,9 @@ check SHACL cannot make (the derived interface).
     subject or object) both in ANY of the rule's match-pattern graphs and in the construct-pattern
     graph; `ORDER BY ?rule`. Written with `FILTER NOT EXISTS` (not COUNT) because rdflib raises
     `NotBoundError` inside COUNT on unbound groups. A rule whose pattern graphs do not exist at all
-    is reported as empty.
+    is reported as empty. With several construct patterns (VOC-1.21) each is tested on its own, so
+  a construct pattern that shares no variable with L is reported even when another one does
+  [since vNEXT].
   Both need a dataset-aware engine; in rdflib `Dataset.default_union = True` must be set first
   (TriG default-graph triples land in a context named after the file).
 - **SHP-4.21** `[since v0.1.0]` Left to the compiler, by the shapes' own comments: the character
@@ -193,12 +197,12 @@ All `sh:Violation`. A property shape's single message is reported for any of its
 | ID | Shape / path | Exact `sh:message` |
 |---|---|---|
 | SHP-4.3 | RuleShape / `hasMatchPattern` | `A Rule must have at least one srul:hasMatchPattern (its L; several are a conjunction).` |
-| SHP-4.3 | RuleShape / `hasConstructPattern` | `A Rule must have exactly one srul:hasConstructPattern (its R).` |
+| SHP-4.3 | RuleShape / `hasConstructPattern` | `A Rule must have at least one srul:hasConstructPattern (its R; several are one R, written together).` [changed vNEXT] |
 | SHP-4.3 | RuleShape / `hasNegativeCondition` | `srul:hasNegativeCondition must name a SparqlPattern by IRI; the pattern IS its named graph.` |
 | SHP-4.3 | RuleShape / `strategy` | `srul:strategy must be srul:Once or srul:ToFixpoint.` |
 | SHP-4.3 | RuleShape / `maxIterations` | `srul:maxIterations must be a single integer of at least 1. Zero or a negative bound cannot be satisfied by any run.` |
 | SHP-4.3 | RuleShape / `rewriteMode` | `A Rule must state exactly one srul:rewriteMode, one of srul:_RewriteMode_construct, srul:_RewriteMode_assert or srul:_RewriteMode_rewrite. The fork between f(G), G union f(G) and DELETE/INSERT is semantic and must not be left implied.` |
-| SHP-4.4 | ConstructModeShape | `A srul:_RewriteMode_construct rule writes its own graph, which a runner clears and fills again on each run: its construct pattern needs a srul:inGraph naming that graph.` |
+| SHP-4.4 | ConstructModeShape | `A srul:_RewriteMode_construct rule writes its own graph, which a runner clears and fills again on each run: each of its construct patterns needs a srul:inGraph naming that graph.` [changed vNEXT] |
 | SHP-4.5 | ConstructOnceShape | `A srul:_RewriteMode_construct rule computes f(G) once: it cannot be srul:ToFixpoint.` |
 | SHP-4.6 | ConstructPatternNoInstructionShape | `A pattern used as srul:hasConstructPattern must not carry spat:instructionText: instruction such as a FILTER is meaningless in a construct template.` |
 | SHP-4.7 | NegativeConditionShape | `A negative condition is a Basic Graph Pattern like any other SparqlPattern: no FILTER, OPTIONAL or UNION, and so no instructionText to splice into one. A test needing an inequality is not expressible as a NAC.` |
@@ -265,8 +269,8 @@ only), which requires every case that expects a result to conform.
 | ID | Positive (conforms) | Negative (caught) |
 |---|---|---|
 | SHP-4.1–4.2 | verify.py §1 parse | **no test** of header or severities |
-| SHP-4.3 | verify.py §3, §8; conformance shapes section | verify.py §4 `missing rewriteMode`, `two construct patterns`, `unknown strategy`, `zero maxIterations`. `hasNegativeCondition` nodeKind: **no negative case**. |
-| SHP-4.4 | verify.py §3 (`example_rule.trig` etc.) | §4 `Construct with no output graph`, focus `ConstructNoGraph` |
+| SHP-4.3 | verify.py §3, §8; conformance shapes section | verify.py §4 `missing rewriteMode`, `unknown strategy`, `zero maxIterations` (`two construct patterns` removed in vNEXT: now legal). `hasNegativeCondition` nodeKind: **no negative case**. |
+| SHP-4.4 | verify.py §3 (`example_rule.trig`, `example_multi_construct_rule.trig` etc.) | §4 `Construct with no output graph`, focus `ConstructNoGraph`; focus `TwoConstructs` (the second of two construct patterns has no graph) |
 | SHP-4.5 | verify.py §3 | §4 `Construct run to a fixpoint`, focus `ConstructToFixpoint` |
 | SHP-4.6 | verify.py §3 | §4 `instructionText on R` |
 | SHP-4.7 | verify.py §3 (`example_nac_rule.trig`) | §4 `instructionText on a NAC` |
