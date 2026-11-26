@@ -15,7 +15,7 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 | 2 | Vocabulary shape, definition; `verify.py`; example and negative | done: verify.py ALL CHECKS PASSED |
 | 3 | Compiler and runner: `construct_patterns`, groups, generic INSERT, Construct outputs, history | done: pytest 458 passed, 8 skipped (no Fuseki); every example and conformance rule compiles to the same text as on develop, in all three dialects (compile, select, construct, listing) |
 | 4 | Conformance feature `multiConstruct` and cases; pytest | done: 11 cases (7 result, 4 refusal); conformance 120 PASS on oxigraph, rdflib, and Fuseki 5.6.0 (mem) generic and jena; pytest 494 passed, 8 skipped; with Fuseki (mem) 755 passed before the new test file |
-| 5 | Skills (R-11), sparql-engines skill (R-12); changelog; reviewer (R-10) | |
+| 5 | Skills (R-11), sparql-engines skill (R-12); changelog; reviewer (R-10) | skills and changelog done; reviewer not run: a prototype, not proposed for merge. Open for the developer (R-19): the four defaults in Q-9 |
 
 Verified facts (2026-11-26):
 - The EMIT-2.17 form (per-group unpivot columns, `?__unbound` in the last `IF`, `!BOUND(..) || NOT EXISTS`) gives

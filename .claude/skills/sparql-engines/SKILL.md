@@ -55,6 +55,12 @@ On Fuseki/TDB2 (README, measured by the developer earlier): one request per rule
 - **rdflib's prepared-query cache** is keyed by rule IRI for the backend's lifetime (BE-2.10); a changed
   rule with the same IRI on a reused backend runs the old query.
 - **GRAPH inside a CONSTRUCT template is not SPARQL 1.1**; both local engines reject it (EMIT-1.20).
+- **An unbound column in one INSERT that writes several graphs** (EMIT-2.17). `BIND(IF(?__t = 1, x,
+  ?__unbound) AS ?c)` leaves `?c` unbound on other rows (the IF's error leaves the BIND unbound,
+  SPARQL 1.1 §18.6), a template triple with an unbound variable is not inserted (Update §3.1.3), and
+  `FILTER(!BOUND(?c) || NOT EXISTS { ... })` keeps those rows, which a bare `NOT EXISTS` over the
+  unbound triple would drop. Measured 2026-11-26: the same dataset on pyoxigraph 0.5.12, rdflib 7.6.0
+  and Fuseki 5.6.0 (mem), through the `multiConstruct/*` cases.
 - **Comment headers:** a `skos:prefLabel` with a newline breaks the `#` comment we write before each
   update, and rdflib's `parseUpdate` then rejects the listing (EMIT-2.3).
 

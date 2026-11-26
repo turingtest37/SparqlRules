@@ -28,8 +28,12 @@ When it passes, apply the same edit to the real tree (or copy the file back if t
 ## The checklist, for one new rule
 
 1. **Name its input and output graphs.** A chain is rules joined by graphs: a rule reads graphs
-   (`srul:inGraph` on its match patterns) and writes one (`srul:inGraph` on its construct
-   pattern). A later rule reads that graph. An unscoped pattern means the *default* graph only.
+   (`srul:inGraph` on its match patterns) and writes them (`srul:inGraph` on its construct
+   patterns). A later rule reads those graphs. An unscoped pattern means the *default* graph only.
+   To write several graphs from one match, give the rule several construct patterns, one per
+   graph (unreleased, `feature/multiple-construct-patterns`): R is their union, every match writes
+   all of them, and a minted IRI is the same node in each. Under `_RewriteMode_construct` each one
+   needs a constant graph of the rule's own.
 2. **Declare every variable** in the variables-only namespace (e.g. `appv:`). A resource variable
    is `a spat:SparqlVariable ; spat:variableText "?x"`. A literal is `a spat:LiteralVariable ;
    spat:variableText "?id" ; spat:requiresDatatype xsd:string`, written `"?id"^^spat:var` in a
@@ -84,7 +88,8 @@ Each message is quoted as the compiler prints it.
 | same, for `?planCoveredItem` … `slot ndc` | reusing a whole output pattern pulls in *every* minted variable in it | bind those slots too (add the pattern that binds them), or read through a smaller pattern of your own |
 | `runs Rule 2: Publish (sequence 2) no later than Remove … (sequence 3), whose output it reads` | reader ordered before its writer | swap the `gist:sequence` numbers |
 | `gist:isFirstMemberOf contradicts gist:sequence` | a sequence number lower than the first member's | renumber, or move `isFirstMemberOf` |
-| `a Construct rule writes its own graph, … so its construct pattern needs a srul:inGraph naming a constant graph` | Construct mode with no `inGraph` or a variable one | give R a constant graph, or use Assert |
+| `a Construct rule writes its own graph, … so its construct pattern needs a srul:inGraph naming a constant graph` | Construct mode with a construct pattern (any of them) with no `inGraph` or a variable one | give every construct pattern a constant graph, or use Assert |
+| `needs exactly one srul:hasConstructPattern` | a compiler older than `feature/multiple-construct-patterns`, and a rule with two construct patterns | move `.deps/SparqlRules` to that branch (sparqlrules-update-deps), or split the rule into one per output graph, each with the same match |
 | `negatives FAIL compiler refuses <label>` with a compile error in the message | the rule base itself doesn't compile, so the negative copy fails for the wrong reason | fix the compile error first; the negatives pass again |
 | `golden … regenerate: sparqlrules golden --write` | expected after any rule change | `$SR golden --write` |
 
