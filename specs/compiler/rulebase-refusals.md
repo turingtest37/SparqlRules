@@ -101,6 +101,21 @@ stage, rows are listed in the order the code tests them.
 | RB-6.42 [since v0.1.0] | slots | the slot value is not a declared variable | `slot {name} of {var text or iri} names {value}, which is not a declared variable` |
 | RB-6.43 [since v0.1.0] | slots | a slot name is repeated | `{var iri} binds slot {name} twice` |
 
+### Pattern identifiers [since vNEXT]
+
+| ID | Stage | Condition | Message |
+|---|---|---|---|
+| RB-6.110 [since vNEXT] | `_load_pattern_ids` | a pattern has several `gist:idText` | `pattern {iri} has {n} gist:idText values; a pattern has at most one identifier` |
+| RB-6.111 [since vNEXT] | `_load_pattern_ids` | the value is not a plain string | `pattern {iri}: gist:idText is {n3(value)}; a pattern's identifier is a plain string` |
+| RB-6.112 [since vNEXT] | `_resolve_pattern_ids` | a match pattern reads the identifier of a pattern that has none | `{label}: pattern {part} reads the gist:idText of {P}, which declares none` |
+| RB-6.113 [since vNEXT] | `_resolve_pattern_ids` | the object is an IRI | `{label}: pattern {part} reads the gist:idText of {P} into {term}; an identifier is a string: write "?x"^^spat:var or the string itself` |
+| RB-6.114 [since vNEXT] | `_resolve_pattern_ids` | a string object that is not the identifier | `{label}: pattern {part} requires the gist:idText of {P} to be {n3(object)}, but it is {n3(id)}, so the rule could never match` |
+| RB-6.115 [since vNEXT] | `_resolve_pattern_ids` | the variable requires a datatype the identifier does not have | `{label}: {x} would take the gist:idText of {P}, {n3(id)}, which its spat:requiresDatatype refuses` |
+| RB-6.116 [since vNEXT] | `_resolve_pattern_ids` | the variable's `spat:oneOf` does not list the identifier | `{label}: {x} would take the gist:idText of {P}, {n3(id)}, which its spat:oneOf does not list` |
+| RB-6.117 [since vNEXT] | `_resolve_pattern_ids` | one variable takes two different identifiers | `{label}: {x} takes the gist:idText of {P1} ({n3(id1)}) and of {P2} ({n3(id2)}), so the rule could never match` |
+| RB-6.118 [since vNEXT] | `_resolve_pattern_ids`, `_load_for_each` | an identifier triple in a negative condition or the `srul:forEach` pattern | `{where} reads the gist:idText of {P}; a pattern's identifier is read only in a match pattern`, where `{where}` is `{label}: negative condition {iri}` or `{rule set label}: the srul:forEach pattern` |
+| RB-6.119 [since vNEXT] | `_resolve_pattern_ids` | every match triple is an identifier triple | `{label}: its match patterns read only pattern identifiers; L must also read the data` |
+
 ### Patterns, members, rule loading
 
 | ID | Stage | Condition | Message |

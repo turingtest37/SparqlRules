@@ -38,7 +38,7 @@ specified under `specs/compiler/`.
   a rule declared in the vocabulary when both are loaded into one dataset.
 - **VOC-1.4** `[since v0.1.0]` The file re-declares, without definitions, the external terms it
   uses: `gist:isFirstMemberOf`, `gist:isMemberOf`, `gist:providesOrderFor` (`owl:ObjectProperty`);
-  `gist:containedText`, `gist:sequence` (`owl:DatatypeProperty`); `gist:OrderedCollection`,
+  `gist:containedText`, `gist:idText` [since vNEXT: VOC-1.22], `gist:sequence` (`owl:DatatypeProperty`); `gist:OrderedCollection`,
   `gist:OrderedMember`, `gist:Specification`, `spat:SparqlPattern`, `spat:SparqlVariable`
   (`owl:Class`); and the annotation properties `skos:definition`, `skos:editorialNote`,
   `skos:example`, `skos:prefLabel`, `skos:scopeNote`. It also asserts `rdf:type rdfs:label "type"`
@@ -100,6 +100,17 @@ specified under `specs/compiler/`.
   variables are IRIs typed `spat:SparqlVariable`; literal-position variables are written
   `"?x"^^spat:var` inside patterns and declared as `spat:LiteralVariable` with the same
   `spat:variableText` (CLAUDE.md, examples/README.md).
+- **VOC-1.22** `[since vNEXT]` A pattern's identifier (Q-10, 2026-11-26). A pattern may carry one
+  `gist:idText`, a plain string, in the default graph with its other descriptions
+  (`:P a spat:SparqlPattern ; gist:idText "p-17"`). On its own it changes nothing the rule does.
+  A match pattern reads it with the triple `<P> gist:idText O`, where `P` is a pattern of the rule
+  base, which may be the pattern holding the triple. That triple is answered from the rule base when
+  the rule is compiled, not matched in the data. With `O` a literal variable (`"?id"^^spat:var`),
+  every solution of L binds `?id` to `P`'s identifier. With `O` a string, the triple holds if
+  that string is the identifier, and the rule is refused if it is not (it could never match).
+  The triple reads no graph, so it does not take part in rule order (RB-4). Only a match pattern
+  reads an identifier this way: in a negative condition or the `srul:forEach` pattern the triple is
+  refused, and in a construct pattern it is an ordinary triple, written to R's graph like any other.
 
 ### Rewrite modes
 

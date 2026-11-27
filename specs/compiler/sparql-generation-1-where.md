@@ -55,6 +55,7 @@ pattern), `for_each`, and the methods `term`, `is_var`, `part_vars`, `binding_re
   1. the forEach item's `VALUES` row, when an item is given (EMIT-1.6);
   2. one `VALUES` line per spat:oneOf variable the rule uses as a constraint or a generator that
      is not already bound by step 1 or by the assumed variables (EMIT-1.8);
+  2a. [since vNEXT] one `VALUES` line per variable that takes a pattern's identifier (EMIT-1.22);
   3. the match triples in join order (EMIT-1.9), grouped into graph blocks, interleaved with the
      pending items (EMIT-1.10) at the earliest point each is ready;
   4. any pending item never ready, in pending order.
@@ -230,6 +231,16 @@ pattern), `for_each`, and the methods `term`, `is_var`, `part_vars`, `binding_re
 - **EMIT-1.20** [since v0.1.0] **`construct(r, item=None)`**: `<prologue>CONSTRUCT {` / R's groups
   (EMIT-2.16 [changed vNEXT]; or R∖I for a rewrite), each graph-wrapped per EMIT-1.3 at a two-space indent / `}` / `WHERE {` / body / `}`. Nothing
   in the package calls it.
+- **EMIT-1.22** [since vNEXT] **Pattern identifiers** (VOC-1.22, RB-3.24). Each variable in
+  `Rule.pattern_ids`, sorted by name, is written `VALUES ?x { "id" }`: the identifier as a
+  plain string, escaped as `Literal.n3()` does. It is written after the `spat:oneOf` lines
+  (EMIT-1.5 step 2a) and counts as bound from then on. VALUES is used rather than BIND
+  because the same variable may also be matched in the data, and VALUES joins with that
+  match where BIND would be refused. No datatype FILTER is written for it, since RB-3.24
+  checked the datatype when the rule was compiled. With an aggregation the lines sit inside
+  the innermost subquery, with the oneOf constraints (EMIT-1.17), and the variables are
+  among the ones the distinct subquery projects. The identifier triple itself is written
+  nowhere in the WHERE body.
 - **EMIT-1.21** [since v0.1.0] **Reserved names.** The compiler's own variables are `?__s`, `?__p`, `?__o`,
   `?__t` (EMIT-2.5), `?__one`, and `?__unbound` with `?__s<k>`, `?__p<k>`, `?__o<k>` for k ≥ 1
   (EMIT-2.17) [changed vNEXT]; the rule base refuses user variables whose text starts `?__`.

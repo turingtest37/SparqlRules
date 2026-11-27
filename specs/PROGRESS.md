@@ -2,7 +2,24 @@
 
 After any interruption, read this file and `git log --oneline -20` first (R-13).
 
-## Current: several construct patterns (feature/multiple-construct-patterns), Q-9
+## Current: a pattern's identifier (feature/pattern-id-text), Q-10
+
+- **Branch:** `feature/pattern-id-text`, **stacked on `feature/multiple-construct-patterns`** (at
+  `4df190e`, not merged): the application that asked needs both. Worked in the worktree at
+  an application's `.deps/SparqlRules`. SparqlPatterns is not implicated: its shapes have no shape for
+  `spat:SparqlPattern` and say nothing of `gist:` terms (checked 2026-11-26). It stays on
+  `develop` `dab1b7c`.
+- **Task:** read a pattern's `gist:idText` in a match pattern (VOC-1.22).
+
+| # | Step | State |
+|---|---|---|
+| 1 | Specs: VOC-1.22, SHP-4.25, RB-1.22, RB-3.24, RB-6.110 to 6.119, EMIT-1.22; changed tags; Q-10; CONF-2.5 | done |
+| 2 | Vocabulary shape, definition; `verify.py`; example and negative | |
+| 3 | Compiler: `_load_pattern_ids`, `_resolve_pattern_ids`, VALUES | |
+| 4 | Conformance feature `patternId` and cases; pytest | |
+| 5 | Skills (R-11); changelog; reviewer (R-10) | |
+
+## Earlier: several construct patterns (feature/multiple-construct-patterns), Q-9
 
 - **Branch:** `feature/multiple-construct-patterns` from `develop` `588d964`, worked in the worktree at
   an application's `.deps/SparqlRules`. SparqlPatterns: not implicated (no `spat:` term or shape counts construct

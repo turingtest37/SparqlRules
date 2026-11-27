@@ -35,7 +35,26 @@ change the query around them.
 - **RB-3.3** [since v0.1.0] *matched* is the item variables (`item_vars`) plus every variable
   of every match pattern: triple terms and a variable scope. The `oneOf` generators are added
   to it after the roles are worked out. Variables that appear only in negative conditions
-  are existential there and are never checked.
+  are existential there and are never checked. [changed vNEXT: *matched* also holds the
+  variables that take a pattern's identifier (RB-3.24).]
+- **RB-3.24** [since vNEXT] Pattern identifiers read in a rule (`_resolve_pattern_ids`, VOC-1.22).
+  This runs when the rule is loaded, before any other check. An *identifier triple* is one whose
+  subject is a pattern of the rule base (RB-1.22) and whose predicate is `gist:idText`.
+  - In a negative condition it raises RB-6.118 (negative conditions are tried in order of IRI).
+  - In a match pattern, the subject must have an identifier (RB-6.112). An IRI object raises
+    RB-6.113, whether it is a declared variable or not. A string object must equal the identifier
+    (RB-6.114). A `^^spat:var` object is a literal variable: the identifier must satisfy the
+    variable's `spat:requiresDatatype` (RB-6.115) and be listed by its `spat:oneOf`, if it has
+    one (RB-6.116). Two identifier triples that give one variable different identifiers raise
+    RB-6.117.
+  - Each identifier triple is removed from its match pattern. `Rule.pattern_ids` maps each
+    variable's text to the identifier it takes. A match pattern left with no triples is dropped
+    from `Rule.match`, since it reads no graph. If no match pattern is left, RB-6.119 is raised.
+  - In a construct pattern nothing changes. The triple is written like any other.
+
+  The match patterns are worked through in IRI order, and their triples in pattern order
+  (RB-1.16). Every check above uses the rule base's declarations, not the data. The
+  `srul:forEach` pattern is checked when it is loaded: an identifier triple there raises RB-6.118.
 - **RB-3.4** [since v0.1.0] Aggregations, in load order, are checked like this:
   - both the folded variable and the bound variable must be declared (RB-6.71, checked in
     that order);

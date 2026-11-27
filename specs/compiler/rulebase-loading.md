@@ -110,7 +110,7 @@ base class `emit.Emitter`, the SPARQL writer.
   | rule | `srul:hasMatchPattern`, `hasConstructPattern`, `hasNegativeCondition`, `hasBinding`, `hasFilterCondition`, `hasAggregation`, `rewriteMode`, `strategy`, `maxIterations` |
   | rule set | `srul:forEach`, `srul:orderBy`, `srul:strategy`, `srul:maxIterations` |
   | membership | `gist:isMemberOf`, `gist:providesOrderFor`, `gist:sequence`, `gist:isFirstMemberOf` |
-  | pattern | `srul:inGraph` |
+  | pattern | `srul:inGraph`, `gist:idText` [since vNEXT: VOC-1.22] |
   | variable | `spat:variableText`, `requiresDatatype`, `oneOf`, `iriTemplate`, `isMintedBy`, `hasSlot` |
   | binding | `srul:bindsVariable`, `bindExpression`, `bindText` |
   | filter condition | `srul:filterExpression`, `filterText` |
@@ -133,6 +133,12 @@ base class `emit.Emitter`, the SPARQL writer.
   not `^^spat:var` raises RB-6.45; a `"?x"^^spat:var` literal is accepted as a graph variable.
   A scope typed `spat:TabularDataSource` in `meta` raises RB-6.46 (on any pattern, R
   included). The pattern node need not be typed `spat:SparqlPattern`.
+- **RB-1.22** [since vNEXT] Pattern identifiers (`_load_pattern_ids`, VOC-1.22), loaded after the
+  term check. The patterns of the rule base are every node of the kind "pattern" (RB-1.14) and
+  every subject typed `spat:SparqlPattern`. For each, its `gist:idText` values: more than one
+  raises RB-6.110; one that is not a literal, or has a language tag, or a datatype other than
+  `xsd:string`, raises RB-6.111. `RuleBase.pattern_ids` maps each pattern that has one to its
+  identifier as a plain `Literal`; `RuleBase.patterns` is the set of every pattern.
 - **RB-1.17** [since v0.1.0] Rule loading (`_load(iri)`), in this order: exactly one
   `srul:rewriteMode`, one of `srul:_RewriteMode_assert`, `_rewrite`, `_construct` (RB-6.55);
   at least one `srul:hasConstructPattern` (RB-6.56) [changed vNEXT: was exactly one]; every `srul:hasMatchPattern` (sorted) read
@@ -234,6 +240,7 @@ implements on a rule; it would be ignored`.
 | RB-1.13, 1.14 | rulebase.py:395–440 | `_check_terms` |
 | RB-1.15 | ns.py:63–93 | `TERMS`, `ANNOTATIONS`, `RULE_ONLY`, `REFUSED` |
 | RB-1.16 | rulebase.py:657 | `_part`, `Part` (122) |
+| RB-1.22 | rulebase.py | `_load_pattern_ids`, `pattern_ids`, `patterns` |
 | RB-1.17 | rulebase.py:697 | `_load`, `Binding` (129), `Filter` (137) |
 | RB-1.18 | rulebase.py:147–188 | `Rule` |
 | RB-1.19 | rulebase.py:345–354 | `ordered`, `uses_graphs` |

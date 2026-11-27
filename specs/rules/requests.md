@@ -136,6 +136,29 @@ for the developer to confirm (R-19):
 4. In the generic dialect, an R in several graphs compiles to one INSERT whose unpivot gives each
    graph its own columns (EMIT-2.17), so L is evaluated once and the update stays one operation.
 
+## Q-10. 2026-11-26, a pattern's identifier
+
+> Add support in the compiler for the gist::idText predicate applied between a SparqlPattern and
+> some string value representing the identifier.
+
+The application's rules give each pattern a `gist:idText`, and one
+match pattern holds `<itself> gist:idText "?pattern_id"^^spat:var`, so that a minted IRI can
+carry the pattern's identifier in a slot. These are the defaults the agent chose, for the
+developer to confirm (R-19):
+
+1. The identifier is `gist:idText` on the pattern node, in the default graph: at most one per
+   pattern, and a plain string.
+2. A match pattern reads it with `<P> gist:idText O`, where P is any pattern of the rule base,
+   its own or another's. The triple is answered from the rule base when the rule is compiled
+   (`VALUES ?x { "id" }`), not matched in the data.
+3. The triple is refused in a negative condition or the `srul:forEach` pattern. In a construct
+   pattern it is an ordinary write.
+4. A pattern IRI read this way without an identifier is refused, where until now the triple was
+   matched in the data and almost certainly found nothing. Any rule base with such a match
+   changes from "matches nothing" to "refused".
+5. A B bump (a new capability). Until now `gist:idText` on a pattern was refused (RB-6.19), so no
+   rule base that loads today carries one.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -147,4 +170,5 @@ for the developer to confirm (R-19):
 | Q-5 | R-19 | `specs/BACKLOG.md` (B-1 approach, B-2 decisions, B-4 decision) |
 | Q-6 | R-1, R-2, R-19 | RUN-4.18 (renamed), RUN-4.19 to 4.22, RUN-4-E7 to E10, VOC-6.3 (changed), VOC-6.8 to 6.12, SHP-4.24; `specs/BACKLOG.md` B-4 |
 | Q-9 | R-1, R-2, R-7, R-19, R-20 | VOC-1.9, VOC-1.13, VOC-1.14 (changed), VOC-1.21; SHP-4.3, SHP-4.4 (changed); RB-1.17, RB-1.18 (changed), RB-1.21; RB-3.15, RB-4.1, RB-4.4, RB-4.5, RB-4.6, RB-4.13, RB-5.1, RB-6.56 (changed); EMIT-1.20, EMIT-1.21, EMIT-2.3 to 2.6, EMIT-2.14 (changed), EMIT-2.16, EMIT-2.17; RUN-2.5, RUN-2.8, RUN-3.1, RUN-3.4, RUN-3.5, RUN-4.13 (changed); CONF-2.5 (changed); VOC-5 (§3, §4 and the negative table) |
+| Q-10 | R-1, R-2, R-7, R-19, R-20 | VOC-1.4 (changed), VOC-1.22; SHP-4.8 (changed), SHP-4.25; RB-1.15 (changed), RB-1.22; RB-3.3 (changed), RB-3.24; RB-6.110 to 6.119; EMIT-1.5 (changed), EMIT-1.22; CONF-2.5 (changed); VOC-5 (the example and the negative) |
 | Q-8 | R-6, R-7, R-19, R-20 | `tools/migrate_namespaces.py`, `specs/tools/migrate-namespaces.md` (MIG-1), LOC-4.17, `LICENSE`, `LICENSE-CC-BY-4.0`, `NOTICE`, `CLAUDE.md` (Naming), every spec and file naming a namespace |

@@ -52,6 +52,9 @@ check SHACL cannot make (the derived interface).
   `srul:inGraph` `maxCount 1`, `nodeKind sh:IRI`, `sh:name "in graph"`. Only arity and node kind
   are checked: variable-vs-constant needs a lookup, and "a graph variable used by R is bound by L"
   needs both pattern graphs (left to the compiler). Untyped patterns are not targeted.
+  [changed vNEXT: and `gist:idText` (SHP-4.25).]
+- **SHP-4.25** `[since vNEXT]` `sruls:SparqlPatternShape` also constrains `gist:idText` (VOC-1.22):
+  `maxCount 1`, `datatype xsd:string`, `sh:name "identifier"`. The message is in the table below.
 - **SHP-4.9** `[since v0.1.0]` `sruls:BindingShape` — `sh:targetObjectsOf srul:hasBinding`
   (typed or not):
   | path | constraints | `sh:name` |
@@ -207,6 +210,7 @@ All `sh:Violation`. A property shape's single message is reported for any of its
 | SHP-4.6 | ConstructPatternNoInstructionShape | `A pattern used as srul:hasConstructPattern must not carry spat:instructionText: instruction such as a FILTER is meaningless in a construct template.` |
 | SHP-4.7 | NegativeConditionShape | `A negative condition is a Basic Graph Pattern like any other SparqlPattern: no FILTER, OPTIONAL or UNION, and so no instructionText to splice into one. A test needing an inequality is not expressible as a NAC.` |
 | SHP-4.8 | SparqlPatternShape / `inGraph` | `srul:inGraph must name a graph by IRI -- either a declared spat:SparqlVariable or a constant graph. No literal can name a graph.` |
+| SHP-4.25 | SparqlPatternShape / `gist:idText` | `A pattern has at most one gist:idText, its identifier: a plain string. A match pattern reads it with <pattern> gist:idText "?x"^^spat:var.` |
 | SHP-4.9 | BindingShape / `bindText` | `A binding carries exactly one non-blank srul:bindText string. A binding with no expression binds nothing, and whatever reads its variable reads nothing.` |
 | SHP-4.9 | BindingShape / `bindExpression` | `A binding carries at most one srul:bindExpression: an expression node (a blank node), or a declared variable it copies -- not a literal.` |
 | SHP-4.9 | BindingShape / `bindText` not-clause | `srul:bindText is an expression, not a clause: the engine supplies BIND, its parentheses and the AS ?variable. Write MD5(STR(?x)), not BIND(MD5(STR(?x)) AS ?y).` |
