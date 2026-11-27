@@ -17,7 +17,7 @@ DERIVED = "urn:sparqlrules:example:labsafety:derived"
 COMPILES = ["example_aggregation_rule.trig", "example_archiving_rule.trig", "example_binding_rule.trig",
             "example_for_each_rule_set.trig", "example_graph_rule.trig",
             "example_minting_function_rule.trig", "example_minting_rule.trig",
-            "example_multi_construct_rule.trig", "example_multi_match_rule.trig", "example_nac_rule.trig", "example_oneof_rule.trig",
+            "example_multi_construct_rule.trig", "example_multi_match_rule.trig", "example_pattern_id_rule.trig", "example_nac_rule.trig", "example_oneof_rule.trig",
             "example_rewrite_rule.trig", "example_rule.trig"]
 REFUSED = {
     "example_rule_invalid.trig": "",

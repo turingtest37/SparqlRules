@@ -366,6 +366,16 @@ srul:hasMatchPattern rdf:type owl:ObjectProperty ;
                  pattern repeated in R is preserved. An engine may refuse several match
                  patterns under _RewriteMode_rewrite, which deletes from one target graph and
                  so cannot honour a match found in a second.
+
+                 A pattern may carry an identifier, one gist:idText string, beside its
+                 srul:inGraph. A match pattern reads it with the triple
+                 <pattern> gist:idText "?id"^^spat:var (its own identifier or another
+                 pattern's), and that triple is answered from the rule base, not from the data:
+                 every match binds ?id to the identifier. A slot can then carry which pattern a
+                 minted IRI came from. With a string in place of the variable the triple holds
+                 when the string is the identifier, and the rule is refused when it is not. A
+                 negative condition or a srul:forEach pattern cannot read an identifier. In a
+                 construct pattern the triple is written like any other.
                  """ .
 
 
@@ -561,6 +571,10 @@ srul:targetGraph rdf:type owl:ObjectProperty ,
 
 ###  https://w3id.org/semanticarts/ns/ontology/gist/containedText
 gist:containedText rdf:type owl:DatatypeProperty .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/idText
+gist:idText rdf:type owl:DatatypeProperty .
 
 
 ###  https://w3id.org/semanticarts/ns/ontology/gist/sequence

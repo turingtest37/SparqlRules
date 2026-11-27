@@ -1,0 +1,3 @@
+description = """A negative condition cannot read a pattern's identifier: it is read only in a match pattern."""
+features = ["assert", "inGraph", "nac", "patternId", "refuse"]
+expect_error = "negative condition https://example.org/conformance/rules/Tag_N reads the gist:idText of https://example.org/conformance/rules/Tag_L; a pattern's identifier is read only in a match pattern"

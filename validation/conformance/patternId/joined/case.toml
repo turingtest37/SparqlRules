@@ -1,0 +1,2 @@
+description = """The variable that takes the identifier is also matched in the data, and the two join: only the person whose code is the identifier is picked."""
+features = ["assert", "inGraph", "patternId"]

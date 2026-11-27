@@ -62,6 +62,11 @@
 :TwoConstructs_R1 { :_C_1 rdf:type ex:Employee . }
 :TwoConstructs_R2 { :_C_2 rdf:type ex:Contractor . }
 
+# 3b. A pattern with two identifiers (SHP-4.25): a pattern has at most one gist:idText, so a
+#    match pattern reading it would not know which to take.
+:TwoIds_P rdf:type spat:SparqlPattern ; gist:idText "first" , "second" .
+:TwoIds_P { :_C_1 rdf:type gist:Person . }
+
 
 # 4. variableText that is not a legal SPARQL variable -- no leading ? or $.
 :BadVariable
@@ -464,6 +469,7 @@ v:_N_2 rdf:type spat:LiteralVariable , spat:SparqlVariable ;
 #   :NoMode             -- missing srul:rewriteMode
 #   :InstructionOnR_R   -- instructionText on a construct pattern
 #   :TwoConstructs      -- a Construct rule's second construct pattern names no graph
+#   :TwoIds_P           -- a pattern with two gist:idText values
 #   v:_D_1               -- variableText "not a variable"
 #   v:_D_1               -- iriTemplate ":_D_<id>" has no {expression}
 #   v:_G_1               -- iriTemplate with no spat:hasSlot

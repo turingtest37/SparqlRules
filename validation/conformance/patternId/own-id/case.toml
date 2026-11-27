@@ -1,0 +1,2 @@
+description = """A match pattern reads its own gist:idText into a variable: every match binds it to the identifier, which R writes."""
+features = ["assert", "inGraph", "patternId"]

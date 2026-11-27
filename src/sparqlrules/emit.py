@@ -158,7 +158,7 @@ class Emitter:
 
     def _bound(self, r) -> set:
         """Every variable the rule binds before its negative conditions are tried."""
-        out = set(self.item_vars)
+        out = set(self.item_vars) | set(r.pattern_ids)
         for part in r.match:
             out |= self.part_vars(part)
         out |= {self.term(b.var) for b in r.bindings} | {self.term(v) for _, _, v in r.aggregations}
@@ -181,6 +181,9 @@ class Emitter:
         enums = (r.enum_constraints | r.enum_generators) if enums is None else enums
         lines += self.enum_values(enums - bound, indent)
         bound |= enums
+        # EMIT-1.22: a pattern's identifier, known when the rule is compiled
+        lines += [f"{indent}VALUES {x} {{ {r.pattern_ids[x].n3()} }}" for x in sorted(r.pattern_ids)]
+        bound |= set(r.pattern_ids)
         rule_bound = self._bound(r)
         pending = []                     # [needs, provides, text], in the order they may run
         if extras:
@@ -244,7 +247,7 @@ class Emitter:
         """The WHERE body's lines, indented four spaces."""
         if not r.aggregations:
             return self._plan(r, item, "    ", r.negatives, assume=assume, fanout=fanout)
-        inner_vars = set(self.item_vars)
+        inner_vars = set(self.item_vars) | set(r.pattern_ids)
         for part in r.match:
             inner_vars |= self.part_vars(part)
         inner_nacs = [n for n in r.negatives if self.part_vars(n) <= inner_vars]
@@ -263,7 +266,7 @@ class Emitter:
         group = sorted((used - produced - folded) & inner_vars)
         aggs = " ".join(f"({AGGREGATES[f]}({self.term(o)}) AS {self.term(v)})" for f, o, v in r.aggregations)
         # count matches, not stored copies of them: the distinct bindings of the match
-        matched = set()
+        matched = set(r.pattern_ids)
         for part in r.match:
             matched |= self.part_vars(part)
         matched |= {v for v in self.item_vars if v in self.rule_vars(r)}

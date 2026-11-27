@@ -1,0 +1,3 @@
+description = """One variable takes the identifiers of two patterns that differ, so the rule could never match."""
+features = ["assert", "inGraph", "patternId", "refuse"]
+expect_error = '''?by takes the gist:idText of https://example.org/conformance/rules/Tag_L ("tagger") and of https://example.org/conformance/rules/Tag_L2 ("other"), so the rule could never match'''

@@ -1,0 +1,33 @@
+# patternId/refuse-datatype: The variable requires an integer, which a string identifier never is.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Tag a srul:Rule ;
+    skos:prefLabel "Tag" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Tag_L ;
+    srul:hasConstructPattern :Tag_R .
+
+:Tag_L a spat:SparqlPattern ; gist:idText "tagger" ; srul:inGraph ex:people .
+:Tag_L { :Tag_L gist:idText "?k"^^spat:var . v:p a ex:Person ; ex:name "?by"^^spat:var . }
+v:k a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?k" ;
+    spat:requiresDatatype xsd:integer .
+
+:Tag_R a spat:SparqlPattern .
+:Tag_R { v:p ex:taggedBy "?by"^^spat:var . }
+
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:string .
+v:by a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?by" ;
+    spat:requiresDatatype xsd:string .

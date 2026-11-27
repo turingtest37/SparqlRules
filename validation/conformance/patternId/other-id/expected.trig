@@ -1,0 +1,16 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+ex:people {
+    d:ann a ex:Person ; ex:name "Ann" .
+    d:bob a ex:Person ; ex:name "Bob" .
+}
+
+ex:badges {
+    <https://example.org/conformance/data/_Badge_badge-writer:Ann> a ex:Badge ;
+        ex:holder d:ann ; ex:writtenBy "badge-writer" .
+    <https://example.org/conformance/data/_Badge_badge-writer:Bob> a ex:Badge ;
+        ex:holder d:bob ; ex:writtenBy "badge-writer" .
+}

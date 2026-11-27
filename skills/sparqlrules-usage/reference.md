@@ -76,7 +76,9 @@ written as rdflib writes them (`+00:00`), and `History(clock=...)` fixes them fo
 `rb.rules` holds the pattern rules; `rb.steps` is what runs, in order (rules and `srul:ArchivingRule`
 steps). A rule's R is `r.construct_patterns` (one or more, in IRI order) and `rb.construct_groups(r)`
 (R grouped by graph); `r.construct` still gives the one pattern of a rule that has one, and raises
-for a rule with several (unreleased, `feature/multiple-construct-patterns`). `sparqlrules.testing.Checks` builds an app's own graph-edit negative checks
+for a rule with several (unreleased, `feature/multiple-construct-patterns`). `rb.pattern_ids` maps each
+pattern to its `gist:idText`, and `r.pattern_ids` maps each variable that takes one to it. A match
+pattern's identifier triples are not in `r.match` (unreleased, `feature/pattern-id-text`). `sparqlrules.testing.Checks` builds an app's own graph-edit negative checks
 (`compile_refuses`, `shacl_refuses`), run from `[[check]]` in `sparqlrules.toml`.
 
 ## Backends and dialects

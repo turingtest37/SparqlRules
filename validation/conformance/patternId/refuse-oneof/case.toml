@@ -1,0 +1,3 @@
+description = """The variable's spat:oneOf does not list the identifier."""
+features = ["assert", "inGraph", "oneOf", "patternId", "refuse"]
+expect_error = "which its spat:oneOf does not list"

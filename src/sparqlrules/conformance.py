@@ -42,7 +42,7 @@ FEATURES = {"assert", "rewrite", "bindText", "bindExpression", "filterText", "fi
             "aggregation", "mint/iriTemplate", "mint/isMintedBy", "mint/read", "mint/graph", "nac", "inGraph", "forEach",
             "ToFixpoint", "ruleSet/sequence", "refuse", "order/derived", "check/sequence-dependencies",
             "check/variable-namespace", "oneOf", "requiresDatatype", "construct", "archive", "history",
-            "multiConstruct"}
+            "multiConstruct", "patternId"}
 FEATURES |= {"fn/" + str(f).split("_Function_")[-1] for f in ARITY}
 FEATURES |= {"agg/" + str(f).split("_Aggregate_")[-1] for f in AGGREGATES}
 SUPPORTED = frozenset(FEATURES)      # what the sparqlrules compiler declares: all of them

@@ -71,6 +71,14 @@ before this file was started (up to `514713f`) are in the git log.
   `Rule.construct_patterns`, `RuleBase.construct_groups(r)`, `examples/example_multi_construct_rule.trig`, and
   the conformance feature `multiConstruct` with 11 cases (`validation/conformance/multiConstruct/`), and
   `tests/test_multi_construct.py`.
+- A pattern's identifier (VOC-1.22, Q-10). A pattern may carry one `gist:idText`, a plain string. A match
+  pattern reads it with `<pattern> gist:idText "?x"^^spat:var`, which is answered from the rule base when the
+  rule is compiled (`VALUES ?x { "id" }`) rather than matched in the data. So a slot can mint into an IRI the
+  pattern a result came from. Ten refusals (RB-6.110 to 6.119). `sruls:SparqlPatternShape` checks the value
+  (SHP-4.25). Also added: `RuleBase.pattern_ids`, `Rule.pattern_ids`,
+  `examples/example_pattern_id_rule.trig`, the conformance feature `patternId` with 17 cases
+  (`validation/conformance/patternId/`), and `tests/test_pattern_id.py`. No rule without an identifier triple
+  compiles differently.
 
 ### Changed
 - A rule with two or more construct patterns now loads, where it was refused (RB-6.56 now reads `needs at least
@@ -104,4 +112,4 @@ before this file was started (up to `514713f`) are in the git log.
   written), both public (BE-1.16, BE-1.17), so a caller can see a change before it is made. Same results and
   the same requests on every backend; tested in `tests/test_backends.py`.
 
-Version bump: A (several construct patterns per rule, a B, rides on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals)
+Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals)

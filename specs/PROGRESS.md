@@ -14,10 +14,10 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 | # | Step | State |
 |---|---|---|
 | 1 | Specs: VOC-1.22, SHP-4.25, RB-1.22, RB-3.24, RB-6.110 to 6.119, EMIT-1.22; changed tags; Q-10; CONF-2.5 | done |
-| 2 | Vocabulary shape, definition; `verify.py`; example and negative | |
-| 3 | Compiler: `_load_pattern_ids`, `_resolve_pattern_ids`, VALUES | |
-| 4 | Conformance feature `patternId` and cases; pytest | |
-| 5 | Skills (R-11); changelog; reviewer (R-10) | |
+| 2 | Vocabulary shape, definition; `verify.py`; example and negative | done: verify.py ALL CHECKS PASSED |
+| 3 | Compiler: `_load_pattern_ids`, `_resolve_pattern_ids`, VALUES | done: every example and conformance rule compiles to the same text as at `4df190e`, in all three dialects (compile, select, construct, listing) |
+| 4 | Conformance feature `patternId` and cases; pytest | done: 17 cases (7 result, 10 refusal); conformance 137 PASS on oxigraph, rdflib, and Fuseki 5.6.0 (mem) generic and jena; pytest 540 passed, 8 skipped; with Fuseki (mem) 849 passed |
+| 5 | Skills (R-11); changelog; reviewer (R-10) | skills and changelog done; sparql-engines skill read (R-12), nothing engine-specific learned (a one-value VALUES join measured the same on all three engines, as the standard says). Reviewer not run: not proposed for merge. Open for the developer (R-19): the five defaults in Q-10 |
 
 ## Earlier: several construct patterns (feature/multiple-construct-patterns), Q-9
 

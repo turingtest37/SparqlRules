@@ -1,0 +1,2 @@
+description = """With the identifier itself in place of a variable, the triple holds and the rule matches as if it were not there."""
+features = ["assert", "inGraph", "patternId"]

@@ -1,0 +1,30 @@
+# patternId/rewrite: Under a rewrite the identifier triple is not in L, so nothing deletes it: the applicants become people approved by the pattern's identifier.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Approve a srul:Rule ;
+    skos:prefLabel "Approve every applicant" ;
+    srul:rewriteMode srul:_RewriteMode_rewrite ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Approve_L ;
+    srul:hasConstructPattern :Approve_R .
+
+:Approve_L a spat:SparqlPattern ; gist:idText "approver" ; srul:inGraph ex:people .
+:Approve_R a spat:SparqlPattern ; srul:inGraph ex:people .
+:Approve_L { :Approve_L gist:idText "?by"^^spat:var . v:p a ex:Applicant ; ex:name "?n"^^spat:var . }
+:Approve_R { v:p a ex:Person ; ex:name "?n"^^spat:var ; ex:approvedBy "?by"^^spat:var . }
+
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:string .
+v:by a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?by" ;
+    spat:requiresDatatype xsd:string .

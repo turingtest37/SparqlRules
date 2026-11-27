@@ -1,0 +1,3 @@
+description = """An identifier is a string: reading it into a resource variable is refused."""
+features = ["assert", "inGraph", "patternId", "refuse"]
+expect_error = "into ?q; an identifier is a string"

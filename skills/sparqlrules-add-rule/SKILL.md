@@ -34,6 +34,11 @@ When it passes, apply the same edit to the real tree (or copy the file back if t
    graph (unreleased, `feature/multiple-construct-patterns`): R is their union, every match writes
    all of them, and a minted IRI is the same node in each. Under `_RewriteMode_construct` each one
    needs a constant graph of the rule's own.
+   To record which pattern a result came from, give the pattern `gist:idText "its-id"` (beside its
+   `srul:inGraph`) and read it in a match pattern with `<pattern> gist:idText "?id"^^spat:var`.
+   This is unreleased, on `feature/pattern-id-text`. The compiler answers that triple from the
+   rule base, not the data, so every match has `?id` = `"its-id"`, ready for a mint slot. It works
+   only in a match pattern; in a construct pattern the same triple is written as data.
 2. **Declare every variable** in the variables-only namespace (e.g. `appv:`). A resource variable
    is `a spat:SparqlVariable ; spat:variableText "?x"`. A literal is `a spat:LiteralVariable ;
    spat:variableText "?id" ; spat:requiresDatatype xsd:string`, written `"?id"^^spat:var` in a
@@ -90,6 +95,9 @@ Each message is quoted as the compiler prints it.
 | `gist:isFirstMemberOf contradicts gist:sequence` | a sequence number lower than the first member's | renumber, or move `isFirstMemberOf` |
 | `a Construct rule writes its own graph, … so its construct pattern needs a srul:inGraph naming a constant graph` | Construct mode with a construct pattern (any of them) with no `inGraph` or a variable one | give every construct pattern a constant graph, or use Assert |
 | `needs exactly one srul:hasConstructPattern` | a compiler older than `feature/multiple-construct-patterns`, and a rule with two construct patterns | move `.deps/SparqlRules` to that branch (sparqlrules-update-deps), or split the rule into one per output graph, each with the same match |
+| `gist:idText is not a property the compiler implements on a pattern` | a compiler older than `feature/pattern-id-text` | move `.deps/SparqlRules` to that branch (sparqlrules-update-deps) |
+| `reads the gist:idText of <P>, which declares none` | a match pattern reads `<P> gist:idText …` and P has no identifier | give P `gist:idText "…"` in the default graph |
+| `… so the rule could never match` (pattern identifier) | a string that is not P's identifier, or one variable given two different identifiers | use a variable, or the identifier itself; one variable per identifier |
 | `negatives FAIL compiler refuses <label>` with a compile error in the message | the rule base itself doesn't compile, so the negative copy fails for the wrong reason | fix the compile error first; the negatives pass again |
 | `golden … regenerate: sparqlrules golden --write` | expected after any rule change | `$SR golden --write` |
 

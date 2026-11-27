@@ -1,0 +1,3 @@
+description = """A match pattern reads the identifier of a pattern that declares none."""
+features = ["assert", "inGraph", "patternId", "refuse"]
+expect_error = "reads the gist:idText of https://example.org/conformance/rules/Tag_L, which declares none"

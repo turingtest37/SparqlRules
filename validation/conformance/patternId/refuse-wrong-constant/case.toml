@@ -1,0 +1,3 @@
+description = """A string that is not the identifier can never hold, so the rule could never match."""
+features = ["assert", "inGraph", "patternId", "refuse"]
+expect_error = '''to be "someone-else", but it is "tagger", so the rule could never match'''

@@ -1,0 +1,30 @@
+# patternId/written-by-r: In a construct pattern the identifier triple is an ordinary triple: R writes it into its graph, with the value L read.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Log a srul:Rule ;
+    skos:prefLabel "Log the pattern that saw each person" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Log_L ;
+    srul:hasConstructPattern :Log_R .
+
+:Log_L a spat:SparqlPattern ; gist:idText "watcher" ; srul:inGraph ex:people .
+:Log_R a spat:SparqlPattern ; srul:inGraph ex:log .
+:Log_L { :Log_L gist:idText "?by"^^spat:var . v:p a ex:Person . }
+:Log_R { :Log_L gist:idText "?by"^^spat:var . v:p ex:seenBy :Log_L . }
+
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:string .
+v:by a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?by" ;
+    spat:requiresDatatype xsd:string .

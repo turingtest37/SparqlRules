@@ -114,7 +114,7 @@ for f in ("example_rule.trig", "example_minting_rule.trig", "example_rewrite_rul
           "example_multi_match_rule.trig", "example_binding_rule.trig",
           "example_minting_function_rule.trig", "example_aggregation_rule.trig",
           "example_for_each_rule_set.trig", "example_archiving_rule.trig",
-          "example_multi_construct_rule.trig"):
+          "example_multi_construct_rule.trig", "example_pattern_id_rule.trig"):
     g = rdflib.Graph(); g.parse(p(f), format="trig")
     conforms, _, text = pyshacl.validate(g, shacl_graph=shapes, allow_warnings=True)
     check(f"{f} conforms", conforms,
@@ -170,7 +170,7 @@ flagged = set(results2.objects(None, SH.focusNode))
 for node in ("EmptyFilter_F", "FilterClause_F", "EmptySet", "UnplacedSet", "OrdersAPattern",
              "NoBindText_B", "BindClause_B", "LiteralBinding_B", "ResourceBinding_B",
              "ConstructNoGraph", "ConstructToFixpoint", "ArchiveNoSource", "ArchiveBadTemplate",
-             "TwoConstructs", "_P_1", "_MintingFunction_noLocal", "_MintingFunction_slotInNamespace",
+             "TwoConstructs", "TwoIds_P", "_P_1", "_MintingFunction_noLocal", "_MintingFunction_slotInNamespace",
              "BothValues_B", "UnknownFunction_E", "NoAggregateFunction_A", "AggregateToFixpoint",
              "OrderWithoutItems", "ItemsWithoutOrder", "BothFilters_F"):
     iri = BAD["var/" + node] if node == "_P_1" else BAD[node]   # a variable lives in var/

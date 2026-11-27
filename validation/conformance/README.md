@@ -60,6 +60,7 @@ cannot hide one.
 | `assert`, `rewrite` | `srul:rewriteMode` |
 | `construct` | `srul:_RewriteMode_construct`: R's own graph, cleared and refilled each run |
 | `multiConstruct` | several `srul:hasConstructPattern`: one R, their union, each pattern written into its own `srul:inGraph` |
+| `patternId` | a pattern's `gist:idText`, read in a match pattern with `<pattern> gist:idText "?x"^^spat:var` and answered from the rule base |
 | `bindText` | `srul:Binding` with `srul:bindText` |
 | `bindExpression`, `fn/<name>` | `srul:bindExpression` trees; one `fn/` per `srul:Function` used |
 | `filterText`, `filterExpression` | `srul:FilterCondition` |

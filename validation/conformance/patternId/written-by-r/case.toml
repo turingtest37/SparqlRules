@@ -1,0 +1,2 @@
+description = """In a construct pattern the identifier triple is an ordinary triple: R writes it into its graph, with the value L read."""
+features = ["assert", "inGraph", "patternId"]

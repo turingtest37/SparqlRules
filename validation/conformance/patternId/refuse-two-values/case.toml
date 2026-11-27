@@ -1,0 +1,3 @@
+description = """A pattern has at most one identifier."""
+features = ["assert", "inGraph", "patternId", "refuse"]
+expect_error = "pattern https://example.org/conformance/rules/Tag_L has 2 gist:idText values; a pattern has at most one identifier"

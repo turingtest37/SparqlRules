@@ -1,0 +1,65 @@
+# A pattern's identifier, read by the rule that uses the pattern (VOC-1.22).
+#
+# A pattern may carry one gist:idText, beside its srul:inGraph. A match pattern reads it with
+# the triple <pattern> gist:idText "?x"^^spat:var, which the compiler answers from the rule
+# base itself, not from the data: every match binds ?x to the identifier. Here each finding is
+# minted from the identifier of the pattern that found it, so two checks of the same
+# equipment give two findings, and each finding says which check it came from.
+#
+#     default graph          the Rule, its patterns (with their identifiers), its variables
+#     named graph   _L       equipment past its inspection date, and the pattern's own id
+#     named graph   _R       the finding, which names the check that raised it
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/lab/> .
+@prefix :      <http://example.org/rules/> .
+@prefix v:     <http://example.org/rules/var/> .
+
+:FlagOverdue
+    rdf:type srul:Rule ;
+    skos:prefLabel "Flag overdue inspections" ;
+    skos:definition "Equipment past its inspection date gets a finding, named for the check that found it." ;
+    srul:hasMatchPattern     :FlagOverdue_L ;
+    srul:hasConstructPattern :FlagOverdue_R ;
+    srul:rewriteMode         srul:_RewriteMode_assert ;
+    srul:strategy            srul:Once .
+
+:FlagOverdue_L rdf:type spat:SparqlPattern ;
+    gist:idText "overdue-inspection" ;
+    srul:inGraph <http://example.org/lab/graph/equipment> .
+:FlagOverdue_R rdf:type spat:SparqlPattern ;
+    srul:inGraph <http://example.org/lab/graph/findings> .
+
+v:_Equipment rdf:type gist:Equipment , spat:SparqlVariable ; spat:variableText "?_Equipment" .
+
+# One finding per check and piece of equipment: the check is the pattern's identifier.
+v:_Finding rdf:type gist:Event , spat:SparqlVariable ;
+    spat:variableText "?_Finding" ;
+    spat:iriTemplate "http://example.org/lab/data/_Finding_{check}:{tag}" ;
+    spat:hasSlot [ rdf:type spat:TemplateSlot ; spat:slotName "check" ; spat:hasSlotValue v:check ] ,
+                 [ rdf:type spat:TemplateSlot ; spat:slotName "tag" ; spat:hasSlotValue v:tag ] .
+
+:FlagOverdue_L {
+    # Answered from the rule base: ?check is "overdue-inspection" in every match.
+    :FlagOverdue_L gist:idText "?check"^^spat:var .
+    v:_Equipment rdf:type ex:Equipment ;
+        ex:assetTag "?tag"^^spat:var ;
+        ex:inspectionStatus ex:_Status_overdue .
+}
+
+:FlagOverdue_R {
+    v:_Finding rdf:type ex:Finding ;
+        ex:concerns v:_Equipment ;
+        ex:raisedByCheck "?check"^^spat:var .
+}
+
+# --- literal variables ---------------------------------------------------------
+v:check a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?check" ;
+    spat:requiresDatatype xsd:string .
+v:tag a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?tag" ;
+    spat:requiresDatatype xsd:string .

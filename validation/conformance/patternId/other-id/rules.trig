@@ -1,0 +1,34 @@
+# patternId/other-id: A match pattern reads another pattern's identifier, here the construct pattern's, and a slot mints it into each badge's IRI.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Badge a srul:Rule ;
+    skos:prefLabel "Every person gets a badge named for the pattern that writes it" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Badge_L ;
+    srul:hasConstructPattern :Badge_R .
+
+:Badge_L a spat:SparqlPattern ; srul:inGraph ex:people .
+:Badge_R a spat:SparqlPattern ; gist:idText "badge-writer" ; srul:inGraph ex:badges .
+:Badge_L { :Badge_R gist:idText "?by"^^spat:var . v:p a ex:Person ; ex:name "?n"^^spat:var . }
+:Badge_R { v:b a ex:Badge ; ex:holder v:p ; ex:writtenBy "?by"^^spat:var . }
+v:b a spat:SparqlVariable ; spat:variableText "?b" ;
+    spat:iriTemplate "https://example.org/conformance/data/_Badge_{by}:{n}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "by" ; spat:hasSlotValue v:by ] ,
+                 [ a spat:TemplateSlot ; spat:slotName "n" ; spat:hasSlotValue v:n ] .
+
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:string .
+v:by a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?by" ;
+    spat:requiresDatatype xsd:string .

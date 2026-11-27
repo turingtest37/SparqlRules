@@ -1,0 +1,3 @@
+description = """The variable requires an integer, which a string identifier never is."""
+features = ["assert", "inGraph", "patternId", "refuse"]
+expect_error = '''would take the gist:idText of https://example.org/conformance/rules/Tag_L, "tagger", which its spat:requiresDatatype refuses'''

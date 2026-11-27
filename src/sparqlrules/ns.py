@@ -66,7 +66,7 @@ TERMS = {
                                 "maxIterations")},
     "rule set": {SRUL.forEach, SRUL.orderBy, SRUL.strategy, SRUL.maxIterations},
     "membership": {GIST.isMemberOf, GIST.providesOrderFor, GIST.sequence, GIST.isFirstMemberOf},
-    "pattern": {SRUL.inGraph},
+    "pattern": {SRUL.inGraph, GIST.idText},
     "variable": {SPAT[t] for t in ("variableText", "requiresDatatype", "oneOf", "iriTemplate", "isMintedBy",
                                     "hasSlot")},
     "binding": {SRUL.bindsVariable, SRUL.bindExpression, SRUL.bindText},

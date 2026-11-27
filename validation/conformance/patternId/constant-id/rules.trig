@@ -1,0 +1,30 @@
+# patternId/constant-id: With the identifier itself in place of a variable, the triple holds and the rule matches as if it were not there.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Check a srul:Rule ;
+    skos:prefLabel "Every person is checked" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Check_L ;
+    srul:hasConstructPattern :Check_R .
+
+:Check_L a spat:SparqlPattern ; gist:idText "checker" ; srul:inGraph ex:people .
+:Check_R a spat:SparqlPattern .
+:Check_L { :Check_L gist:idText "checker" . v:p a ex:Person . }
+:Check_R { v:p a ex:Checked . }
+
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:n a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:string .
+v:by a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?by" ;
+    spat:requiresDatatype xsd:string .

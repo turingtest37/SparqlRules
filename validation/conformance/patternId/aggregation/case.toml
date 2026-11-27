@@ -1,0 +1,2 @@
+description = """With an aggregation, the identifier is bound inside the grouped subquery and groups the total like any matched value."""
+features = ["assert", "inGraph", "aggregation", "agg/count", "patternId"]

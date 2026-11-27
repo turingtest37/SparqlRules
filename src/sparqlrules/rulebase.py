@@ -171,6 +171,9 @@ class Rule:
     typed_outputs: dict = field(default_factory=dict)
     graph_reads: set = field(default_factory=set)   # constant graphs its patterns read, ANY, or Minted
     clears: set = field(default_factory=set)        # the graphs a Construct rule clears and fills
+    # variables that take a pattern's gist:idText (VOC-1.22): text -> the identifier, a plain
+    # Literal; the identifier triples themselves are gone from match
+    pattern_ids: dict = field(default_factory=dict)
     reads: set = field(default_factory=set)
     writes: set = field(default_factory=set)
 
@@ -282,6 +285,7 @@ class RuleBase(Emitter):
         self.exprs = Expressions(self)
         self._load_variables()
         self._check_terms()
+        self._load_pattern_ids()
         self.templates = self._templates()
 
         sets = sorted(self.meta.subjects(RDF.type, SRUL.RuleSet))
@@ -447,6 +451,80 @@ class RuleBase(Emitter):
                     raise RuleError(f"{where}: {self._q(p)} {REFUSED[p]}")
                 raise RuleError(f"{where}: {self._q(p)} is not a property the compiler implements "
                                 f"on a {' or '.join(sorted(ks))}; it would be ignored")
+
+    # -- pattern identifiers (VOC-1.22) ------------------------------------------------
+
+    def _load_pattern_ids(self):
+        """RB-1.22: every pattern of the rule base, and the gist:idText of those that have one."""
+        m = self.meta
+        rules = set(m.subjects(RDF.type, SRUL.Rule))
+        self.patterns = {o for r in rules for p in (SRUL.hasMatchPattern, SRUL.hasConstructPattern,
+                                                   SRUL.hasNegativeCondition) for o in m.objects(r, p)}
+        self.patterns |= set(m.objects(None, SRUL.forEach)) | set(m.subjects(RDF.type, SPAT.SparqlPattern))
+        self.pattern_ids = {}
+        for p in sorted(self.patterns, key=str):
+            ids = sorted(m.objects(p, GIST.idText), key=str)
+            if len(ids) > 1:
+                raise RuleError(f"pattern {p} has {len(ids)} gist:idText values; a pattern has at most one identifier")
+            if ids:
+                v = ids[0]
+                if not isinstance(v, Literal) or v.language or v.datatype not in (None, XSD.string):
+                    raise RuleError(f"pattern {p}: gist:idText is {v.n3()}; a pattern's identifier is a plain string")
+                self.pattern_ids[p] = Literal(str(v))
+
+    def _id_triple(self, t) -> bool:
+        """Does the triple read a pattern's identifier: <pattern> gist:idText ...?"""
+        return t[1] == GIST.idText and t[0] in self.patterns
+
+    def _resolve_pattern_ids(self, label, match: list, negatives: list) -> tuple:
+        """RB-3.24: answer the identifier triples of L from the rule base. Returns L without
+        them, and {variable text: identifier}."""
+        for n in negatives:
+            for t in n.triples:
+                if self._id_triple(t):
+                    raise RuleError(f"{label}: negative condition {n.iri} reads the gist:idText of {t[0]}; "
+                                    "a pattern's identifier is read only in a match pattern")
+        ids, source, kept = {}, {}, []
+        for part in match:
+            rest = []
+            for t in part.triples:
+                if not self._id_triple(t):
+                    rest.append(t)
+                    continue
+                s, o = t[0], t[2]
+                if s not in self.pattern_ids:
+                    raise RuleError(f"{label}: pattern {part.iri} reads the gist:idText of {s}, which declares none")
+                pid = self.pattern_ids[s]
+                if not isinstance(o, Literal):
+                    raise RuleError(f"{label}: pattern {part.iri} reads the gist:idText of {s} into {self.term(o)}; "
+                                    'an identifier is a string: write "?x"^^spat:var or the string itself')
+                if o.datatype != SPAT.var:
+                    if o.language or o.datatype not in (None, XSD.string) or str(o) != str(pid):
+                        raise RuleError(f"{label}: pattern {part.iri} requires the gist:idText of {s} to be "
+                                        f"{o.n3()}, but it is {pid.n3()}, so the rule could never match")
+                    continue
+                x = str(o)
+                if x not in self.literal_vars:
+                    raise RuleError(f"{label}: {o} has no spat:LiteralVariable declaration")
+                if x in self.datatypes and not self.has_datatype(x, pid):
+                    raise RuleError(f"{label}: {x} would take the gist:idText of {s}, {pid.n3()}, which its "
+                                    "spat:requiresDatatype refuses")
+                if x in self.enum_text and not any(isinstance(e, Literal) and not e.language and
+                                                   e.datatype in (None, XSD.string) and str(e) == str(pid)
+                                                   for e in self.enum_text[x]):
+                    raise RuleError(f"{label}: {x} would take the gist:idText of {s}, {pid.n3()}, which its "
+                                    "spat:oneOf does not list")
+                if x in ids and ids[x] != pid:
+                    raise RuleError(f"{label}: {x} takes the gist:idText of {source[x]} ({ids[x].n3()}) and of "
+                                    f"{s} ({pid.n3()}), so the rule could never match")
+                ids[x], source[x] = pid, s
+            if len(rest) == len(part.triples):
+                kept.append(part)
+            elif rest:
+                kept.append(Part(part.iri, part.scope, rest))
+        if not kept:
+            raise RuleError(f"{label}: its match patterns read only pattern identifiers; L must also read the data")
+        return kept, ids
 
     # -- variables and minting --------------------------------------------------------
 
@@ -656,7 +734,7 @@ class RuleBase(Emitter):
             used |= self.binding_reads(b) | {self.term(b.var)}
         for f in r.filters:
             used |= self.filter_reads(f)
-        return used
+        return used | set(r.pattern_ids)
 
     # -- loading ----------------------------------------------------------------------
 
@@ -744,9 +822,11 @@ class RuleBase(Emitter):
         strategy, limit = self._strategy(iri, label)
         if aggs and strategy != SRUL.Once:
             raise RuleError(f"{label}: a rule that aggregates must be applied srul:Once")
-        return Rule(iri, label, match,
-                    [self._part(p) for p in sorted(m.objects(iri, SRUL.hasNegativeCondition))],
-                    [self._part(p) for p in constructs], binds, filters, aggs, modes[0], strategy, limit)
+        negatives = [self._part(p) for p in sorted(m.objects(iri, SRUL.hasNegativeCondition))]
+        match, ids = self._resolve_pattern_ids(label, match, negatives)
+        return Rule(iri, label, match, negatives,
+                    [self._part(p) for p in constructs], binds, filters, aggs, modes[0], strategy, limit,
+                    pattern_ids=ids)
 
     def _load_for_each(self):
         rs, m = self.rule_set, self.meta
@@ -756,6 +836,10 @@ class RuleBase(Emitter):
         if len(items) != 1 or len(order) != 1:
             raise RuleError(f"{self.label}: a srul:forEach set needs exactly one srul:forEach and one srul:orderBy")
         self.for_each = self._part(items[0])
+        for t in self.for_each.triples:
+            if self._id_triple(t):
+                raise RuleError(f"{self.label}: the srul:forEach pattern reads the gist:idText of {t[0]}; "
+                                "a pattern's identifier is read only in a match pattern")
         names = self.part_vars(self.for_each)
         keys = list(Collection(m, order[0]))
         if not keys:
@@ -784,7 +868,7 @@ class RuleBase(Emitter):
                                 "is read from or written to a named graph")
             if isinstance(part.scope, BNode):
                 raise RuleError(f"{r.label}: pattern {part.iri} is in a blank-node graph")
-        matched = set(self.item_vars)
+        matched = set(self.item_vars) | set(r.pattern_ids)
         for part in r.match:
             matched |= self.part_vars(part)
         # A variable with a template that L reads is matched here, not minted: the rule reads

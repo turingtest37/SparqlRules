@@ -164,6 +164,15 @@ sruls:SparqlPatternShape
         sh:nodeKind sh:IRI ;
         sh:name "in graph" ;
         sh:message "srul:inGraph must name a graph by IRI -- either a declared spat:SparqlVariable or a constant graph. No literal can name a graph." ;
+    ] ;
+
+    # A pattern's identifier, which a match pattern can read (<pattern> gist:idText "?x"^^spat:var).
+    sh:property [
+        sh:path gist:idText ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:name "identifier" ;
+        sh:message "A pattern has at most one gist:idText, its identifier: a plain string. A match pattern reads it with <pattern> gist:idText \"?x\"^^spat:var." ;
     ] .
 
 

@@ -1,0 +1,3 @@
+description = """A pattern's identifier is a plain string, not a number."""
+features = ["assert", "inGraph", "patternId", "refuse"]
+expect_error = '''pattern https://example.org/conformance/rules/Tag_L: gist:idText is "17"^^<http://www.w3.org/2001/XMLSchema#integer>; a pattern's identifier is a plain string'''

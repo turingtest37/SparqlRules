@@ -20,6 +20,7 @@ checks that every one conforms to the shapes and does what its comments claim.
 | [`example_graph_rule.trig`](example_graph_rule.trig) | Assert | `srul:inGraph` with a graph variable | runs |
 | [`example_multi_match_rule.trig`](example_multi_match_rule.trig) | Assert | several match patterns joined as one L | runs |
 | [`example_multi_construct_rule.trig`](example_multi_construct_rule.trig) | Assert | several construct patterns as one R, each writing its own graph; a minted IRI shared by both | runs |
+| [`example_pattern_id_rule.trig`](example_pattern_id_rule.trig) | Assert | a pattern's `gist:idText` read by its own match pattern, and minted into each finding | runs |
 | [`example_aggregation_rule.trig`](example_aggregation_rule.trig) | Assert | `srul:hasAggregation` (sum and count) and a `srul:bindExpression` tree computed from the totals | runs |
 | [`example_for_each_rule_set.trig`](example_for_each_rule_set.trig) | Rewrite | `srul:forEach` and `srul:orderBy`: seats allocated first come first served, where a single pass would oversell; `srul:filterExpression` trees | runs |
 | [`example_archiving_rule.trig`](example_archiving_rule.trig) | Construct | `srul:ArchivingRule`: a dated copy of a Construct rule's graph, kept before the refresh replaces it | runs |

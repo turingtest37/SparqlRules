@@ -1,0 +1,2 @@
+description = """A match pattern reads another pattern's identifier, here the construct pattern's, and a slot mints it into each badge's IRI."""
+features = ["assert", "inGraph", "mint/iriTemplate", "patternId"]
