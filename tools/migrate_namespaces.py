@@ -43,7 +43,7 @@ MAPPING = [
     (OLD_PATTERNS, NEW_PATTERNS),
     (OLD_RULES, NEW_RULES),
     ("https://w3id.org/semanticarts/ontology/gistPatterningDefinitions",
-     "https://w3id.org/sparqlpatterns/ontology/SparqlPatternsDefinitions"),
+     "https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitions"),
     ("https://w3id.org/semanticarts/ontology/gistPatternShapes",
      "https://w3id.org/sparqlpatterns/ontology/SparqlPatternsShapes"),
     ("https://w3id.org/semanticarts/ontology/SparqlRulesDefinitions",
@@ -52,7 +52,7 @@ MAPPING = [
      "https://w3id.org/sparqlrules/ontology/SparqlRulesShapes"),
     ("github.com/semanticarts/SparqlPatterns", "github.com/turingtest37/SparqlPatterns"),
     ("github.com/semanticarts/SparqlRules", "github.com/turingtest37/SparqlRules"),
-    ("gistPatterningDefinitions", "SparqlPatternsDefinitions"),
+    ("gistPatterningDefinitions", "SparqlPatternDefinitions"),
     ("gistPatternShapes", "SparqlPatternsShapes"),
 ]
 
@@ -84,7 +84,7 @@ DOCS = [
 DOC_SUFFIXES = (".md", ".ipynb", ".rst")
 
 RENAMES = {
-    "gistPatterningDefinitions.ttl": "SparqlPatternsDefinitions.ttl",
+    "gistPatterningDefinitions.ttl": "SparqlPatternDefinitions.ttl",
     "gistPatternShapes.ttl": "SparqlPatternsShapes.ttl",
 }
 

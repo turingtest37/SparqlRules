@@ -21,12 +21,12 @@ specified under `specs/compiler/`.
 - **VOC-1.1** `[since v0.1.0]` The rule namespace is `https://w3id.org/sparqlrules/ns/`,
   prefix `srul:`. The ontology IRI is `https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions`,
   typed `owl:Ontology`, with `owl:versionIRI <https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitionsX.x.x>`
-  (a literal placeholder, not a version), `owl:imports <https://w3id.org/sparqlpatterns/ontology/SparqlPatternsDefinitionsX.x.x>`,
+  (a literal placeholder, not a version), `owl:imports <https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitionsX.x.x>`,
   `skos:prefLabel "SparqlRules Definitions"` and the `skos:definition` "The rule and graph-rewrite
   vocabulary that the SparqlRules compiler and other Function-Graph engines execute: Rule, RuleSet,
   RewriteMode and their application strategy, and the values a rule computes (Binding, Expression,
   Aggregation), built on the spat: pattern vocabulary (SparqlPattern, SparqlVariable) defined in
-  SparqlPatternsDefinitions." The file's own default prefix `:` and `@base` are
+  SparqlPatternDefinitions." The file's own default prefix `:` and `@base` are
   `https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions/` (unused by any term).
 - **VOC-1.2** `[since v0.1.0]` The vocabulary declares exactly 55 `srul:` terms: 11 classes,
   24 properties (19 `owl:ObjectProperty`, 4 `owl:DatatypeProperty`, 1 `owl:AnnotationProperty`) and
@@ -44,7 +44,7 @@ specified under `specs/compiler/`.
   `skos:example`, `skos:prefLabel`, `skos:scopeNote`. It also asserts `rdf:type rdfs:label "type"`
   (OWL API serialisation residue).
 - **VOC-1.5** `[since v0.1.0]` The vocabulary depends on these `spat:` terms of the SparqlPatterns
-  repository (`../SparqlPatterns/ontologies/SparqlPatternsDefinitions.ttl`), which it does not
+  repository (`../SparqlPatterns/ontologies/SparqlPatternDefinitions.ttl`), which it does not
   define: `spat:SparqlPattern`, `spat:SparqlVariable`, `spat:LiteralVariable`, the datatype
   `spat:var`, `spat:variableText`, `spat:requiresDatatype`, `spat:instructionText`,
   `spat:TabularDataSource`, `spat:iriTemplate`, `spat:hasSlot`, `spat:TemplateSlot`,
@@ -55,8 +55,8 @@ specified under `specs/compiler/`.
 - **VOC-1.6** `[since v0.1.0]` `ontologies/catalog-v001.xml` (OASIS XML catalog, `prefer="public"`)
   maps, for Protégé / the OWL API:
   `…/gistCore14.0.0` → `https://w3id.org/semanticarts/ontology/gistCore` (a URL, not a local file);
-  `…/SparqlPatternsDefinitionsX.x.x` and `…/SparqlPatternsDefinitions` →
-  `../../SparqlPatterns/ontologies/SparqlPatternsDefinitions.ttl`;
+  `…/SparqlPatternDefinitionsX.x.x` and `…/SparqlPatternDefinitions` →
+  `../../SparqlPatterns/ontologies/SparqlPatternDefinitions.ttl`;
   `…/SparqlRulesDefinitionsX.x.x` and `…/SparqlRulesDefinitions` → `SparqlRulesDefinitions.ttl`.
   It has no entry for the shapes ontology. The relative path assumes SparqlPatterns is checked out
   beside this repository.
@@ -300,7 +300,7 @@ ToFixpoint with its budget: `srul:strategy srul:ToFixpoint ; srul:maxIterations 
 | VOC-1.2 | whole file; inventory as listed |
 | VOC-1.3 | checked by `validation/verify.py:74-84` (section 1b) |
 | VOC-1.4 | `SparqlRulesDefinitions.ttl:23-40`, `474-483`, `578-583`, `814-831`, `1035` |
-| VOC-1.5 | `SparqlRulesDefinitions.ttl` (uses), `../SparqlPatterns/ontologies/SparqlPatternsDefinitions.ttl` (definitions) |
+| VOC-1.5 | `SparqlRulesDefinitions.ttl` (uses), `../SparqlPatterns/ontologies/SparqlPatternDefinitions.ttl` (definitions) |
 | VOC-1.6 | `ontologies/catalog-v001.xml` |
 | VOC-1.7 | `SparqlRulesDefinitions.ttl:720-762` (`srul:Rule`); `queries/derived_interface.rq`, `queries/empty_interface.rq` |
 | VOC-1.8 | `SparqlRulesDefinitions.ttl:288-311`; compiler `rulebase.RuleBase._load` |

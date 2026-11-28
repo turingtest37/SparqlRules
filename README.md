@@ -243,7 +243,7 @@ Each shape's comments say which checks it leaves out.
 | Rule vocabulary | `https://w3id.org/sparqlrules/ns/` | `srul:` |
 | Ontology | `https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions` | |
 | Shapes | `https://w3id.org/sparqlrules/ontology/SparqlRulesShapes/` | `sruls:` |
-| Imports | `https://w3id.org/sparqlpatterns/ontology/SparqlPatternsDefinitionsX.x.x` | `spat:` terms |
+| Imports | `https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitionsX.x.x` | `spat:` terms |
 
 The `srul:` IRIs resolve once the `sparqlrules` redirect is registered at
 [w3id.org](https://w3id.org). [`ontologies/catalog-v001.xml`](ontologies/catalog-v001.xml) resolves

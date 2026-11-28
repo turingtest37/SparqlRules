@@ -15,11 +15,11 @@ library only, not part of the `sparqlrules` package.
   rewrites every text file under each `DIR`. A file is text when it has no NUL byte and decodes as UTF-8;
   other files are left alone. Line endings are kept as they are (the file is written back as bytes).
 - **MIG-1.2** `[since vNEXT]` Substring replacements, in this order: the two namespaces; the four ontology
-  IRIs (`…/semanticarts/ontology/gistPatterningDefinitions` → `https://w3id.org/sparqlpatterns/ontology/SparqlPatternsDefinitions`,
+  IRIs (`…/semanticarts/ontology/gistPatterningDefinitions` → `https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitions`,
   `…/gistPatternShapes` → `…/SparqlPatternsShapes`, `…/semanticarts/ontology/SparqlRules{Definitions,Shapes}` →
   `https://w3id.org/sparqlrules/ontology/SparqlRules{Definitions,Shapes}`); the repository URLs
   `github.com/semanticarts/Sparql{Patterns,Rules}` → `github.com/turingtest37/…`; the bare names
-  `gistPatterningDefinitions` → `SparqlPatternsDefinitions` and `gistPatternShapes` → `SparqlPatternsShapes`.
+  `gistPatterningDefinitions` → `SparqlPatternDefinitions` and `gistPatternShapes` → `SparqlPatternsShapes`.
   A version suffix or a trailing `/` after an ontology IRI is kept.
 - **MIG-1.3** `[since vNEXT]` Then the prefixed names, at a word boundary: `gistp:` → `spat:`, `gistr:` → `srul:`,
   `gistps:` → `spats:`, `gistrs:` → `sruls:`, which covers `@prefix`/`PREFIX` lines and `"?x"^^gistp:var`.
@@ -32,7 +32,7 @@ library only, not part of the `sparqlrules` package.
   attribute access (`GISTR.rewriteMode`) and a line that imports from `sparqlrules`. Prose that merely names
   `GISTR` is left alone.
 - **MIG-1.6** `[since vNEXT]` A file named `gistPatterningDefinitions.ttl` or `gistPatternShapes.ttl` is
-  renamed to `SparqlPatternsDefinitions.ttl` / `SparqlPatternsShapes.ttl`, with `git mv` when git tracks it,
+  renamed to `SparqlPatternDefinitions.ttl` / `SparqlPatternsShapes.ttl`, with `git mv` when git tracks it,
   else a plain rename. If the target exists, the file is not renamed and a `skip` line goes to stderr.
 - **MIG-1.7** `[since vNEXT]` Not visited: the directories `.git`, `.venv`, `venv`, `node_modules`,
   `__pycache__` and `.pytest_cache` at any depth; `.deps` and `build` directly under `DIR` only; symbolic

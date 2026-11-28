@@ -108,7 +108,7 @@ class Vocab:
 
     @property
     def spat_definitions(self) -> Path:
-        return self.repo("SparqlPatterns") / "ontologies" / "SparqlPatternsDefinitions.ttl"
+        return self.repo("SparqlPatterns") / "ontologies" / "SparqlPatternDefinitions.ttl"
 
     @property
     def shapes(self) -> list:
@@ -172,7 +172,7 @@ def locate(root, gist_version: str) -> Vocab:
     for name, (d, env) in repo_dirs().items():
         if not (d / "ontologies").is_dir():
             raise VocabError(f"no {name} checkout at {d} (set {env} to one)")
-        if name == "SparqlPatterns" and not (d / "ontologies" / "SparqlPatternsDefinitions.ttl").is_file() \
+        if name == "SparqlPatterns" and not (d / "ontologies" / "SparqlPatternDefinitions.ttl").is_file() \
                 and (d / "ontologies" / "gistPatterningDefinitions.ttl").is_file():
             raise VocabError(f"{d} is a SparqlPatterns checkout from before the move to spat: (it has "
                              f"gistPatterningDefinitions.ttl); check out a newer one, and move the app's rules "

@@ -167,7 +167,7 @@ dirty = false
 
 [SparqlPatterns.sha256]
 "ontologies/SparqlPatternsShapes.ttl" = "b2bf0832..."
-"ontologies/SparqlPatternsDefinitions.ttl" = "c3530fea..."
+"ontologies/SparqlPatternDefinitions.ttl" = "c3530fea..."
 
 [SparqlRules]
 commit = "2559223"

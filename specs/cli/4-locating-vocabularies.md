@@ -29,7 +29,7 @@ local file, and how the versions used are recorded (`pins`) and compared with
   | Property | File |
   |---|---|
   | `srul_definitions` | `<SparqlRules>/ontologies/SparqlRulesDefinitions.ttl` |
-  | `spat_definitions` | `<SparqlPatterns>/ontologies/SparqlPatternsDefinitions.ttl` |
+  | `spat_definitions` | `<SparqlPatterns>/ontologies/SparqlPatternDefinitions.ttl` |
   | `shapes` (in order) | `<SparqlPatterns>/ontologies/SparqlPatternsShapes.ttl`, `<SparqlRules>/ontologies/SparqlRulesShapes.ttl` |
   | `definitions` (in order) | srul definitions, spat definitions, the gist core file |
   | `query(name)` | `<SparqlRules>/queries/<name>` |
@@ -37,7 +37,7 @@ local file, and how the versions used are recorded (`pins`) and compared with
 ### Ontology index
 
 - **LOC-4.17** [since vNEXT] A SparqlPatterns checkout with `ontologies/gistPatterningDefinitions.ttl` and
-  no `ontologies/SparqlPatternsDefinitions.ttl` predates the move to `spat:` (MIG-1): `locate` raises
+  no `ontologies/SparqlPatternDefinitions.ttl` predates the move to `spat:` (MIG-1): `locate` raises
   `VocabError("<dir> is a SparqlPatterns checkout from before the move to spat: (it has
   gistPatterningDefinitions.ttl); check out a newer one, and move the app's rules with SparqlRules'
   tools/migrate_namespaces.py")`, right after the LOC-4.3 check for that checkout.

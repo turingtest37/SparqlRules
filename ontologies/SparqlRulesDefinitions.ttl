@@ -13,10 +13,10 @@
 
 <https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions> rdf:type owl:Ontology ;
                                                                 owl:versionIRI <https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitionsX.x.x> ;
-                                                                owl:imports <https://w3id.org/sparqlpatterns/ontology/SparqlPatternsDefinitionsX.x.x> ;
+                                                                owl:imports <https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitionsX.x.x> ;
                                                                 dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
                                                                 dcterms:rightsHolder "Doug Beeson" ;
-                                                                skos:definition "The rule and graph-rewrite vocabulary that the SparqlRules compiler and other Function-Graph engines execute: Rule, RuleSet, RewriteMode and their application strategy, and the values a rule computes (Binding, Expression, Aggregation), built on the spat: pattern vocabulary (SparqlPattern, SparqlVariable) defined in SparqlPatternsDefinitions." ;
+                                                                skos:definition "The rule and graph-rewrite vocabulary that the SparqlRules compiler and other Function-Graph engines execute: Rule, RuleSet, RewriteMode and their application strategy, and the values a rule computes (Binding, Expression, Aggregation), built on the spat: pattern vocabulary (SparqlPattern, SparqlVariable) defined in SparqlPatternDefinitions." ;
                                                                 skos:prefLabel "SparqlRules Definitions" .
 
 #################################################################

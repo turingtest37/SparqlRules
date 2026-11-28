@@ -44,7 +44,7 @@ A project with three parts: the `srul:` rule vocabulary (OWL plus SHACL, in
 runs them (`src/sparqlrules/`), and worked examples (`examples/`). It depends on the `spat:`
 pattern vocabulary in the **SparqlPatterns** repository, which must be checked out beside this
 one (`../SparqlPatterns`) or pointed to with `SPARQLPATTERNS_DIR`. The compiler, `verify.py`
-and `catalog-v001.xml` all read `../SparqlPatterns/ontologies/SparqlPatternsDefinitions.ttl`
+and `catalog-v001.xml` all read `../SparqlPatterns/ontologies/SparqlPatternDefinitions.ttl`
 and `SparqlPatternsShapes.ttl`.
 
 ## Commands

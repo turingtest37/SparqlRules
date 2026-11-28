@@ -53,7 +53,7 @@ RULE_NEW = """@prefix srul: <https://w3id.org/sparqlrules/ns/> .
 :R a srul:Rule ; srul:hasMatchPattern :L .
 :L a spat:SparqlPattern .
 v:_x gist:idText "?x"^^spat:var .
-<https://w3id.org/sparqlpatterns/ontology/SparqlPatternsDefinitions1.2.3> a <x:y> .
+<https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitions1.2.3> a <x:y> .
 """
 
 
@@ -79,7 +79,7 @@ def test_every_mapping_entry():
         "https://github.com/semanticarts/SparqlPatterns.git": "https://github.com/turingtest37/SparqlPatterns.git",
         "github.com/semanticarts/SparqlRules": "github.com/turingtest37/SparqlRules",
         "conform to gistPatternShapes and read gistPatterningDefinitions.ttl":
-            "conform to SparqlPatternsShapes and read SparqlPatternsDefinitions.ttl",
+            "conform to SparqlPatternsShapes and read SparqlPatternDefinitions.ttl",
         "sh:node gistrs:RuleShape ; gistps:X": "sh:node sruls:RuleShape ; spats:X",
     }
     for old, new in cases.items():
@@ -126,11 +126,11 @@ def test_renames_with_git_mv_and_plain(tmp_path):
         subprocess.run(["git", "-C", str(repo), *cmd], check=True, env=env, capture_output=True)
     out = run(repo)
     assert out.returncode == 0, out.stderr
-    assert (repo / "ontologies/SparqlPatternsDefinitions.ttl").read_text() == "# defs\n"
+    assert (repo / "ontologies/SparqlPatternDefinitions.ttl").read_text() == "# defs\n"
     assert (repo / "ontologies/SparqlPatternsShapes.ttl").read_text() == "# shapes\n"
     assert not (repo / "ontologies/gistPatterningDefinitions.ttl").exists()
     staged = subprocess.run(["git", "-C", str(repo), "status", "--porcelain"], capture_output=True, text=True).stdout
-    assert "R  ontologies/gistPatterningDefinitions.ttl -> ontologies/SparqlPatternsDefinitions.ttl" in staged
+    assert "R  ontologies/gistPatterningDefinitions.ttl -> ontologies/SparqlPatternDefinitions.ttl" in staged
 
     other = tmp_path / "other"
     write(other, "gistPatternShapes.ttl", "old\n")
