@@ -1,9 +1,8 @@
 # Tests on every pull request and push (rule R-3). Also called by release.yml before a release.
 #
 # SparqlRules reads the spat: vocabulary from a SparqlPatterns checkout beside it. Both repositories are
-# private, so the checkout needs a repository secret SPARQLPATTERNS_TOKEN: a fine-grained token with read
-# access to turingtest37/SparqlPatterns contents. It uses the SparqlPatterns branch with the same name as
-# this one when there is one (rule R-20: the two repos change together), and develop otherwise.
+# public (request Q-12), so the checkout needs no token. It uses the SparqlPatterns branch with the same name
+# as this one when there is one (rule R-20: the two repos change together), and develop otherwise.
 name: ci
 
 on:
@@ -11,9 +10,6 @@ on:
   push:
     branches: [develop, "feature/**", "fix/**"]
   workflow_call:
-    secrets:
-      SPARQLPATTERNS_TOKEN:
-        required: true
 
 permissions:
   contents: read
@@ -33,11 +29,10 @@ jobs:
       - name: Choose the SparqlPatterns branch
         id: patterns
         env:
-          TOKEN: ${{ secrets.SPARQLPATTERNS_TOKEN }}
           BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           if git ls-remote --exit-code --heads \
-               "https://x-access-token:${TOKEN}@github.com/turingtest37/SparqlPatterns.git" "$BRANCH" >/dev/null; then
+               "https://github.com/turingtest37/SparqlPatterns.git" "$BRANCH" >/dev/null; then
             echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
           else
             echo "ref=develop" >> "$GITHUB_OUTPUT"
@@ -47,7 +42,6 @@ jobs:
         with:
           repository: turingtest37/SparqlPatterns
           ref: ${{ steps.patterns.outputs.ref }}
-          token: ${{ secrets.SPARQLPATTERNS_TOKEN }}
           path: SparqlPatterns
 
       - uses: actions/setup-python@v5
