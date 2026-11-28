@@ -146,7 +146,7 @@ VERSION "1.2"
 
 SparqlPatterns is not touched by Phase 0. When TT-1 is implemented, a branch `feature/sparql12-targets`
 is made there from `develop`, and this repository's tests are run against it. What it implicates (read
-2026-11-13, SparqlPatterns `develop` `55c577e`):
+2026-11-13, SparqlPatterns `develop` as of that day):
 - `spat:SparqlPattern`'s `skos:definition` says "each [triple] contains an instance of a SparqlVariable
   in at least one of the subject-predicate-object positions". Its scopeNote is to say that a variable
   inside a triple term in one of those positions counts.
