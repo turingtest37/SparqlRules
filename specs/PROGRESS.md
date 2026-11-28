@@ -4,6 +4,14 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 
 ## Current: a pattern's identifier (feature/pattern-id-text), Q-10
 
+- **Merged into `develop` (2026-11-28)**, by fast-forward, together with
+  `feature/multiple-construct-patterns` and the ontology rename from `feature/sparql12-targets`
+  (`SparqlPatternsDefinitions` → `SparqlPatternDefinitions`, cherry-picked from `6e834e9`), at the
+  developer's request. Checked on that state with SparqlPatterns `develop` `919705b`: pytest 540
+  passed, 8 skipped; the application's `sparqlrules check` all pass. `feature/sparql12-targets` stays unmerged
+  (phases 3 to 5 not started); it and `feature/multiple-construct-patterns` both claim RB-1.21,
+  which must be renumbered on that branch before it merges. The Q-9 defaults are still open (R-19).
+
 - **Branch:** `feature/pattern-id-text`, **stacked on `feature/multiple-construct-patterns`** (at
   `4df190e`, not merged): the application that asked needs both. Worked in the worktree at
   an application's `.deps/SparqlRules`. SparqlPatterns is not implicated: its shapes have no shape for
