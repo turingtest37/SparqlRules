@@ -20,20 +20,20 @@ Specifications, Errors and warnings, Usage, Implementation map, Testing, Suspect
 | | [`requests.md`](rules/requests.md) | Q- | the developer's requests, verbatim, with traceability | 7 |
 | | [`AGENT_DEVELOPMENT_RULES.md`](rules/AGENT_DEVELOPMENT_RULES.md) | | the source document the rules adopt, verbatim | |
 | (`specs/`) | [`BACKLOG.md`](BACKLOG.md) | B- | work asked for and not started: source maps, rule-set validity (planned), preview, revert | 4 items |
-| `vocabulary/` | [`rules-and-modes.md`](vocabulary/rules-and-modes.md) | VOC-1 | ontology header, term inventory, `spat:`/`gist:` dependencies, `Rule`, patterns, modes, strategies, `inGraph` | 20 |
+| `vocabulary/` | [`rules-and-modes.md`](vocabulary/rules-and-modes.md) | VOC-1 | ontology header, term inventory, `spat:`/`gist:` dependencies, `Rule`, patterns, modes, strategies, `inGraph` | 22 |
 | | [`computed-values.md`](vocabulary/computed-values.md) | VOC-2 | filters, bindings, expressions, functions, aggregations | 16 |
 | | [`rule-sets-and-steps.md`](vocabulary/rule-sets-and-steps.md) | VOC-3 | `RuleSet`, membership and order, `forEach`/`orderBy`, `ArchivingRule` | 10 |
-| | [`shapes.md`](vocabulary/shapes.md) | SHP-4 | every SHACL shape and message, derived-interface queries | 22 |
+| | [`shapes.md`](vocabulary/shapes.md) | SHP-4 | every SHACL shape and message, derived-interface queries | 25 |
 | | [`verify-and-examples.md`](vocabulary/verify-and-examples.md) | VOC-5 | `validation/verify.py`, the examples and the negative cases | 22 |
 | | [`history-terms.md`](vocabulary/history-terms.md) | VOC-6 | the terms a run's history is written in | 12 |
-| `compiler/` | [`rulebase-loading.md`](compiler/rulebase-loading.md) | RB-1 | `RuleBase` options (target included), check order, term checks, loading | 21 |
+| `compiler/` | [`rulebase-loading.md`](compiler/rulebase-loading.md) | RB-1 | `RuleBase` options (target included), check order, term checks, loading | 23 |
 | | [`rulebase-variables-and-minting.md`](compiler/rulebase-variables-and-minting.md) | RB-2 | variables, datatypes, `oneOf`, templates, minted and verified variables | 25 |
-| | [`rulebase-rule-checks.md`](compiler/rulebase-rule-checks.md) | RB-3 | per-rule checks, binding order, filter and expression checks (`expr.py`) | 23 |
+| | [`rulebase-rule-checks.md`](compiler/rulebase-rule-checks.md) | RB-3 | per-rule checks, binding order, filter and expression checks (`expr.py`) | 24 |
 | | [`rulebase-modes-and-steps.md`](compiler/rulebase-modes-and-steps.md) | RB-4 | modes, strategies, Construct outputs, rule sets, forEach, steps | 21 |
 | | [`rulebase-ordering.md`](compiler/rulebase-ordering.md) | RB-5 | read/write keys, dependencies, derived and declared order | 10 |
-| | [`rulebase-refusals.md`](compiler/rulebase-refusals.md) | RB-6 | every `RuleError`: exact message, trigger, test | 125 rows |
-| | [`sparql-generation-1-where.md`](compiler/sparql-generation-1-where.md) | EMIT-1 | terms, GRAPH, the planned WHERE body, aggregation subqueries | 21 |
-| | [`sparql-generation-2-updates.md`](compiler/sparql-generation-2-updates.md) | EMIT-2 | update forms per mode and dialect, PREFIXes and the `VERSION` line, listing, script | 16 |
+| | [`rulebase-refusals.md`](compiler/rulebase-refusals.md) | RB-6 | every `RuleError`: exact message, trigger, test | 135 rows |
+| | [`sparql-generation-1-where.md`](compiler/sparql-generation-1-where.md) | EMIT-1 | terms, GRAPH, the planned WHERE body, aggregation subqueries | 22 |
+| | [`sparql-generation-2-updates.md`](compiler/sparql-generation-2-updates.md) | EMIT-2 | update forms per mode and dialect, PREFIXes and the `VERSION` line, listing, script | 18 |
 | | [`targets.md`](compiler/targets.md) | TGT-1 | the `target` setting: `sparql11`, `sparql12`, `srl`; what each accepts and writes (planned, vNEXT) | 12 |
 | | [`triple-terms.md`](compiler/triple-terms.md) | TT-1 | RDF 1.2 triple terms in patterns; one open decision (TT-1.9) (planned, vNEXT) | 11 |
 | | [`srl-generation.md`](compiler/srl-generation.md) | SRL-1 | the SPARQL 1.2 RL document, its refusals, the order check (planned, vNEXT) | 16 |

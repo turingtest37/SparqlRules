@@ -174,16 +174,15 @@ base class `emit.Emitter`, the SPARQL writer.
   fully matches `LOCAL_NAME = [A-Za-z_][A-Za-z0-9_-]*` → `prefix:local` (first matching prefix
   in dict order); anything else → `t.n3()`. `is_var(t)`: `t` is a key of `var_text`, or a
   literal of datatype `spat:var` (declared or not).
-- **RB-1.23** [since vNEXT] `target` must be one of `TARGETS = ("sparql11", "sparql12", "srl")`
-  (exact, case-sensitive), else RB-6.120; under `"srl"` the dialect must be `"generic"`, else RB-6.121.
-  Both are checked right after the dialect (RB-1.10, stage 3). The value is kept as `self.target`. What
-  each target writes and accepts: TGT-1.
-
 - **RB-1.21** [since vNEXT] `Rule.construct` is a read-only property: the rule's one construct
   pattern. For a rule with several it raises `RuleError` `{label}: has {n} construct patterns;
   read Rule.construct_patterns`. So code written for one R keeps working for every rule base it
   could load before (R-7). The package itself reads only `construct_patterns`. Tested by
   `test_multi_construct_python_api`.
+- **RB-1.23** [since vNEXT] `target` must be one of `TARGETS = ("sparql11", "sparql12", "srl")`
+  (exact, case-sensitive), else RB-6.120; under `"srl"` the dialect must be `"generic"`, else RB-6.121.
+  Both are checked right after the dialect (RB-1.10, stage 3). The value is kept as `self.target`. What
+  each target writes and accepts: TGT-1.
 
 ## Specifications
 

@@ -4,9 +4,15 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 
 ## Current: compile to SPARQL 1.2 and SPARQL-RL (Q-7, 2026-11-13)
 
-- **Branch:** `feature/sparql12-targets` from `develop` `744bd4e`. SparqlPatterns: untouched so far, on
-  `develop` `55c577e`; it is implicated by Phase 3 (TT-1, section "SparqlPatterns"), which branches it
-  under the same name.
+- **Branch:** `feature/sparql12-targets`, rebased on 2026-11-28 onto `develop` `a09e82a` (Q-9, Q-10 and the
+  ontology rename; the branch's own copy of the rename dropped out). Before the rebase its requirements
+  that clashed with develop's were renumbered in every commit: RB-1.21 → RB-1.23, EMIT-2.16 → EMIT-2.18,
+  RB-6.110 to 6.125 → RB-6.120 to 6.135. The old branch is `backup/sparql12-targets-before-develop-rebase`.
+  Checked after the rebase, with SparqlPatterns `develop` `919705b`: pytest 798 passed, 9 skipped; with
+  Fuseki 5.6.0 (mem) 1245 passed; conformance 137 PASS under `sparql11` and `sparql12` on oxigraph and on
+  Fuseki generic and jena, rdflib 137 PASS (`sparql11`) and 137 SKIP (`sparql12`); verify.py and lab-safety
+  pass; every `sparql11` text identical to `develop`'s. SparqlPatterns: untouched so far; it is implicated
+  by Phase 3 (TT-1, section "SparqlPatterns"), which branches it under the same name.
 - **Plan** (agreed with the developer, Q-7): a `target` setting (`sparql11` | `sparql12` | `srl`) separate
   from `dialect`; `srl` refuses a whole rule base it cannot express; `srl` is compile-only; `sparql12`
   includes triple terms.
