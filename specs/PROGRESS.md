@@ -5,7 +5,8 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 ## Current: compile to SPARQL 1.2 and SPARQL-RL (Q-7, 2026-11-13)
 
 - **Branch:** `feature/sparql12-targets`, rebased on 2026-11-28 onto `develop` `a09e82a` (Q-9, Q-10 and the
-  ontology rename; the branch's own copy of the rename dropped out). Before the rebase its requirements
+  ontology rename; the branch's own copy of the rename dropped out), then onto `228f80c`
+  (SparqlRuleDefinitions, Q-11; the old tip is `backup/sparql12-targets-before-rule-rename`). Before the rebase its requirements
   that clashed with develop's were renumbered in every commit: RB-1.21 → RB-1.23, EMIT-2.16 → EMIT-2.18,
   RB-6.110 to 6.125 → RB-6.120 to 6.135. The old branch is `backup/sparql12-targets-before-develop-rebase`.
   Checked after the rebase, with SparqlPatterns `develop` `919705b`: pytest 798 passed, 9 skipped; with
