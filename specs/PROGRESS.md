@@ -132,8 +132,8 @@ approach, B-2's four decisions, B-4 option 2 (revert by a new record, undo kept 
 
 ### Open items for the developer
 
-- Add the repository secret `SPARQLPATTERNS_TOKEN` (read access to SparqlPatterns contents; both repos are
-  private, checked 2026-10-29) so CI can check SparqlPatterns out. The workflows have not run on GitHub yet.
+- ~~Add the repository secret `SPARQLPATTERNS_TOKEN`~~: not needed. Both repos are public since 2026-11-28
+  (Q-12), and CI checks SparqlPatterns out without a token (branch `fix/ci-no-token`).
 - `gh` 2.103.3 installed at `/usr/local/bin/gh` on 2026-10-30 (checksum verified against the release's
   `gh_2.103.3_checksums.txt`). Logged in as turingtest37 with a fine-grained token (checked 2026-10-30):
   it reads code and branches of semanticarts/SparqlRules and SparqlPatterns, but not pull requests,

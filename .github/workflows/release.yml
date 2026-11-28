@@ -41,8 +41,6 @@ jobs:
     needs: find
     if: needs.find.outputs.version != '' && needs.find.outputs.tagged == 'false'
     uses: ./.github/workflows/ci.yml
-    secrets:
-      SPARQLPATTERNS_TOKEN: ${{ secrets.SPARQLPATTERNS_TOKEN }}
 
   release:
     needs: [find, test]

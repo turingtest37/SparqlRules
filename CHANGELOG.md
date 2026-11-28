@@ -102,6 +102,8 @@ before this file was started (up to `514713f`) are in the git log.
   (MIG-1, with tests: `.toml` prefix names, Python names, code in docs only, `--exclude` relative to DIR, line
   endings kept). `sparqlrules` names a SparqlPatterns checkout from before the move instead of failing with a
   traceback (LOC-4.17). The skills, specs and code comments no longer name an application or customer.
+- CI checks SparqlPatterns out without a token, now that both repositories are public: the
+  `SPARQLPATTERNS_TOKEN` secret is no longer used by `ci.yml` or `release.yml`.
 - Licenses: Apache-2.0 for the software, CC BY 4.0 for the vocabulary and documentation (`LICENSE`,
   `LICENSE-CC-BY-4.0`, `NOTICE`; `license` in `pyproject.toml`, `dcterms:license` on the ontologies).
 - Fixed (results change): on Fuseki, a rewrite the runner applies itself (counted, with a log or `count=True`, or any rule while a
