@@ -47,7 +47,7 @@ MAPPING = [
     ("https://w3id.org/semanticarts/ontology/gistPatternShapes",
      "https://w3id.org/sparqlpatterns/ontology/SparqlPatternsShapes"),
     ("https://w3id.org/semanticarts/ontology/SparqlRulesDefinitions",
-     "https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions"),
+     "https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitions"),
     ("https://w3id.org/semanticarts/ontology/SparqlRulesShapes",
      "https://w3id.org/sparqlrules/ontology/SparqlRulesShapes"),
     ("github.com/semanticarts/SparqlPatterns", "github.com/turingtest37/SparqlPatterns"),

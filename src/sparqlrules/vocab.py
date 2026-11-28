@@ -104,7 +104,7 @@ class Vocab:
 
     @property
     def srul_definitions(self) -> Path:
-        return self.repo("SparqlRules") / "ontologies" / "SparqlRulesDefinitions.ttl"
+        return self.repo("SparqlRules") / "ontologies" / "SparqlRuleDefinitions.ttl"
 
     @property
     def spat_definitions(self) -> Path:

@@ -16,8 +16,9 @@ library only, not part of the `sparqlrules` package.
   other files are left alone. Line endings are kept as they are (the file is written back as bytes).
 - **MIG-1.2** `[since vNEXT]` Substring replacements, in this order: the two namespaces; the four ontology
   IRIs (`…/semanticarts/ontology/gistPatterningDefinitions` → `https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitions`,
-  `…/gistPatternShapes` → `…/SparqlPatternsShapes`, `…/semanticarts/ontology/SparqlRules{Definitions,Shapes}` →
-  `https://w3id.org/sparqlrules/ontology/SparqlRules{Definitions,Shapes}`); the repository URLs
+  `…/gistPatternShapes` → `…/SparqlPatternsShapes`, `…/semanticarts/ontology/SparqlRulesDefinitions` →
+  `https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitions`, `…/semanticarts/ontology/SparqlRulesShapes` →
+  `https://w3id.org/sparqlrules/ontology/SparqlRulesShapes`); the repository URLs
   `github.com/semanticarts/Sparql{Patterns,Rules}` → `github.com/turingtest37/…`; the bare names
   `gistPatterningDefinitions` → `SparqlPatternDefinitions` and `gistPatternShapes` → `SparqlPatternsShapes`.
   A version suffix or a trailing `/` after an ontology IRI is kept.

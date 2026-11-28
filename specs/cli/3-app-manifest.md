@@ -174,7 +174,7 @@ commit = "2559223"
 dirty = false
 
 [SparqlRules.sha256]
-"ontologies/SparqlRulesDefinitions.ttl" = "f2b6e3fb..."
+"ontologies/SparqlRuleDefinitions.ttl" = "f2b6e3fb..."
 "ontologies/SparqlRulesShapes.ttl" = "2fd72f3b..."
 "queries/empty_interface.rq" = "1d6888de..."
 

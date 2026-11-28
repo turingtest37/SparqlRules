@@ -73,7 +73,7 @@ def test_every_mapping_entry():
         "https://w3id.org/semanticarts/ontology/gistPatternShapes/":
             "https://w3id.org/sparqlpatterns/ontology/SparqlPatternsShapes/",
         "https://w3id.org/semanticarts/ontology/SparqlRulesDefinitionsX.x.x":
-            "https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitionsX.x.x",
+            "https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitionsX.x.x",
         "https://w3id.org/semanticarts/ontology/SparqlRulesShapes":
             "https://w3id.org/sparqlrules/ontology/SparqlRulesShapes",
         "https://github.com/semanticarts/SparqlPatterns.git": "https://github.com/turingtest37/SparqlPatterns.git",

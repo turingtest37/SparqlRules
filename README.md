@@ -241,7 +241,7 @@ Each shape's comments say which checks it leaves out.
 | | IRI | Prefix |
 |---|---|---|
 | Rule vocabulary | `https://w3id.org/sparqlrules/ns/` | `srul:` |
-| Ontology | `https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions` | |
+| Ontology | `https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitions` | |
 | Shapes | `https://w3id.org/sparqlrules/ontology/SparqlRulesShapes/` | `sruls:` |
 | Imports | `https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitionsX.x.x` | `spat:` terms |
 
@@ -256,7 +256,7 @@ and `srul:ToFixpoint`.
 
 ## Adding a term
 
-1. Define the term in `SparqlRulesDefinitions.ttl` with a `skos:scopeNote` that says what it
+1. Define the term in `SparqlRuleDefinitions.ttl` with a `skos:scopeNote` that says what it
    deliberately cannot express.
 2. Constrain it in `SparqlRulesShapes.ttl`.
 3. Add a negative case to `examples/example_rule_invalid.trig` and its check to
@@ -272,7 +272,7 @@ instead.
 ## Layout
 
 ```
-ontologies/           SparqlRulesDefinitions.ttl, SparqlRulesShapes.ttl, catalog-v001.xml
+ontologies/           SparqlRuleDefinitions.ttl, SparqlRulesShapes.ttl, catalog-v001.xml
 queries/              derived_interface.rq, empty_interface.rq
 examples/             one example per feature, and lab-safety/, a worked job
 validation/           verify.py, and conformance/, the suite of runnable cases

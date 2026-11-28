@@ -4,6 +4,6 @@
     <uri name="https://w3id.org/semanticarts/ontology/gistCore14.0.0" uri="https://w3id.org/semanticarts/ontology/gistCore"/>
     <uri name="https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitionsX.x.x" uri="../../SparqlPatterns/ontologies/SparqlPatternDefinitions.ttl"/>
     <uri name="https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitions" uri="../../SparqlPatterns/ontologies/SparqlPatternDefinitions.ttl"/>
-    <uri name="https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitionsX.x.x" uri="SparqlRulesDefinitions.ttl"/>
-    <uri name="https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions" uri="SparqlRulesDefinitions.ttl"/>
+    <uri name="https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitionsX.x.x" uri="SparqlRuleDefinitions.ttl"/>
+    <uri name="https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitions" uri="SparqlRuleDefinitions.ttl"/>
 </catalog>

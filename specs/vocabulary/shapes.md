@@ -12,14 +12,14 @@ check SHACL cannot make (the derived interface).
 ## Requirements
 
 - **SHP-4.1** `[since v0.1.0]` The shapes ontology is `<https://w3id.org/sparqlrules/ontology/SparqlRulesShapes>`,
-  `owl:Ontology`, `owl:imports <https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions>`,
+  `owl:Ontology`, `owl:imports <https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitions>`,
   `skos:definition "Validation shapes for the SparqlRules rule and graph-rewrite vocabulary."`,
   `skos:prefLabel "SparqlRules Shapes"`. Shape IRIs use prefix `sruls:` =
   `https://w3id.org/sparqlrules/ontology/SparqlRulesShapes/` (also the `@base`).
 - **SHP-4.2** `[since v0.1.0]` Every constraint has severity `sh:Violation` (the SHACL default; two
   property shapes state it explicitly, SHP-4.6, SHP-4.7). There is no `sh:Warning` or `sh:Info`.
   Closed enumerations (strategy, rewrite mode, function, aggregate function) are checked with
-  `sh:in`, not `sh:class`, so validation needs no copy of `SparqlRulesDefinitions.ttl` in the data
+  `sh:in`, not `sh:class`, so validation needs no copy of `SparqlRuleDefinitions.ttl` in the data
   graph; `sh:class` is used only for `spat:LiteralVariable`, `srul:Rule` and `srul:ArchivingRule`,
   which must therefore be asserted explicitly in the data (no inference). Integers use
   `sh:datatype xsd:integer` (bare Turtle `10` is `xsd:integer`), never a derived type.
@@ -311,7 +311,7 @@ only), which requires every case that expects a result to conform.
    (`SparqlRulesShapes.ttl:247`): "(srul:_Function_add ... srul:_Function_roundHalfAwayFromZero)"
    but `_Function_substring` is also allowed (last in `sh:in`). Low.
 4. **`maxIterations` typed per the ontology's range is refused** (`SparqlRulesShapes.ttl:74,402` vs
-   `SparqlRulesDefinitions.ttl:568`). Scenario: `srul:maxIterations "3"^^xsd:positiveInteger` →
+   `SparqlRuleDefinitions.ttl:568`). Scenario: `srul:maxIterations "3"^^xsd:positiveInteger` →
    Violation. (Also in VOC-1.) Low.
 5. **The comment that untyped conditions/bindings are still seen is true, but untyped rules,
    patterns and sets are not targeted at all** (`targetClass` at lines 26, 148, 382, 481). Scenario:

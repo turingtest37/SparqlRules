@@ -47,7 +47,7 @@ def check(label, condition, detail=""):
 
 
 print("\n1. parsing")
-for f, fmt, least in (("SparqlRulesDefinitions.ttl", "turtle", 40),
+for f, fmt, least in (("SparqlRuleDefinitions.ttl", "turtle", 40),
                       ("SparqlRulesShapes.ttl", "turtle", 15),
                       ("example_rule.trig", "trig", 20),
                       ("example_minting_rule.trig", "trig", 20),
@@ -79,7 +79,7 @@ print("\n1b. the vocabulary declares no instances of its own terms")
 # then any Rule declared *in* the vocabulary is silently picked up as though it belonged to
 # the rule set being compiled. This guards that regression.
 SRUL = rdflib.Namespace("https://w3id.org/sparqlrules/ns/")
-vocab = rdflib.Graph().parse(p("SparqlRulesDefinitions.ttl"), format="turtle")
+vocab = rdflib.Graph().parse(p("SparqlRuleDefinitions.ttl"), format="turtle")
 for cls in ("Rule",):
     stray = list(vocab.subjects(rdflib.RDF.type, SRUL[cls]))
     check(f"no srul:{cls} instances in the vocabulary", not stray,

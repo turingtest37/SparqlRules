@@ -28,7 +28,7 @@ local file, and how the versions used are recorded (`pins`) and compared with
 
   | Property | File |
   |---|---|
-  | `srul_definitions` | `<SparqlRules>/ontologies/SparqlRulesDefinitions.ttl` |
+  | `srul_definitions` | `<SparqlRules>/ontologies/SparqlRuleDefinitions.ttl` |
   | `spat_definitions` | `<SparqlPatterns>/ontologies/SparqlPatternDefinitions.ttl` |
   | `shapes` (in order) | `<SparqlPatterns>/ontologies/SparqlPatternsShapes.ttl`, `<SparqlRules>/ontologies/SparqlRulesShapes.ttl` |
   | `definitions` (in order) | srul definitions, spat definitions, the gist core file |

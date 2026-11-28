@@ -89,9 +89,12 @@ before this file was started (up to `514713f`) are in the git log.
 - **The vocabularies move to namespaces of their own.** `gistr:` <https://w3id.org/semanticarts/ns/rules/gist/>
   becomes `srul:` <https://w3id.org/sparqlrules/ns/> and `gistp:` <https://w3id.org/semanticarts/ns/patterns/gist/>
   becomes `spat:` <https://w3id.org/sparqlpatterns/ns/>; the shapes' prefixes become `sruls:` and `spats:`. The
-  ontology IRIs move to `https://w3id.org/sparqlrules/ontology/SparqlRules{Definitions,Shapes}` and
-  `https://w3id.org/sparqlpatterns/ontology/SparqlPatterns{Definitions,Shapes}`, and SparqlPatterns' files are
-  now `ontologies/SparqlPatternDefinitions.ttl` and `SparqlPatternsShapes.ttl`. The Python names follow:
+  ontology IRIs move to `https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitions` and `…/SparqlRulesShapes`,
+  and `https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitions` and `…/SparqlPatternsShapes`; the
+  definitions files are now `ontologies/SparqlRuleDefinitions.ttl` (was `SparqlRulesDefinitions.ttl`) and, in
+  SparqlPatterns, `ontologies/SparqlPatternDefinitions.ttl`; the shapes files are `SparqlRulesShapes.ttl` and
+  `SparqlPatternsShapes.ttl`. An application whose rules import
+  `https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitionsX.x.x` must import `…/SparqlRuleDefinitionsX.x.x`. The Python names follow:
   `sparqlrules.SRUL` and `SPAT` (were `GISTR` and `GISTP`), `Vocab.srul_definitions` and `spat_definitions`, and
   the `terms` check reports by prefix `srul`/`spat`. Compiled SPARQL is unchanged apart from the IRIs (every
   example and conformance case compiled before and after, compared with the IRIs mapped back). The repositories

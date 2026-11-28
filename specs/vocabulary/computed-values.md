@@ -5,7 +5,7 @@
 The terms by which a rule tests and computes values a pattern alone cannot express: scalar tests
 (`srul:hasFilterCondition`), computed values (`srul:hasBinding`), the target-neutral expression
 trees both may use (`srul:Expression`, `srul:Function`), and folds across matches
-(`srul:hasAggregation`). Source: `ontologies/SparqlRulesDefinitions.ttl`. Shapes for these terms
+(`srul:hasAggregation`). Source: `ontologies/SparqlRuleDefinitions.ttl`. Shapes for these terms
 are SHP-4.9–4.15; the core rule terms are VOC-1.
 
 ## Requirements
@@ -241,19 +241,19 @@ Text binding: `[ srul:bindsVariable v:_disc ; srul:bindText '''MD5(STR(?amt))'''
 
 | ID | Where |
 |---|---|
-| VOC-2.1 | `SparqlRulesDefinitions.ttl:259-285` |
-| VOC-2.2 | `SparqlRulesDefinitions.ttl:677-682` |
-| VOC-2.3 | `SparqlRulesDefinitions.ttl:525-558`; `src/sparqlrules/expr.py` `check_text`, `text_vars` |
-| VOC-2.4 | `SparqlRulesDefinitions.ttl:136-142` |
-| VOC-2.5 | `SparqlRulesDefinitions.ttl:220-247`; `rulebase.RuleBase._order_bindings`, `_check` |
-| VOC-2.6 | `SparqlRulesDefinitions.ttl:646-660` |
-| VOC-2.7 | `SparqlRulesDefinitions.ttl:116-133` |
-| VOC-2.8 | `SparqlRulesDefinitions.ttl:506-522`; `expr.check_text` |
-| VOC-2.9 | `SparqlRulesDefinitions.ttl:94-113`; `rulebase.RuleBase._load`, `expr.Expressions.check` |
-| VOC-2.10–2.11 | `SparqlRulesDefinitions.ttl:77-83`, `180-185`, `663-674`; `expr.Expressions` |
-| VOC-2.12 | `SparqlRulesDefinitions.ttl:685-702`, `901-971`; `ns.ARITY`; `expr.Expressions.sparql` |
-| VOC-2.13–2.15 | `SparqlRulesDefinitions.ttl:60-74`, `188-217`, `598-603`; `rulebase.RuleBase._load`, `_check`, `_check_set` |
-| VOC-2.16 | `SparqlRulesDefinitions.ttl:590-595`, `864-898`; `ns.AGGREGATES` |
+| VOC-2.1 | `SparqlRuleDefinitions.ttl:259-285` |
+| VOC-2.2 | `SparqlRuleDefinitions.ttl:677-682` |
+| VOC-2.3 | `SparqlRuleDefinitions.ttl:525-558`; `src/sparqlrules/expr.py` `check_text`, `text_vars` |
+| VOC-2.4 | `SparqlRuleDefinitions.ttl:136-142` |
+| VOC-2.5 | `SparqlRuleDefinitions.ttl:220-247`; `rulebase.RuleBase._order_bindings`, `_check` |
+| VOC-2.6 | `SparqlRuleDefinitions.ttl:646-660` |
+| VOC-2.7 | `SparqlRuleDefinitions.ttl:116-133` |
+| VOC-2.8 | `SparqlRuleDefinitions.ttl:506-522`; `expr.check_text` |
+| VOC-2.9 | `SparqlRuleDefinitions.ttl:94-113`; `rulebase.RuleBase._load`, `expr.Expressions.check` |
+| VOC-2.10–2.11 | `SparqlRuleDefinitions.ttl:77-83`, `180-185`, `663-674`; `expr.Expressions` |
+| VOC-2.12 | `SparqlRuleDefinitions.ttl:685-702`, `901-971`; `ns.ARITY`; `expr.Expressions.sparql` |
+| VOC-2.13–2.15 | `SparqlRuleDefinitions.ttl:60-74`, `188-217`, `598-603`; `rulebase.RuleBase._load`, `_check`, `_check_set` |
+| VOC-2.16 | `SparqlRuleDefinitions.ttl:590-595`, `864-898`; `ns.AGGREGATES` |
 
 ## Testing
 
@@ -292,7 +292,7 @@ Text binding: `[ srul:bindsVariable v:_disc ; srul:bindText '''MD5(STR(?amt))'''
    ... srul:_Function_roundHalfAwayFromZero)" while `sh:in` ends with `srul:_Function_substring`.
    Scenario: an author reading the message never learns `_Function_substring` is allowed. Low.
 4. **`srul:Binding`'s `owl:equivalentClass` is wider than the class's intent**
-   (`SparqlRulesDefinitions.ttl:648-656`). Any `gist:Specification` with exactly one
+   (`SparqlRuleDefinitions.ttl:648-656`). Any `gist:Specification` with exactly one
    `bindsVariable` that is a `spat:LiteralVariable` is a `srul:Binding` — which includes every
    `srul:Aggregation` whose result variable is a literal variable (all of
    `example_aggregation_rule.trig`'s), if a reasoner can establish the cardinality (e.g. under a

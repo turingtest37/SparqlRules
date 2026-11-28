@@ -95,7 +95,7 @@ There are **no golden files** in this repository (golden files are an applicatio
 
 ## Vocabulary terms with no conformance case
 
-From `ontologies/SparqlRulesDefinitions.ttl` and the terms the compiler accepts (`ns.TERMS`),
+From `ontologies/SparqlRuleDefinitions.ttl` and the terms the compiler accepts (`ns.TERMS`),
 checked against every `rules.trig` on 2026-10-29:
 
 | Term | Status |

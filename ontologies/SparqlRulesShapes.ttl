@@ -13,7 +13,7 @@
 
 <https://w3id.org/sparqlrules/ontology/SparqlRulesShapes>
     rdf:type owl:Ontology ;
-    owl:imports <https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions> ;
+    owl:imports <https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitions> ;
     skos:definition "Validation shapes for the SparqlRules rule and graph-rewrite vocabulary." ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:rightsHolder "Doug Beeson" ;
@@ -61,7 +61,7 @@ sruls:RuleShape
         sh:maxCount 1 ;
         # Same reasoning as rewriteMode below: a closed enumeration that lives in the
         # vocabulary rather than the data, so sh:in avoids forcing every validation run to
-        # load SparqlRulesDefinitions.ttl, and stops anyone inventing a third strategy
+        # load SparqlRuleDefinitions.ttl, and stops anyone inventing a third strategy
         # the driver has no implementation for.
         sh:in ( srul:Once srul:ToFixpoint ) ;
         sh:message "srul:strategy must be srul:Once or srul:ToFixpoint." ;
@@ -83,7 +83,7 @@ sruls:RuleShape
 
     # sh:in rather than sh:class srul:RewriteMode: the enumeration is closed and lives in
     # the vocabulary, not the data, so sh:class would force every validation run to also
-    # load SparqlRulesDefinitions.ttl as an ontology graph. Enumerating is also stricter
+    # load SparqlRuleDefinitions.ttl as an ontology graph. Enumerating is also stricter
     # -- it stops anyone inventing a fourth mode the compiler has no backend for.
     sh:property [
         sh:path srul:rewriteMode ;

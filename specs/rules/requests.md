@@ -159,6 +159,17 @@ developer to confirm (R-19):
 5. A B bump (a new capability). Until now `gist:idText` on a pattern was refused (RB-6.19), so no
    rule base that loads today carries one.
 
+## Q-11. 2026-11-28, SparqlRuleDefinitions
+
+> Before we continue, I would like to rename SparqlRulesDefinitions to SparqlRuleDefinitions, just as I did
+> with SparqlPatterns. Make that change on develop and going forward.
+
+As with SparqlPatterns (`SparqlPatternsDefinitions` → `SparqlPatternDefinitions`): the definitions
+ontology's IRI, version IRI, default prefix and `@base`, and its file, `ontologies/SparqlRuleDefinitions.ttl`.
+The shapes (`SparqlRulesShapes`) and the label "SparqlRules Definitions" keep their names, as SparqlPatterns'
+did. `tools/migrate_namespaces.py` maps the old `semanticarts` IRI to the new one; it does not rewrite the
+interim `…/sparqlrules/ontology/SparqlRulesDefinitions` IRI, which an application changes by hand.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -172,3 +183,4 @@ developer to confirm (R-19):
 | Q-9 | R-1, R-2, R-7, R-19, R-20 | VOC-1.9, VOC-1.13, VOC-1.14 (changed), VOC-1.21; SHP-4.3, SHP-4.4 (changed); RB-1.17, RB-1.18 (changed), RB-1.21; RB-3.15, RB-4.1, RB-4.4, RB-4.5, RB-4.6, RB-4.13, RB-5.1, RB-6.56 (changed); EMIT-1.20, EMIT-1.21, EMIT-2.3 to 2.6, EMIT-2.14 (changed), EMIT-2.16, EMIT-2.17; RUN-2.5, RUN-2.8, RUN-3.1, RUN-3.4, RUN-3.5, RUN-4.13 (changed); CONF-2.5 (changed); VOC-5 (§3, §4 and the negative table) |
 | Q-10 | R-1, R-2, R-7, R-19, R-20 | VOC-1.4 (changed), VOC-1.22; SHP-4.8 (changed), SHP-4.25; RB-1.15 (changed), RB-1.22; RB-3.3 (changed), RB-3.24; RB-6.110 to 6.119; EMIT-1.5 (changed), EMIT-1.22; CONF-2.5 (changed); VOC-5 (the example and the negative) |
 | Q-8 | R-6, R-7, R-19, R-20 | `tools/migrate_namespaces.py`, `specs/tools/migrate-namespaces.md` (MIG-1), LOC-4.17, `LICENSE`, `LICENSE-CC-BY-4.0`, `NOTICE`, `CLAUDE.md` (Naming), every spec and file naming a namespace |
+| Q-11 | R-6, R-7, R-20 | `ontologies/SparqlRuleDefinitions.ttl` (renamed), `ontologies/catalog-v001.xml`, `vocab.py` (`srul_definitions`), `validation/verify.py`, MIG-1.2, VOC-1.1 and VOC-1.6 (the IRIs, the catalog), LOC-4 (the file table), APP-3 (the lock example), `CLAUDE.md`, `README.md`, the implementation maps naming the file (its line numbers are unchanged) |

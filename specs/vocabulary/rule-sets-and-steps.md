@@ -4,7 +4,7 @@
 
 How rules are grouped and ordered into a job: `srul:RuleSet` with reified `gist:OrderedMember`
 membership, the set's own strategy, per-item processing (`srul:forEach`, `srul:orderBy`), and
-the one non-pattern step, `srul:ArchivingRule`. Source: `ontologies/SparqlRulesDefinitions.ttl`.
+the one non-pattern step, `srul:ArchivingRule`. Source: `ontologies/SparqlRuleDefinitions.ttl`.
 Shapes: SHP-4.16–4.19.
 
 ## Requirements
@@ -179,13 +179,13 @@ Per-item set (from `examples/example_for_each_rule_set.trig`):
 
 | ID | Where |
 |---|---|
-| VOC-3.1–3.3 | `SparqlRulesDefinitions.ttl:765-811`; compiler `rulebase.RuleBase._members`; `ns.REFUSED` |
-| VOC-3.4 | `SparqlRulesDefinitions.ttl:453-471`, `770-774`; compiler `RuleBase._check_set` |
-| VOC-3.5 | `SparqlRulesDefinitions.ttl:145-177`; compiler `RuleBase._load_for_each`, `_check_for_each`, `item_query`, `sort_items` |
-| VOC-3.6 | `SparqlRulesDefinitions.ttl:422-442`; compiler `RuleBase._load_for_each`, `sort_items` |
-| VOC-3.7–3.8 | `SparqlRulesDefinitions.ttl:620-643`; compiler `rulebase.Archive`, `RuleBase._load_archive`, `_order_steps`, `_check_for_each`, `_check_set`; `emit.py` (`ADD SILENT`, PROV insert); `run.py` (PROV triples) |
-| VOC-3.9 | `SparqlRulesDefinitions.ttl:86-91`; `RuleBase._load_archive` |
-| VOC-3.10 | `SparqlRulesDefinitions.ttl:490-503`; `rulebase.archive_stamp`, `Archive.target`, `RuleBase.check_template` |
+| VOC-3.1–3.3 | `SparqlRuleDefinitions.ttl:765-811`; compiler `rulebase.RuleBase._members`; `ns.REFUSED` |
+| VOC-3.4 | `SparqlRuleDefinitions.ttl:453-471`, `770-774`; compiler `RuleBase._check_set` |
+| VOC-3.5 | `SparqlRuleDefinitions.ttl:145-177`; compiler `RuleBase._load_for_each`, `_check_for_each`, `item_query`, `sort_items` |
+| VOC-3.6 | `SparqlRuleDefinitions.ttl:422-442`; compiler `RuleBase._load_for_each`, `sort_items` |
+| VOC-3.7–3.8 | `SparqlRuleDefinitions.ttl:620-643`; compiler `rulebase.Archive`, `RuleBase._load_archive`, `_order_steps`, `_check_for_each`, `_check_set`; `emit.py` (`ADD SILENT`, PROV insert); `run.py` (PROV triples) |
+| VOC-3.9 | `SparqlRuleDefinitions.ttl:86-91`; `RuleBase._load_archive` |
+| VOC-3.10 | `SparqlRuleDefinitions.ttl:490-503`; `rulebase.archive_stamp`, `Archive.target`, `RuleBase.check_template` |
 
 ## Testing
 

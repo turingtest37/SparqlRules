@@ -112,7 +112,7 @@ core into `~/.cache/sparqlrules` on first use unless `GIST_CORE` points to a loc
   `input.trig`, `case.toml`, and `expected.trig` worked out by hand (never copied from compiler
   output), or `expect_error`. A `[known_failures]` entry is XFAIL; if it starts passing, the run
   fails as XPASS until the entry is removed.
-- **Adding a vocabulary term** touches, in order: `SparqlRulesDefinitions.ttl` (with a
+- **Adding a vocabulary term** touches, in order: `SparqlRuleDefinitions.ttl` (with a
   `skos:scopeNote`), `SparqlRulesShapes.ttl`, a negative case in
   `examples/example_rule_invalid.trig` plus its check in `validation/verify.py`, an example,
   conformance cases, then compiler support.
@@ -120,7 +120,7 @@ core into `~/.cache/sparqlrules` on first use unless `GIST_CORE` points to a loc
 ## Naming
 
 - Rule namespace `https://w3id.org/sparqlrules/ns/`, prefix `srul:`; shapes prefix
-  `sruls:`; ontology IRI `https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions`.
+  `sruls:`; ontology IRI `https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitions`.
 - Don't reintroduce the superseded names: `jhp:`, and the `gistr:`/`gistp:` prefixes and
   `w3id.org/semanticarts/ns/{rules,patterns}/gist/` namespaces these vocabularies had before they moved
   (`tools/migrate_namespaces.py` maps old to new).

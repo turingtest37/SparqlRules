@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The `srul:` rule vocabulary (`ontologies/SparqlRulesDefinitions.ttl`) defines what a rule *is*:
+The `srul:` rule vocabulary (`ontologies/SparqlRuleDefinitions.ttl`) defines what a rule *is*:
 a span L ← I → R of algebraic graph rewriting, written as RDF over `spat:SparqlPattern` named
 graphs. This file covers the ontology header and its dependencies, `srul:Rule` and its pattern
 properties, the three rewrite modes, the two application strategies, `srul:maxIterations`,
@@ -19,15 +19,15 @@ specified under `specs/compiler/`.
 ### Ontology, namespace and dependencies
 
 - **VOC-1.1** `[since v0.1.0]` The rule namespace is `https://w3id.org/sparqlrules/ns/`,
-  prefix `srul:`. The ontology IRI is `https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions`,
-  typed `owl:Ontology`, with `owl:versionIRI <https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitionsX.x.x>`
+  prefix `srul:`. The ontology IRI is `https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitions`,
+  typed `owl:Ontology`, with `owl:versionIRI <https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitionsX.x.x>`
   (a literal placeholder, not a version), `owl:imports <https://w3id.org/sparqlpatterns/ontology/SparqlPatternDefinitionsX.x.x>`,
   `skos:prefLabel "SparqlRules Definitions"` and the `skos:definition` "The rule and graph-rewrite
   vocabulary that the SparqlRules compiler and other Function-Graph engines execute: Rule, RuleSet,
   RewriteMode and their application strategy, and the values a rule computes (Binding, Expression,
   Aggregation), built on the spat: pattern vocabulary (SparqlPattern, SparqlVariable) defined in
   SparqlPatternDefinitions." The file's own default prefix `:` and `@base` are
-  `https://w3id.org/sparqlrules/ontology/SparqlRulesDefinitions/` (unused by any term).
+  `https://w3id.org/sparqlrules/ontology/SparqlRuleDefinitions/` (unused by any term).
 - **VOC-1.2** `[since v0.1.0]` The vocabulary declares exactly 55 `srul:` terms: 11 classes,
   24 properties (19 `owl:ObjectProperty`, 4 `owl:DatatypeProperty`, 1 `owl:AnnotationProperty`) and
   20 named individuals (full list in Specifications). Every one carries exactly one `skos:prefLabel` and exactly one
@@ -57,7 +57,7 @@ specified under `specs/compiler/`.
   `…/gistCore14.0.0` → `https://w3id.org/semanticarts/ontology/gistCore` (a URL, not a local file);
   `…/SparqlPatternDefinitionsX.x.x` and `…/SparqlPatternDefinitions` →
   `../../SparqlPatterns/ontologies/SparqlPatternDefinitions.ttl`;
-  `…/SparqlRulesDefinitionsX.x.x` and `…/SparqlRulesDefinitions` → `SparqlRulesDefinitions.ttl`.
+  `…/SparqlRuleDefinitionsX.x.x` and `…/SparqlRuleDefinitions` → `SparqlRuleDefinitions.ttl`.
   It has no entry for the shapes ontology. The relative path assumes SparqlPatterns is checked out
   beside this repository.
 
@@ -296,23 +296,23 @@ ToFixpoint with its budget: `srul:strategy srul:ToFixpoint ; srul:maxIterations 
 
 | ID | Where |
 |---|---|
-| VOC-1.1 | `ontologies/SparqlRulesDefinitions.ttl:1-17` |
+| VOC-1.1 | `ontologies/SparqlRuleDefinitions.ttl:1-17` |
 | VOC-1.2 | whole file; inventory as listed |
 | VOC-1.3 | checked by `validation/verify.py:74-84` (section 1b) |
-| VOC-1.4 | `SparqlRulesDefinitions.ttl:23-40`, `474-483`, `578-583`, `814-831`, `1035` |
-| VOC-1.5 | `SparqlRulesDefinitions.ttl` (uses), `../SparqlPatterns/ontologies/SparqlPatternDefinitions.ttl` (definitions) |
+| VOC-1.4 | `SparqlRuleDefinitions.ttl:23-40`, `474-483`, `578-583`, `814-831`, `1035` |
+| VOC-1.5 | `SparqlRuleDefinitions.ttl` (uses), `../SparqlPatterns/ontologies/SparqlPatternDefinitions.ttl` (definitions) |
 | VOC-1.6 | `ontologies/catalog-v001.xml` |
-| VOC-1.7 | `SparqlRulesDefinitions.ttl:720-762` (`srul:Rule`); `queries/derived_interface.rq`, `queries/empty_interface.rq` |
-| VOC-1.8 | `SparqlRulesDefinitions.ttl:288-311`; compiler `rulebase.RuleBase._load` |
-| VOC-1.9 | `SparqlRulesDefinitions.ttl:250-256`; `ns.REFUSED` |
-| VOC-1.10 | `SparqlRulesDefinitions.ttl:314-346` |
+| VOC-1.7 | `SparqlRuleDefinitions.ttl:720-762` (`srul:Rule`); `queries/derived_interface.rq`, `queries/empty_interface.rq` |
+| VOC-1.8 | `SparqlRuleDefinitions.ttl:288-311`; compiler `rulebase.RuleBase._load` |
+| VOC-1.9 | `SparqlRuleDefinitions.ttl:250-256`; `ns.REFUSED` |
+| VOC-1.10 | `SparqlRuleDefinitions.ttl:314-346` |
 | VOC-1.11 | `examples/example_rule.trig:1-15`, `examples/README.md` "Conventions"; compiler `rulebase.RuleBase._part` |
-| VOC-1.12 | `SparqlRulesDefinitions.ttl:445-450`, `705-717`; compiler `RuleBase._load` |
-| VOC-1.13–1.15 | `SparqlRulesDefinitions.ttl:974-1028` |
-| VOC-1.16–1.17 | `SparqlRulesDefinitions.ttl:453-471`, `606-617`, `838-861`; compiler `RuleBase._strategy` |
-| VOC-1.18 | `SparqlRulesDefinitions.ttl:561-575`; compiler `RuleBase._strategy`, `RuleBase._integer` |
-| VOC-1.19 | `SparqlRulesDefinitions.ttl:349-419`; compiler `RuleBase._part`, `RuleBase.is_var` |
-| VOC-1.20 | `SparqlRulesDefinitions.ttl:43-53`; `src/sparqlrules/ns.py` `ANNOTATIONS` |
+| VOC-1.12 | `SparqlRuleDefinitions.ttl:445-450`, `705-717`; compiler `RuleBase._load` |
+| VOC-1.13–1.15 | `SparqlRuleDefinitions.ttl:974-1028` |
+| VOC-1.16–1.17 | `SparqlRuleDefinitions.ttl:453-471`, `606-617`, `838-861`; compiler `RuleBase._strategy` |
+| VOC-1.18 | `SparqlRuleDefinitions.ttl:561-575`; compiler `RuleBase._strategy`, `RuleBase._integer` |
+| VOC-1.19 | `SparqlRuleDefinitions.ttl:349-419`; compiler `RuleBase._part`, `RuleBase.is_var` |
+| VOC-1.20 | `SparqlRuleDefinitions.ttl:43-53`; `src/sparqlrules/ns.py` `ANNOTATIONS` |
 
 ## Testing
 
@@ -345,7 +345,7 @@ ToFixpoint with its budget: `srul:strategy srul:ToFixpoint ; srul:maxIterations 
 
 ## Suspected bugs
 
-1. **`maxIterations` range contradicts its checks** (`SparqlRulesDefinitions.ttl:568` vs
+1. **`maxIterations` range contradicts its checks** (`SparqlRuleDefinitions.ttl:568` vs
    `SparqlRulesShapes.ttl:74`, `rulebase.py:376`). The declared range is `xsd:positiveInteger`,
    but the shape demands `sh:datatype xsd:integer` and the compiler accepts only `xsd:integer`.
    Scenario: `srul:maxIterations "5"^^xsd:positiveInteger` — correct per the ontology — fails SHACL

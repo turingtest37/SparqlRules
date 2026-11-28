@@ -31,7 +31,7 @@ script's behaviour and output exactly, and the content contract of the examples.
   `rdflib.Dataset`, Turtle into a `Graph`) and passes when its triple count (summed over all contexts
   for TriG) is at least the minimum in the table below; the detail is `"{n} triples"`. A parse
   exception is caught and reported as FAIL with the first 90 characters of the exception text.
-- **VOC-5.5** `[since v0.1.0]` **§1b**: `SparqlRulesDefinitions.ttl` has no subject typed
+- **VOC-5.5** `[since v0.1.0]` **§1b**: `SparqlRuleDefinitions.ttl` has no subject typed
   `srul:Rule`; label `no srul:Rule instances in the vocabulary`, detail `found [<local names>]`
   on failure. Only `Rule` is checked.
 - **VOC-5.6** `[since v0.1.0]` **§2**: in `example_rule.trig` the named graph
@@ -155,7 +155,7 @@ lab-safety rule set -- a realistic, ordered, filtered job`.
 
 | File | Format | Min triples | Observed |
 |---|---|---|---|
-| `SparqlRulesDefinitions.ttl` | turtle | 40 | 361 |
+| `SparqlRuleDefinitions.ttl` | turtle | 40 | 361 |
 | `SparqlRulesShapes.ttl` | turtle | 15 | 342 |
 | `example_rule.trig` | trig | 20 | 30 |
 | `example_minting_rule.trig` | trig | 20 | 39 |

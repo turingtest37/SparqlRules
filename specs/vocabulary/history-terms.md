@@ -7,7 +7,7 @@ rules: they never appear in a rule file, and the compiler does not read them the
 holding only a record loads as a rule base with no rules).
 Everything gist already says is said in gist (`gist:Event`, `gist:sequence`, `gist:isBasedOn`,
 `gist:hasParticipant`, `gist:actualStartDateTime`/`EndDateTime`); the terms below are only what
-gist has no word for. Source: `ontologies/SparqlRulesDefinitions.ttl`. Shape: SHP-4.23.
+gist has no word for. Source: `ontologies/SparqlRuleDefinitions.ttl`. Shape: SHP-4.23.
 
 ## Requirements
 
@@ -92,9 +92,9 @@ See RUN-4.9.
 
 | Requirement | File |
 |---|---|
-| VOC-6.1–6.6 | `ontologies/SparqlRulesDefinitions.ttl` |
+| VOC-6.1–6.6 | `ontologies/SparqlRuleDefinitions.ttl` |
 | VOC-6.7 | `ontologies/SparqlRulesShapes.ttl` (`sruls:RuleApplicationShape`) |
-| VOC-6.8, 6.9 | `ontologies/SparqlRulesDefinitions.ttl` |
+| VOC-6.8, 6.9 | `ontologies/SparqlRuleDefinitions.ttl` |
 | VOC-6.10 | `ontologies/SparqlRulesShapes.ttl` (`sruls:ReversionShape`) |
 | VOC-6 checks | `validation/verify.py` |
 
