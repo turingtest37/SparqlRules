@@ -162,7 +162,7 @@ show = false
 # `sparqlrules check` warns when the working copies have moved on. Do not edit; re-pin.
 
 [SparqlPatterns]
-commit = "55c577e"
+commit = "ca3754f"
 dirty = false
 
 [SparqlPatterns.sha256]
@@ -170,7 +170,7 @@ dirty = false
 "ontologies/SparqlPatternDefinitions.ttl" = "c3530fea..."
 
 [SparqlRules]
-commit = "2559223"
+commit = "ade8489"
 dirty = false
 
 [SparqlRules.sha256]

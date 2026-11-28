@@ -1,7 +1,7 @@
 # 4. Helpers for an application's own checks (TEST-4)
 
 Retrofit spec of the current behaviour, written 2026-10-29 from `src/sparqlrules/testing.py` at
-`514713f`. The `Report` base class and `sparqlrules check` belong to the CLI specs.
+the retrofit baseline. The `Report` base class and `sparqlrules check` belong to the CLI specs.
 
 ## Purpose
 

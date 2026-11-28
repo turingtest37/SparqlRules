@@ -9,8 +9,8 @@ covers the run loop; how one rule is applied is RUN-2, Construct graphs and arch
 RUN-3. It also covers the convenience functions `run_graph` / `run_dataset` and the worked job
 `examples/lab-safety/run.py`.
 
-This is a retrofit: it describes the behaviour at commit `2559223` (branch
-`feature/agent-dev-rules`), oddities included.
+This is a retrofit: it describes the behaviour on branch
+`feature/agent-dev-rules` as of 2026-10-29, oddities included.
 
 ## Requirements
 

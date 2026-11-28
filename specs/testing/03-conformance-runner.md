@@ -1,7 +1,7 @@
 # 3. Conformance runner and comparison (CONF-3)
 
 Retrofit spec of the current behaviour, written 2026-10-29 from `src/sparqlrules/conformance.py`,
-`src/sparqlrules/cli.py` and `tests/test_conformance.py` at `514713f`. The case format is in
+`src/sparqlrules/cli.py` and `tests/test_conformance.py` at the retrofit baseline. The case format is in
 [02-conformance-cases.md](02-conformance-cases.md) (CONF-2).
 
 ## Purpose

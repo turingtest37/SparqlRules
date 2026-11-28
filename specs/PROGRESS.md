@@ -22,32 +22,32 @@ The sparql-engines skill was read (R-12): nothing engine-specific in an import w
 
 - **Merged into `develop` (2026-11-28)**, by fast-forward, together with
   `feature/multiple-construct-patterns` and the ontology rename from `feature/sparql12-targets`
-  (`SparqlPatternsDefinitions` → `SparqlPatternDefinitions`, cherry-picked from `6e834e9`), at the
-  developer's request. Checked on that state with SparqlPatterns `develop` `919705b`: pytest 540
+  (`SparqlPatternsDefinitions` → `SparqlPatternDefinitions`, cherry-picked from `feature/sparql12-targets` as `ad56e42`), at the
+  developer's request. Checked on that state with SparqlPatterns `develop` `2bb8722`: pytest 540
   passed, 8 skipped; the application's `sparqlrules check` all pass. `feature/sparql12-targets` stays unmerged
   (phases 3 to 5 not started); it and `feature/multiple-construct-patterns` both claim RB-1.21,
   which must be renumbered on that branch before it merges. The Q-9 defaults are still open (R-19).
 
 - **Branch:** `feature/pattern-id-text`, **stacked on `feature/multiple-construct-patterns`** (at
-  `4df190e`, not merged): the application that asked needs both. Worked in the worktree at
+  `da2c49e`, not merged): the application that asked needs both. Worked in the worktree at
   an application's `.deps/SparqlRules`. SparqlPatterns is not implicated: its shapes have no shape for
   `spat:SparqlPattern` and say nothing of `gist:` terms (checked 2026-11-26). It stays on
-  `develop` `dab1b7c`.
+  `develop` `ca3754f`.
 - **Task:** read a pattern's `gist:idText` in a match pattern (VOC-1.22).
 
 | # | Step | State |
 |---|---|---|
 | 1 | Specs: VOC-1.22, SHP-4.25, RB-1.22, RB-3.24, RB-6.110 to 6.119, EMIT-1.22; changed tags; Q-10; CONF-2.5 | done |
 | 2 | Vocabulary shape, definition; `verify.py`; example and negative | done: verify.py ALL CHECKS PASSED |
-| 3 | Compiler: `_load_pattern_ids`, `_resolve_pattern_ids`, VALUES | done: every example and conformance rule compiles to the same text as at `4df190e`, in all three dialects (compile, select, construct, listing) |
+| 3 | Compiler: `_load_pattern_ids`, `_resolve_pattern_ids`, VALUES | done: every example and conformance rule compiles to the same text as at `da2c49e`, in all three dialects (compile, select, construct, listing) |
 | 4 | Conformance feature `patternId` and cases; pytest | done: 17 cases (7 result, 10 refusal); conformance 137 PASS on oxigraph, rdflib, and Fuseki 5.6.0 (mem) generic and jena; pytest 540 passed, 8 skipped; with Fuseki (mem) 849 passed |
 | 5 | Skills (R-11); changelog; reviewer (R-10) | skills and changelog done; sparql-engines skill read (R-12), nothing engine-specific learned (a one-value VALUES join measured the same on all three engines, as the standard says). Reviewer not run: not proposed for merge. Open for the developer (R-19): the five defaults in Q-10 |
 
 ## Earlier: several construct patterns (feature/multiple-construct-patterns), Q-9
 
-- **Branch:** `feature/multiple-construct-patterns` from `develop` `588d964`, worked in the worktree at
+- **Branch:** `feature/multiple-construct-patterns` from `develop` `ade8489`, worked in the worktree at
   an application's `.deps/SparqlRules`. SparqlPatterns: not implicated (no `spat:` term or shape counts construct
-  patterns; checked 2026-11-26), on `develop` `dab1b7c`.
+  patterns; checked 2026-11-26), on `develop` `ca3754f`.
 - **Task:** let a rule have several `srul:hasConstructPattern`, one R written into several graphs (VOC-1.21).
 
 | # | Step | State |
@@ -66,10 +66,10 @@ Verified facts (2026-11-26):
 
 ## Earlier: history (feature/history)
 
-- **Branch:** `feature/history`, **stacked on `feature/agent-dev-rules`** (at `4c1fb26`, not yet merged into
+- **Branch:** `feature/history`, **stacked on `feature/agent-dev-rules`** (as of 2026-10-30, not yet merged into
   `develop`), at the developer's choice (Q-3): the specs and rules this work follows exist only there. It merges
   after that branch. Worked in a worktree at an application's `.deps/SparqlRules`. SparqlPatterns: untouched (no `spat:`
-  term changes), on `develop` `55c577e`.
+  term changes), on its `develop` of 2026-10-27.
 - **Task:** an opt-in history of every change a run makes (request Q-3, 2026-11-05): RUN-4, VOC-6.
 
 ## Current: B-4, revert and rollback (feature/revert, stacked on feature/history), Q-6
@@ -126,10 +126,10 @@ approach, B-2's four decisions, B-4 option 2 (revert by a new record, undo kept 
 
 ### Verified facts
 
-- Baseline on `develop` `514713f`, 2026-10-29: `pytest` 294 passed, 8 skipped (Fuseki cases, no
+- Retrofit baseline (`develop`, 2026-10-28), measured 2026-10-29: `pytest` 294 passed, 8 skipped (Fuseki cases, no
   `$SPARQLRULES_FUSEKI_TEST`), 1511 warnings; `validation/verify.py` ALL CHECKS PASSED.
 - `pyproject.toml` version is `0.1.0`; no tags, no CHANGELOG, no CI existed before this branch.
-- `feature/compile-file` (`0399dcb`, adds `sparqlrules compile --file`) is not merged into `develop`, so its
+- `feature/compile-file` (unpublished; adds `sparqlrules compile --file`) is not merged into `develop`, so its
   feature is not in the retrofit specs of this branch.
 - Local git is 2.15.0 (no `git init -b`, no `git branch --show-current`); hook tests avoid both.
 

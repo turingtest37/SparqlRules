@@ -1,7 +1,7 @@
 # 2. Conformance cases (CONF-2)
 
 Retrofit spec of the current behaviour, written 2026-10-29 from `validation/conformance/` and
-`src/sparqlrules/conformance.py` at `514713f`. How the cases are run and compared is in
+`src/sparqlrules/conformance.py` at the retrofit baseline. How the cases are run and compared is in
 [03-conformance-runner.md](03-conformance-runner.md) (CONF-3).
 
 ## Purpose

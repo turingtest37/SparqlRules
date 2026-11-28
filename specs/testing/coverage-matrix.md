@@ -1,7 +1,7 @@
 # Coverage matrix
 
 What each area is tested by, and against which reference (R-3). Written 2026-10-29 from the
-`514713f` baseline (pytest: 294 passed, 8 skipped; `sparqlrules conformance`: 95 cases PASS on
+retrofit baseline (2026-10-28) (pytest: 294 passed, 8 skipped; `sparqlrules conformance`: 95 cases PASS on
 oxigraph and rdflib). Specs: [01-pytest-suite.md](01-pytest-suite.md) (TEST-1),
 [02-conformance-cases.md](02-conformance-cases.md) (CONF-2),
 [03-conformance-runner.md](03-conformance-runner.md) (CONF-3),

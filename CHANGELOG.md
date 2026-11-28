@@ -3,7 +3,8 @@
 Every change to code, tests, vocabulary, examples, CI or dependencies has a line here (rule R-4 in
 [`specs/rules/dev-rules.md`](specs/rules/dev-rules.md)). The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are `A.B.C` as defined in rule R-6. Changes
-before this file was started (up to `514713f`) are in the git log.
+before this file was started (2026-10-28) are not listed; the published history starts at `ade8489`
+(2026-11-19), one commit that holds them all.
 
 ## [Unreleased]
 

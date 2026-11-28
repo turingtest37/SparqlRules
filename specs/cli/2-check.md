@@ -228,7 +228,7 @@ golden
   PASS  graph-edit negative cases
 
 == vocabulary versions
-  note  since sparqlrules.lock: SparqlRules: commit 2559223 -> cd66f10
+  note  since sparqlrules.lock: SparqlRules: commit ade8489 -> 47beb54
   note  the checks above ran against these; `sparqlrules pin` records them
 
 9 checks: ALL PASS

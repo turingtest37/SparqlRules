@@ -1,9 +1,14 @@
 # Specifications
 
 What SparqlRules does, written so that it could be rebuilt from these files (rule R-1 in
-[`rules/dev-rules.md`](rules/dev-rules.md)). The specs of the behaviour as of `develop` `514713f` were written
-by reading the code on 2026-10-29 (the retrofit): they describe the current behaviour, oddities included, and
-every file lists its suspected bugs, ranked across the project in [`FINDINGS.md`](FINDINGS.md).
+[`rules/dev-rules.md`](rules/dev-rules.md)). The specs of the behaviour of `develop` as of 2026-10-28 (version
+0.1.0, "the retrofit baseline") were written by reading the code on 2026-10-29 (the retrofit): they describe the
+current behaviour, oddities included, and every file lists its suspected bugs, ranked across the project in
+[`FINDINGS.md`](FINDINGS.md).
+
+Commit hashes: the published history of SparqlRules starts at `ade8489` (2026-11-19), one commit that holds
+all the work before it; SparqlPatterns' starts at `ca3754f`. The specs name a state from before those commits
+by its date, not by a hash.
 
 Requirement IDs are `PREFIX-<file>.<n>`, never reused. Tags: `[since vX.Y.Z]`, `[changed vX.Y.Z: …]`,
 `[removed vX.Y.Z]`; `vNEXT` marks unreleased work. Every file has the sections Purpose, Requirements,

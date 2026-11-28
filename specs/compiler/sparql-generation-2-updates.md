@@ -13,8 +13,8 @@ Each rule compiles to one SPARQL 1.1 update that stands alone; a rule base compi
 The update form depends on the rule's mode (assert, rewrite, construct) and on the *dialect*
 (generic, jena, allegrograph). The runner does not always run this text: it usually runs the WHERE as
 a SELECT (EMIT-1.19) and applies the result itself; it runs the update text only on a backend that
-runs updates in the store (Fuseki, or `OxigraphBackend(updates_in_store=True)`). A retrofit of
-`develop` `514713f` (version 0.1.0).
+runs updates in the store (Fuseki, or `OxigraphBackend(updates_in_store=True)`). It describes
+the retrofit baseline (version 0.1.0).
 
 ## Requirements
 
@@ -481,7 +481,7 @@ CLEAR SILENT GRAPH <http://example.org/shop/graph/prices> ;
 | EMIT-2.12 | `test_listing_and_script_are_each_one_request` (syntax only, rule bases without forEach, `unroll=2`); the refusal without `now`: none |
 | EMIT-2.13 | none (no CLI test) |
 | EMIT-2.14 | none; the several-graphs refusal: `test_multi_construct_python_api` |
-| EMIT-2.16 | conformance `multiConstruct/*`; `test_two_construct_patterns_in_one_graph_compile_as_one`; one construct pattern's text unchanged: every example and conformance rule compiled on `develop` `588d964` and on the branch, all three dialects, identical (2026-11-26, by hand, not a test) |
+| EMIT-2.16 | conformance `multiConstruct/*`; `test_two_construct_patterns_in_one_graph_compile_as_one`; one construct pattern's text unchanged: every example and conformance rule compiled on `develop` `ade8489` and on the branch, all three dialects, identical (2026-11-26, by hand, not a test) |
 | EMIT-2.17 | conformance `multiConstruct/*` on Fuseki, generic dialect; on oxigraph with `updates_in_store=True` (`test_multi_construct_generic_update_in_store`); `test_multi_graph_generic_text_shape`; RUN-2.8's sum: `test_in_store_count_sums_every_graph` |
 | EMIT-2.15 | `test_assert_in_store_counts_only_new_triples`; conformance on Fuseki; specified and tested with the runtime |
 

@@ -1,6 +1,6 @@
 # 1. The pytest suite (TEST-1)
 
-Retrofit spec of the current behaviour, written 2026-10-29 from `tests/` at `514713f` (branch
+Retrofit spec of the current behaviour, written 2026-10-29 from `tests/` at the retrofit baseline (branch
 `feature/agent-dev-rules`). It describes what the suite does today, oddities included; it does not
 propose changes. The conformance suite that `tests/test_conformance.py` drives is specified in
 [02-conformance-cases.md](02-conformance-cases.md) (CONF-2) and
@@ -126,7 +126,7 @@ With `SPARQLRULES_FUSEKI_TEST` set, every `runnable()`-parametrized test gains a
 runs.
 
 (`tests/test_hooks.py`, 19 tests of the agent hooks, was staged by the rules-adoption work while
-this audit ran; it is not part of the `514713f` baseline above. At a glance it writes only to
+this audit ran; it is not part of the retrofit baseline above. At a glance it writes only to
 throwaway git repositories under `tmp_path`.)
 
 ### Test ids
@@ -161,7 +161,7 @@ Not reached by any test, listed for completeness (they are CLI/app paths):
 
 Verification on 2026-10-29: `git status --short` before the run showed only `?? specs/`; after
 `.venv/bin/python -m pytest -q -p no:cacheprovider` it showed nothing modified (the `specs/` entry
-had meanwhile been committed by the parallel adoption step as `2559223`).
+had meanwhile been committed by the parallel adoption step).
 
 ## Errors and warnings
 

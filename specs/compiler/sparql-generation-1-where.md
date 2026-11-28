@@ -12,7 +12,7 @@ writes the SPARQL 1.1 text for the rule's WHERE body, and wraps it either as a S
 evaluates itself (`select()`) or as an update (file 2). The body is *planned*: match triples come in
 a join order the compiler picks, and each filter, binding, mint, check and negative condition is
 written as soon as everything it reads is bound. This file says, for every kind of rule part, what
-text is written and where it goes. A retrofit: it describes the code at `develop` `514713f` (version
+text is written and where it goes. A retrofit: it describes the code at the retrofit baseline (version
 0.1.0), oddities included.
 
 Emitter reads these RuleBase attributes: `var_text` (variable IRI → `?name`), `prefixes`, `dialect`,
