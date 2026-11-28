@@ -170,6 +170,20 @@ The shapes (`SparqlRulesShapes`) and the label "SparqlRules Definitions" keep th
 did. `tools/migrate_namespaces.py` maps the old `semanticarts` IRI to the new one; it does not rewrite the
 interim `…/sparqlrules/ontology/SparqlRulesDefinitions` IRI, which an application changes by hand.
 
+## Q-12. 2026-11-28, publish both repositories
+
+> I have changed my mind again. I want to publish both SparqlPatterns and SparqlRules on my github
+> turingtest37 and make them both public.
+
+This replaces Q-8's "keep everything private for now". Answers to the agent's questions the same day:
+
+| Question | Answer |
+|---|---|
+| Application names in SparqlRules' history (two applications, in `specs/PROGRESS.md` and this file) | "Rewrite history": every commit of `develop` (and of the local feature branches on it) says "the application" instead; all hashes change, so applications re-pin |
+| The commits' author address | "Keep my email" |
+| Which branches go public | "develop only" |
+| The two arXiv papers in SparqlPatterns' `documentation/reference/` | "Replace with links": removed from every commit there, linked from `documentation/Notes.md` |
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -184,3 +198,4 @@ interim `…/sparqlrules/ontology/SparqlRulesDefinitions` IRI, which an applicat
 | Q-10 | R-1, R-2, R-7, R-19, R-20 | VOC-1.4 (changed), VOC-1.22; SHP-4.8 (changed), SHP-4.25; RB-1.15 (changed), RB-1.22; RB-3.3 (changed), RB-3.24; RB-6.110 to 6.119; EMIT-1.5 (changed), EMIT-1.22; CONF-2.5 (changed); VOC-5 (the example and the negative) |
 | Q-8 | R-6, R-7, R-19, R-20 | `tools/migrate_namespaces.py`, `specs/tools/migrate-namespaces.md` (MIG-1), LOC-4.17, `LICENSE`, `LICENSE-CC-BY-4.0`, `NOTICE`, `CLAUDE.md` (Naming), every spec and file naming a namespace |
 | Q-11 | R-6, R-7, R-20 | `ontologies/SparqlRuleDefinitions.ttl` (renamed), `ontologies/catalog-v001.xml`, `vocab.py` (`srul_definitions`), `validation/verify.py`, MIG-1.2, VOC-1.1 and VOC-1.6 (the IRIs, the catalog), LOC-4 (the file table), APP-3 (the lock example), `CLAUDE.md`, `README.md`, the implementation maps naming the file (its line numbers are unchanged) |
+| Q-12 | R-8, R-9, R-20 | the history of both repositories (rewritten), `documentation/Notes.md` in SparqlPatterns |
