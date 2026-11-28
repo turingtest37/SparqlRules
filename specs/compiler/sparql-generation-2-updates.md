@@ -526,7 +526,7 @@ suite's `expected.trig`, reached through the text only on Fuseki.
    `listing()` takes a rule's graphs from `r.clears`, a `set` (rulebase.py:173, filled at 1028), and iterates it
    unsorted (emit.py:541–545). Since Q-9 (VOC-1.21) a Construct rule may write several graphs, and the order of
    their lines then follows Python's string hashing, which changes from one process to the next unless
-   `PYTHONHASHSEED` is fixed. Verified 2026-11-28 on `develop` `228f80c`:
+   `PYTHONHASHSEED` is fixed. Verified 2026-11-28 on `develop` `a511147`:
    `validation/conformance/multiConstruct/construct-two-graphs` prints `badges` before `staff` under 6 of
    `PYTHONHASHSEED` 0 to 7 and `staff` before `badges` under the other 2. Consequences: `sparqlrules compile`
    output differs between runs; a `listing` golden file (APP-3, `sparqlrules check`'s golden stage, check.py:63–64)
