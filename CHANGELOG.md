@@ -117,4 +117,13 @@ before this file was started (up to `514713f`) are in the git log.
   written), both public (BE-1.16, BE-1.17), so a caller can see a change before it is made. Same results and
   the same requests on every backend; tested in `tests/test_backends.py`.
 
-Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals)
+### Fixed
+- `sparqlrules check` no longer crashes on an `owl:imports` that does not resolve or a rule file that is
+  not TriG (F-20). The import is a `FAIL` line in `imports`, naming the ontology that imports it and,
+  when one is close, the IRI the vocabularies have (`; the vocabularies have <…>`); `terms`, `shacl` and
+  their negative cases fail as `not checked` instead of reading an incomplete vocabulary; `compile` and
+  `golden` run as usual. An unparsable file fails its ruleset only, and later rulesets are checked
+  (CLI-2.22, CLI-2.23). `validate.closure` and `validate.vocabulary` take an optional `missing` list;
+  without it they raise as before (VAL-5.5, VAL-5.6).
+
+Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on)

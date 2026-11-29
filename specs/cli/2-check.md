@@ -271,13 +271,13 @@ sparqlrules check --only negatives      # also prints every ruleset's header and
 
 | What | Where |
 |---|---|
-| Stage list, driver | `src/sparqlrules/check.py` `STAGES` line 36, `run` lines 213-246 |
-| Report format | `check.py` `Report` lines 39-52 |
-| Command splitting | `check.py` `command` lines 55-56 |
-| Per-ruleset stages | `check.py` `check_ruleset` lines 149-210 |
-| Golden | `check.py` `run_golden` lines 59-80 |
-| Negatives | `check.py` `_copy_with` 83-94, `run_negatives` 97-122 |
-| Portability | `check.py` `PORTABILITY` 125-130, `portability` 133-146; `expr.py` `TEXT_SKIP` line 17 |
+| Stage list, driver | `src/sparqlrules/check.py` `STAGES` line 37, `run` lines 243-276 |
+| Report format | `check.py` `Report` lines 40-53 |
+| Command splitting | `check.py` `command` lines 56-57 |
+| Per-ruleset stages | `check.py` `check_ruleset` lines 161-240; `NOT_CHECKED` line 152, `close_match` lines 155-158 (CLI-2.9, CLI-2.22, CLI-2.23) |
+| Golden | `check.py` `run_golden` lines 60-81 |
+| Negatives | `check.py` `_copy_with` 84-95, `run_negatives` 98-125 |
+| Portability | `check.py` `PORTABILITY` 128-133, `portability` 136-149; `expr.py` `TEXT_SKIP` line 17 |
 | `golden` subcommand | `cli.py` lines 62-64 |
 
 ## Testing

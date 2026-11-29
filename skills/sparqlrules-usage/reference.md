@@ -21,7 +21,7 @@ above. `check`, `golden`, `compile`, `pin` and `vocab` act on an app; `conforman
 
 | Command | Options | Does |
 |---|---|---|
-| `check` | `--only STAGE,...` (`imports, terms, shacl, interface, compile, golden, negatives, extra`), `--write` | every check `sparqlrules.toml` asks for; `--write` regenerates out-of-date generated files. Prints `PASS`/`FAIL` lines and ends with `N checks: ALL PASS` or failures; exit 1 on failure |
+| `check` | `--only STAGE,...` (`imports, terms, shacl, interface, compile, golden, negatives, extra`), `--write` | every check `sparqlrules.toml` asks for; `--write` regenerates out-of-date generated files. Prints `PASS`/`FAIL` lines and ends with `N checks: ALL PASS` or failures; exit 1 on failure. An `owl:imports` that does not resolve is a `FAIL` in `imports` (with `the vocabularies have <IRI>` when one is close), and `terms`/`shacl` fail as `not checked` until it does; a rule file that is not TriG fails its ruleset only |
 | `golden` | `--write` | only the generated-files check; `--write` regenerates them |
 | `compile` | `[RULESET] [--item VAR=VALUE ...] [--script] [--unroll N] [--now TIME]` | the compiled SPARQL: every rule's update; `--script` one SPARQL Update request with every rule in order, `--unroll N` repetitions of a `ToFixpoint` rule, `--now 2026-10-24T22:15:30Z` names an archive copy; `--item` binds a `srul:forEach` item (an IRI), repeatable |
 | `pin` | | writes `sparqlrules.lock`: each repo's commit, whether it was dirty, a hash of every file read |

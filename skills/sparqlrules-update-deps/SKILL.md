@@ -105,6 +105,11 @@ then `pin`. Test names and other strings that merely contain `gistr` are left fo
 
 ## Gotchas
 
+- **An import stops resolving when a vocabulary renames its ontology** (as SparqlRules did with
+  `SparqlRulesDefinitions` → `SparqlRuleDefinitions`, Q-11). `check` then fails in `imports` with
+  `does not resolve to a local file (imported by …); the vocabularies have <new IRI>`, and `terms` and
+  `shacl` fail as `not checked`. Change the rule files' `owl:imports` to the IRI it names, then
+  `golden --write` if needed, `check` and `pin`.
 - **`git checkout develop` inside `.deps/SparqlRules` fails** when the main checkout has develop
   checked out ("already checked out at …"). That's why `.deps` uses `--detach`.
 - **`fetch . X:develop` fails when develop is checked out**:

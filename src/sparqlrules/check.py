@@ -15,6 +15,7 @@ ones in sparqlrules.lock (a warning, not a failure: re-pin once the checks pass)
 
 from __future__ import annotations
 
+import difflib
 import re
 import shlex
 import subprocess
@@ -22,7 +23,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from rdflib import Graph
+from rdflib import Dataset, Graph
 from rdflib.compare import isomorphic
 from rdflib.namespace import RDF
 
@@ -94,7 +95,7 @@ def _copy_with(paths, old: str, new: str, file: str | None, tmp: Path) -> tuple:
     return out, changed
 
 
-def run_negatives(rs, report: Report, vocab, vocabulary: Graph, shapes: Graph):
+def run_negatives(rs, report: Report, vocab, vocabulary: Graph, shapes: Graph, complete: bool = True):
     for neg in rs.negative:
         label, stage, expect = neg["label"], neg.get("stage", "compile"), neg.get("expect")
         old, new = neg["replace"]
@@ -110,6 +111,8 @@ def run_negatives(rs, report: Report, vocab, vocabulary: Graph, shapes: Graph):
                 except RuleError as e:
                     refused, why = expect is None or expect in str(e), str(e)
                 report.check(f"compiler refuses {label}", refused, "" if refused else why)
+            elif stage in ("shacl", "terms") and not complete:  # CLI-2.23
+                report.check(f"{'SHACL' if stage == 'shacl' else 'term check'} refuses {label}", False, NOT_CHECKED)
             elif stage == "shacl":
                 ds = validate.load_rules(paths)
                 conforms, _ = validate.shacl(default_graph(ds), shapes, vocabulary)
@@ -146,9 +149,26 @@ def portability(rb) -> list:
     return out
 
 
+NOT_CHECKED = "not checked: an owl:imports does not resolve (see imports)"
+
+
+def close_match(iri, vocab) -> str:
+    """'; the vocabularies have <x>' when one IRI they provide is close to `iri` (CLI-2.9)."""
+    near = difflib.get_close_matches(str(iri), sorted(map(str, vocab.files)), n=1, cutoff=0.9)
+    return f"; the vocabularies have <{near[0]}>" if near else ""
+
+
 def check_ruleset(rs, m: Manifest, vocab, report: Report, stages: set, write: bool = False):
     report.section(f"== {rs.name}: {', '.join(str(p.relative_to(m.root)) for p in rs.rules)}")
-    vocabulary, found = validate.vocabulary(rs.rules, vocab)
+    for p in rs.rules:  # CLI-2.22: a file that is not TriG fails this ruleset, not the command
+        try:
+            Dataset().parse(str(p), format="trig")
+        except Exception as e:
+            report.check("the rule files are valid TriG", False, f"{p}: not valid TriG: {e}")
+            report.note("the other stages need the rules: not run")
+            return
+    missing = []
+    vocabulary, found = validate.vocabulary(rs.rules, vocab, missing)
     if "imports" in stages:
         report.section("imports")
         if found is None:
@@ -156,6 +176,9 @@ def check_ruleset(rs, m: Manifest, vocab, report: Report, stages: set, write: bo
         else:
             for iri, (path, g) in found.items():
                 report.check(str(iri), len(g) > 0, f"{len(g)} triples from {path}")
+            for imp, by in missing:
+                report.check(str(imp), False,
+                             f"does not resolve to a local file (imported by {by}){close_match(imp, vocab)}")
             for imp, f in sorted(set(vocab.substitutions)):
                 report.note(f"<{imp}> read as {f.name}, the gist core version sparqlrules.toml names")
     ds = validate.load_rules(rs.rules)
@@ -164,15 +187,22 @@ def check_ruleset(rs, m: Manifest, vocab, report: Report, stages: set, write: bo
         used = validate.used_terms(ds)
         for prefix, ns in validate.CHECKED.items():
             mine = sorted(t for t in used if str(t).startswith(ns))
-            missing = validate.undeclared(mine, vocabulary)
-            report.check(f"{prefix}: {len(mine)} terms used, all declared", not missing,
-                         "undeclared: " + ", ".join(str(t)[len(ns):] for t in missing) if missing else "")
+            label = f"{prefix}: {len(mine)} terms used, all declared"
+            if missing:
+                report.check(label, False, NOT_CHECKED)
+                continue
+            absent = validate.undeclared(mine, vocabulary)
+            report.check(label, not absent,
+                         "undeclared: " + ", ".join(str(t)[len(ns):] for t in absent) if absent else "")
     shapes = validate.shapes_graph(vocab)
     if "shacl" in stages:
         report.section("shacl")
-        conforms, text = validate.shacl(default_graph(ds), shapes, vocabulary)
-        report.check("the rules conform to SparqlPatternsShapes and SparqlRulesShapes", conforms,
-                     "" if conforms else "\n" + text)
+        label = "the rules conform to SparqlPatternsShapes and SparqlRulesShapes"
+        if missing:
+            report.check(label, False, NOT_CHECKED)
+        else:
+            conforms, text = validate.shacl(default_graph(ds), shapes, vocabulary)
+            report.check(label, conforms, "" if conforms else "\n" + text)
     if "interface" in stages:
         report.section("interface")
         empty = validate.empty_interface(ds, vocab)
@@ -207,7 +237,7 @@ def check_ruleset(rs, m: Manifest, vocab, report: Report, stages: set, write: bo
         run_golden(rs, report, write=write)
     if "negatives" in stages and rs.negative:
         report.section("negatives")
-        run_negatives(rs, report, vocab, vocabulary, shapes)
+        run_negatives(rs, report, vocab, vocabulary, shapes, complete=not missing)
 
 
 def run(m: Manifest, only=None, write: bool = False, out=sys.stdout) -> bool:

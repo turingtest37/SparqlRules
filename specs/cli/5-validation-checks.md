@@ -110,13 +110,13 @@ flagged = validate.empty_interface(ds, vocab)
 |---|---|
 | `CHECKED` | `src/sparqlrules/validate.py` line 16 |
 | `load_rules` | `validate.py` lines 19-23 |
-| `closure` | `validate.py` lines 26-46 |
-| `vocabulary` | `validate.py` lines 49-61 |
-| `used_terms` | `validate.py` lines 64-73 |
-| `undeclared` | `validate.py` lines 76-78 |
-| `shapes_graph` | `validate.py` lines 81-85 |
-| `shacl` | `validate.py` lines 88-96 |
-| `empty_interface` | `validate.py` lines 99-105; `queries/empty_interface.rq` |
+| `closure` | `validate.py` lines 26-53 |
+| `vocabulary` | `validate.py` lines 56-69 |
+| `used_terms` | `validate.py` lines 72-81 |
+| `undeclared` | `validate.py` lines 84-86 |
+| `shapes_graph` | `validate.py` lines 89-93 |
+| `shacl` | `validate.py` lines 96-104 |
+| `empty_interface` | `validate.py` lines 107-113; `queries/empty_interface.rq` |
 
 ## Testing
 

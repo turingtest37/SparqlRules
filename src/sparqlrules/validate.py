@@ -23,10 +23,13 @@ def load_rules(paths) -> Dataset:
     return ds
 
 
-def closure(paths, vocab) -> dict | None:
+def closure(paths, vocab, missing: list | None = None) -> dict | None:
     """Follow owl:imports from the rules' default graph; every import must resolve to a local
     file. Returns {ontology IRI: (file, graph)} in load order, the rules first -- or None when
-    the rules import nothing, and are checked against the standard vocabularies instead."""
+    the rules import nothing, and are checked against the standard vocabularies instead.
+
+    An import that does not resolve raises FileNotFoundError, unless `missing` is a list: then
+    (imported IRI, importing ontology IRI) is appended to it and the walk goes on (VAL-5.5)."""
     ds = load_rules(paths)
     meta = default_graph(ds)
     onto = meta.value(None, RDF.type, OWL.Ontology)
@@ -41,14 +44,19 @@ def closure(paths, vocab) -> dict | None:
                 continue
             target = vocab.resolve(imp)
             if target is None or not Path(target).is_file():
-                raise FileNotFoundError(f"owl:imports <{imp}> does not resolve to a local file")
+                if missing is None:
+                    raise FileNotFoundError(f"owl:imports <{imp}> does not resolve to a local file")
+                if all(imp != m[0] for m in missing):
+                    missing.append((imp, iri))
+                continue
             todo.append((imp, Path(target), Graph().parse(target, format="turtle")))
     return seen
 
 
-def vocabulary(paths, vocab) -> tuple:
-    """(the vocabulary graph the rules are checked against, the closure or None)."""
-    found = closure(paths, vocab)
+def vocabulary(paths, vocab, missing: list | None = None) -> tuple:
+    """(the vocabulary graph the rules are checked against, the closure or None). `missing` as
+    for closure (VAL-5.6)."""
+    found = closure(paths, vocab, missing)
     g = Graph()
     if found is None:
         for f in vocab.definitions:
