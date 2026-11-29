@@ -162,3 +162,27 @@ def test_construct_two_graphs_under_a_history(tmp_path):
     staff, badges = ds.graph(URIRef(EX + "staff")), ds.graph(URIRef(EX + "badges"))
     assert set(staff.subjects()) == {URIRef(D + "ann")} and set(badges.subjects()) == {URIRef(D + "ann")}
     assert len(h.records(run.backend)) == 2
+
+
+def test_listing_orders_a_rules_construct_graphs():
+    """EMIT-2.11 item 3, F-32: a rule that writes several Construct graphs lists them in IRI order,
+    the same in every process. The graphs are a set, so their order followed string hashing; under
+    PYTHONHASHSEED 0 to 7 the case below printed `staff` first twice (measured 2026-11-28)."""
+    import os
+    import subprocess
+    import sys
+
+    code = (
+        "import sys; from sparqlrules import RuleBase; "
+        "print(RuleBase([sys.argv[1]]).listing())"
+    )
+    rules = str(SUITE / "construct-two-graphs" / "rules.trig")
+    label = "The staff list and the badge list, from the people"
+    expected = [f"# <{EX}{g}> holds Construct output only: cleared before {label}, its first writer, runs."
+                for g in ("badges", "staff")]
+    for seed in range(8):
+        env = {**os.environ, "PYTHONHASHSEED": str(seed)}
+        out = subprocess.run([sys.executable, "-c", code, rules], env=env, check=True,
+                             capture_output=True, text=True).stdout
+        lines = [line for line in out.splitlines() if "holds Construct output only" in line]
+        assert lines == expected, f"PYTHONHASHSEED={seed}"

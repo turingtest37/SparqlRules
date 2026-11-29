@@ -539,7 +539,7 @@ class Emitter:
         out += [f"#   {i}. {r.label}" for i, r in enumerate(self.steps, 1)]
         first = {}
         for r in self.rules:
-            for g in r.clears:
+            for g in sorted(r.clears):  # a set: sorted, or the order changes between processes (F-32)
                 first.setdefault(g, r)
         for g, r in first.items():
             out.append(f"# <{g}> holds Construct output only: cleared before {r.label}, its first writer, runs.")

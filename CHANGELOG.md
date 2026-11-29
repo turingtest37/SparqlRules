@@ -124,5 +124,9 @@ before this file was started (2026-10-28) are not listed; the published history 
   `golden` run as usual. An unparsable file fails its ruleset only, and later rulesets are checked
   (CLI-2.22, CLI-2.23). `validate.closure` and `validate.vocabulary` take an optional `missing` list;
   without it they raise as before (VAL-5.5, VAL-5.6).
+- The compiled listing names a Construct rule's output graphs in IRI order (F-32, EMIT-2.11). For a rule
+  with several construct patterns they came in hash order, so `sparqlrules compile` and a `listing` golden
+  file could change from one run to the next; only such rules' listings change (every example and
+  conformance case compared under eight hash seeds). Results are unchanged.
 
-Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on)
+Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only)
