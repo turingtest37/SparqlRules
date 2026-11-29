@@ -1,5 +1,8 @@
 """sparqlrules check on an application whose imports do not resolve, or whose rule file is not
-TriG (F-20): CLI-2.4, CLI-2.9, CLI-2.10, CLI-2.11, CLI-2.16, CLI-2.22, CLI-2.23, VAL-5.5, VAL-5.6."""
+TriG (F-20): CLI-2.4, CLI-2.9, CLI-2.10, CLI-2.11, CLI-2.16, CLI-2.22, CLI-2.23, VAL-5.5, VAL-5.6.
+
+Reference: none to compare with (`check.py` is a missing reference in specs/testing/coverage-matrix.md,
+R-3); the expected lines are the ones CLI-2.7, CLI-2.9, CLI-2.22 and CLI-2.23 specify."""
 
 import io
 import textwrap
@@ -34,17 +37,13 @@ v:_x a spat:SparqlVariable ; spat:variableText "?x" .
 """
 
 
-def app(tmp_path, imports=DEFS, negative="", second=None):
+def app(tmp_path, imports=DEFS, negative=""):
     (tmp_path / "rules.trig").write_text(RULES.format(imports=imports))
-    toml = textwrap.dedent("""\
+    (tmp_path / "sparqlrules.toml").write_text(textwrap.dedent("""\
         [[ruleset]]
         name = "first"
         rules = ["rules.trig"]
-        """) + negative
-    if second is not None:
-        (tmp_path / "second.trig").write_text(second)
-        toml += '\n[[ruleset]]\nname = "second"\nrules = ["second.trig"]\n'
-    (tmp_path / "sparqlrules.toml").write_text(toml)
+        """) + negative)
     return load(tmp_path)
 
 
@@ -113,13 +112,19 @@ def test_negatives_that_read_the_vocabulary_are_not_checked(tmp_path):
         replace = ["srul:rewriteMode", "srul:rewriteMood"]
 
         [[ruleset.negative]]
+        label = "an untyped variable"
+        stage = "shacl"
+        replace = ['v:_x a spat:SparqlVariable ;', 'v:_x']
+
+        [[ruleset.negative]]
         label = "no construct pattern"
         stage = "compile"
         replace = ["srul:hasConstructPattern ex:_SparqlPattern:R ;", ""]
         """)
     ok, text = run(app(tmp_path, imports=OLD_DEFS, negative=negative), only=["negatives"])
     assert not ok
-    assert lines(text, "FAIL") == [f"  FAIL  term check refuses a misspelt term  {check.NOT_CHECKED}"]
+    assert lines(text, "FAIL") == [f"  FAIL  term check refuses a misspelt term  {check.NOT_CHECKED}",
+                                   f"  FAIL  SHACL refuses an untyped variable  {check.NOT_CHECKED}"]
     assert lines(text, "PASS") == ["  PASS  compiler refuses no construct pattern"]
 
 
@@ -154,3 +159,19 @@ def test_closure_raises_without_missing_and_records_with_it(tmp_path):
     assert [(str(a), str(b)) for a, b in missing] == [(OLD_DEFS, "https://example.org/app/ontology")]
     assert list(map(str, found)) == ["https://example.org/app/ontology"]
     assert len(graph) == 0
+
+
+def test_missing_imports_come_after_the_substitution_notes(tmp_path):
+    """CLI-2.9: closure checks, then the gist core substitution notes, then the missing imports."""
+    m = app(tmp_path, imports=OLD_DEFS)
+    rules = tmp_path / "rules.trig"
+    rules.write_text(rules.read_text().replace(
+        f"owl:imports <{OLD_DEFS}> .",
+        f"owl:imports <{OLD_DEFS}>, <https://w3id.org/semanticarts/ontology/gistCore13.0.0> ."))
+    ok, text = run(load(tmp_path), only=["imports"])
+    assert not ok
+    section = text.split("\nimports\n", 1)[1].split("\n== vocabulary versions", 1)[0]
+    body = [l for l in section.splitlines() if l.startswith("  ")]
+    kinds = [l.split()[0] for l in body]
+    assert kinds == ["PASS", "PASS", "note", "FAIL"], body
+    assert body[3].startswith(f"  FAIL  {OLD_DEFS}  ")

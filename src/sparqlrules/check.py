@@ -176,11 +176,11 @@ def check_ruleset(rs, m: Manifest, vocab, report: Report, stages: set, write: bo
         else:
             for iri, (path, g) in found.items():
                 report.check(str(iri), len(g) > 0, f"{len(g)} triples from {path}")
-            for imp, by in missing:
-                report.check(str(imp), False,
-                             f"does not resolve to a local file (imported by {by}){close_match(imp, vocab)}")
             for imp, f in sorted(set(vocab.substitutions)):
                 report.note(f"<{imp}> read as {f.name}, the gist core version sparqlrules.toml names")
+            for imp, by in missing:  # CLI-2.9: after the substitution notes
+                report.check(str(imp), False,
+                             f"does not resolve to a local file (imported by {by}){close_match(imp, vocab)}")
     ds = validate.load_rules(rs.rules)
     if "terms" in stages:
         report.section("terms")

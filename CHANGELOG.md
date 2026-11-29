@@ -116,8 +116,6 @@ before this file was started (up to `514713f`) are in the git log.
 - A backend's `apply` is now `delta` (the net change, read from the store) then `write` (that change,
   written), both public (BE-1.16, BE-1.17), so a caller can see a change before it is made. Same results and
   the same requests on every backend; tested in `tests/test_backends.py`.
-
-### Fixed
 - `sparqlrules check` no longer crashes on an `owl:imports` that does not resolve or a rule file that is
   not TriG (F-20). The import is a `FAIL` line in `imports`, naming the ontology that imports it and,
   when one is close, the IRI the vocabularies have (`; the vocabularies have <…>`); `terms`, `shacl` and

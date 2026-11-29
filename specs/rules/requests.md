@@ -184,15 +184,18 @@ This replaces Q-8's "keep everything private for now". Answers to the agent's qu
 | Which branches go public | "develop only" |
 | The two arXiv papers in SparqlPatterns' `documentation/reference/` | "Replace with links": removed from every commit there, linked from `documentation/Notes.md` |
 
-## Q-13. 2026-11-29, an unresolved import
+## Q-13. 2026-11-28, an unresolved import
 
 > Definitely fix the owl:import crash. The sparqrules check should flag that.
 
 The crash is F-20: `sparqlrules check` stopped with a `FileNotFoundError` traceback when a rule
 file imported an ontology the vocabularies do not have (here, an application still importing
 `SparqlRulesDefinitionsX.x.x` after Q-11). The other half of F-20, an unparsable rule file, is the
-same failure and is fixed with it. The developer asked for the fix to be merged into `develop`
-once its tests pass.
+same failure and is fixed with it. Answer to the agent's question the same day:
+
+| Question | Answer |
+|---|---|
+| Once its tests pass, fast-forward `develop` to `fix/unresolved-import` and re-pin the application? | "Yes, merge into develop" |
 
 ## Traceability
 

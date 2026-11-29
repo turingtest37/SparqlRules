@@ -57,8 +57,9 @@ Retrofit of branch `feature/agent-dev-rules` (package version 0.1.0, nothing rel
 
 - **CLI-1.10** [since v0.1.0] Only those four exception classes are caught. Everything else
   (malformed `--item`, unparsable `--now`, missing manifest file given with `-C`, invalid TOML,
-  `FileNotFoundError` from an unresolved import, rdflib parse errors in `check`, unknown
-  conformance backend) ends with a Python traceback and exit 1. (See Suspected bugs.)
+  a parse error in a file a rule file imports, unknown conformance backend) ends with a Python
+  traceback and exit 1. (See Suspected bugs.) [changed vNEXT: an unresolved import and a rule file
+  that is not TriG no longer reach the CLI as exceptions; `check` reports them (CLI-2.22, CLI-2.23)]
 
 ### `check`
 

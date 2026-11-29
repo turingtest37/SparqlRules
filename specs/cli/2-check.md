@@ -290,7 +290,7 @@ which tests `RuleBase.listing()`, not the stage.)
 ## Suspected bugs
 
 1. **Fixed in vNEXT (CLI-2.22, CLI-2.23).** **An unresolved import or an unparsable rule file crashed `check` instead of failing a
-   stage** (CLI-2.4; `check.py:151`, `validate.py:22,44`). The closure is computed for every
+   stage** (CLI-2.4; at `7b932a6`, `check.py:151`, `validate.py:22,44`). The closure is computed for every
    ruleset before any stage, even with `--only compile`. Scenario: a rule file imports
    `<http://nowhere/x>`; `sparqlrules check` prints the ruleset header, then a traceback ending in
    `FileNotFoundError: owl:imports <http://nowhere/x> does not resolve to a local file`, exit 1;
@@ -302,15 +302,15 @@ which tests `RuleBase.listing()`, not the stage.)
    the first, the rule base is built from the second file twice, and a negative case may pass or
    fail for the wrong reason. A `file = "a/rules.trig"` also edits `b/rules.trig`. Copying also
    changes the base IRI of any relative IRI in the rule files.
-3. **`expect` is ignored for `stage = "shacl"`** (CLI-2.16; `check.py:113-116`). Scenario: a case
+3. **`expect` is ignored for `stage = "shacl"`** (CLI-2.16; `check.py:116-119`). Scenario: a case
    meant to show one shape fires passes when any unrelated shape fails on the edited rules.
 4. **Gist-core substitution notes leak between rulesets** (CLI-2.9; `vocab.py:131`,
-   `check.py:159`). `Vocab.substitutions` is shared by every ruleset and never cleared. Scenario:
+   `check.py:179`). `Vocab.substitutions` is shared by every ruleset and never cleared. Scenario:
    ruleset A imports `gistCore13.0.0`, ruleset B imports nothing gist-related; B's imports section
    still notes `<...gistCore13.0.0> read as gistCore14.1.0.ttl ...`.
 5. **`--only` does not trim spaces** (CLI-2.2). Scenario: `--only "terms, shacl"` stops with
    `unknown stages [' shacl']`.
-6. **A rule file outside the app root crashes the header** (CLI-2.8; `check.py:150`). Scenario:
+6. **A rule file outside the app root crashes the header** (CLI-2.8; `check.py:162`). Scenario:
    `rules = ["/shared/rules/x.trig"]` (absolute) -> `ValueError: '/shared/rules/x.trig' is not in
    the subpath of '<root>'`, exit 1. (`../shared/x.trig` works, since `relative_to` is lexical.)
    The same holds for a `listing`/golden `file` outside the root (`check.py:77,79`).

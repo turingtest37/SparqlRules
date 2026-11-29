@@ -88,8 +88,8 @@ reported; this file specifies what each function computes. The same functions se
 
 | Message | Level | When |
 |---|---|---|
-| `FileNotFoundError: owl:imports <iri> does not resolve to a local file` | uncaught exception (the CLI shows a traceback, exit 1) | VAL-5.5 |
-| rdflib parse exception | uncaught | a rule file is not TriG (VAL-5.2) or an imported file is not Turtle (VAL-5.5) |
+| `FileNotFoundError: owl:imports <iri> does not resolve to a local file` | exception, to a caller that passes no `missing` (`sparqlrules.testing`) [changed vNEXT: `sparqlrules check` passes `missing` and reports the import, CLI-2.23] | VAL-5.5 |
+| rdflib parse exception | uncaught | a rule file is not TriG (VAL-5.2; `sparqlrules check` reports it first, CLI-2.22 [changed vNEXT]) or an imported file is not Turtle (VAL-5.5) |
 | pySHACL warnings | suppressed | always |
 
 ## Usage

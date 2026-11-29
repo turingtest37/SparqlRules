@@ -2,7 +2,23 @@
 
 After any interruption, read this file and `git log --oneline -20` first (R-13).
 
-## Current: a pattern's identifier (feature/pattern-id-text), Q-10
+## Current: check reports an unresolved import (fix/unresolved-import), Q-13, F-20
+
+- **Branch:** `fix/unresolved-import` from `develop` `7b932a6`, worked in an application's
+  `.deps/SparqlRules`. SparqlPatterns not implicated (no `spat:` term or shape involved; R-20).
+- **Task:** `sparqlrules check` reports an `owl:imports` that does not resolve, and a rule file that is
+  not TriG, instead of crashing (F-20). The developer asked for it to be merged into `develop` once its
+  tests pass (Q-13).
+
+| # | Step | State |
+|---|---|---|
+| 1 | Specs: CLI-2.22, CLI-2.23; CLI-2.4, 2.9, 2.10, 2.11, 2.16, VAL-5.5, 5.6 (changed); F-20; Q-13 | done (`fcda7f3`) |
+| 2 | `check.py`, `validate.py` (`missing`); `tests/test_check.py`; skills (R-11); changelog | done: pytest 549 passed, 8 skipped; verify.py ALL CHECKS PASSED; 7 of the tests fail on `develop` |
+| 3 | Reviewer (R-10) | first review: CHANGES REQUESTED (output order against CLI-2.9; CLI-1.10 and VAL-5's error table still described the crash): fixed; re-review pending |
+
+The sparql-engines skill was read (R-12): nothing engine-specific in an import walk or a report line.
+
+## Earlier: a pattern's identifier (feature/pattern-id-text), Q-10
 
 - **Merged into `develop` (2026-11-28)**, by fast-forward, together with
   `feature/multiple-construct-patterns` and the ontology rename from `feature/sparql12-targets`
