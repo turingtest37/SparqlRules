@@ -1,0 +1,71 @@
+# Example 2: filtering on an annotation, and writing a triple term.
+#
+# A claim from a source that is not trusted is accepted when its confidence is at least 0.9; below that
+# it is flagged for review. The confidence is a literal on the reifier, read with a literal variable
+# and tested with a srul:filterExpression. The review flag names the statement under review as a triple
+# term, <<( v:who v:rel v:what )>>, written by the construct pattern: a rule can write statements about
+# statements as well as read them.
+#
+#     _L   a claim (written here as `v:claim rdf:reifies <<( … )>>`, the long form of `<< … ~ v:claim >>`),
+#          its source and its confidence
+#     _N   the source is trusted: those claims are example 1's
+#     _R   AcceptConfident: the claimed triple, in the accepted graph
+#          FlagForReview:   the claim and the statement it is about, in the review graph
+#
+# Needs target sparql12.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix spat:  <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul:  <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/claims/ns/> .
+@prefix :      <http://example.org/claims/rules/> .
+@prefix v:     <http://example.org/claims/rules/var/> .
+
+:AcceptConfident a srul:Rule ;
+    skos:prefLabel "Accept a confident claim from an untrusted source" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Untrusted_L ;
+    srul:hasNegativeCondition :Untrusted_N ;
+    srul:hasFilterCondition [ a srul:FilterCondition ;
+        srul:filterExpression [ srul:function srul:_Function_lessThanOrEqual ; srul:args ( 0.9 v:confidence ) ] ] ;
+    srul:hasConstructPattern :AcceptConfident_R .
+
+:FlagForReview a srul:Rule ;
+    skos:prefLabel "Flag an unsure claim for review" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Untrusted_L ;
+    srul:hasNegativeCondition :Untrusted_N ;
+    srul:hasFilterCondition [ a srul:FilterCondition ;
+        srul:filterExpression [ srul:function srul:_Function_lessThan ; srul:args ( v:confidence 0.9 ) ] ] ;
+    srul:hasConstructPattern :FlagForReview_R .
+
+# The two rules share their match pattern and negative condition.
+:Untrusted_L a spat:SparqlPattern ; srul:inGraph <urn:sparqlrules:example:claims:sources> .
+:Untrusted_L {
+    v:claim rdf:reifies <<( v:who v:rel v:what )>> ;
+        ex:source v:source ;
+        ex:confidence "?confidence"^^spat:var .
+}
+:Untrusted_N a spat:SparqlPattern ; srul:inGraph <urn:sparqlrules:example:claims:sources> .
+:Untrusted_N { v:source a ex:TrustedSource . }
+
+:AcceptConfident_R a spat:SparqlPattern ; srul:inGraph <urn:sparqlrules:example:claims:accepted> .
+:AcceptConfident_R { v:who v:rel v:what . }
+
+:FlagForReview_R a spat:SparqlPattern ; srul:inGraph <urn:sparqlrules:example:claims:review> .
+:FlagForReview_R {
+    v:claim a ex:NeedsReview ;
+        ex:about <<( v:who v:rel v:what )>> .
+}
+
+v:claim  a spat:SparqlVariable ; spat:variableText "?claim" .
+v:who    a spat:SparqlVariable ; spat:variableText "?who" .
+v:rel    a spat:SparqlVariable ; spat:variableText "?rel" .
+v:what   a spat:SparqlVariable ; spat:variableText "?what" .
+v:source a spat:SparqlVariable ; spat:variableText "?source" .
+v:confidence a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?confidence" ;
+    spat:requiresDatatype xsd:decimal .

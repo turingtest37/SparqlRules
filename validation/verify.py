@@ -459,5 +459,28 @@ for needle in ("exactly one integer gist:sequence", "exactly one srul:appliedRul
                "A reversion applies no rule"):
     check(f"message: {needle}", needle in text)
 
+print("\n10. the triple-term examples (TT-1): RDF 1.2 rules and data")
+# examples/triple-terms/run.py runs them under target sparql12; what is checked here is that the files
+# read (TriG 1.2, through rdfio), that each rule file's patterns hold a triple term and the data claims
+# do, and that the rules conform. Explicit paths: data.trig is also lab-safety's name.
+TT_DIR = os.path.join(ROOT, "examples", "triple-terms")
+TT_RULES = ("01-accept-trusted.trig", "02-accept-confident.trig", "03-record-derivation.trig")
+for f in TT_RULES:
+    d = rdflib.Dataset()
+    rdfio.parse(d, os.path.join(TT_DIR, f), format="trig")
+    held = [o for _, _, o, _ in d.quads((None, None, None, None)) if isinstance(o, rdfio.TripleTerm)]
+    check(f"{f} reads, and its patterns hold triple terms", len(held) >= 1, f"{len(held)} triple terms")
+tt_data = rdflib.Dataset()
+rdfio.parse(tt_data, os.path.join(TT_DIR, "data.trig"), format="trig")
+REIFIES = rdflib.URIRef("http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies")
+claims = [o for _, _, o, _ in tt_data.quads((None, REIFIES, None, None))]
+check("data.trig holds five claims, each reifying a triple term",
+      len(claims) == 5 and all(isinstance(c, rdfio.TripleTerm) for c in claims), str(len(claims)))
+tt = rdflib.Graph()
+for f in TT_RULES:
+    rdfio.parse(tt, os.path.join(TT_DIR, f), format="trig")
+conforms, _, text = pyshacl.validate(tt, shacl_graph=shapes, allow_warnings=True)
+check("the triple-term rules conform", conforms, "" if conforms else text.strip().splitlines()[0][:200])
+
 print("\n" + ("ALL CHECKS PASSED" if ok else "FAILURES ABOVE"))
 sys.exit(0 if ok else 1)

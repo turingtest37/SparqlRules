@@ -7,8 +7,8 @@ graph when it does*. This repository holds everything needed to write and run th
    `srul:RuleSet`, the three rewrite modes, application strategies, filter and negative
    conditions, bindings, aggregations and graph scoping, plus SHACL shapes for all of them.
 2. **The `sparqlrules` compiler** (a Python package, in [`src/sparqlrules/`](src/sparqlrules/)):
-   it compiles rules to SPARQL 1.1, runs them on pyoxigraph or rdflib, and checks an
-   application's rules.
+   it compiles rules to SPARQL 1.1, or to SPARQL 1.2 with RDF 1.2 triple terms (unreleased), runs
+   them on pyoxigraph, rdflib or Fuseki, and checks an application's rules.
 3. **Examples** (in [`examples/`](examples/)): one per feature, plus a realistic worked job.
 
 It sits on top of [SparqlPatterns](https://github.com/turingtest37/SparqlPatterns), which defines
@@ -97,6 +97,10 @@ which is usually a modelling error.
 meaning a rule set with a filter, a mint, a guard, and a destination graph. Its README shows
 the SPARQL the compiler produces and the results of running the set twice.
 
+**Rules about statements**, with RDF 1.2 triple terms: [`examples/triple-terms/`](examples/triple-terms/)
+reads claims with their sources and confidence, accepts some, flags the rest, and records which claim
+each derived fact came from. The guide is [`documentation/triple-terms.md`](documentation/triple-terms.md).
+
 [`examples/README.md`](examples/README.md) lists the single-feature examples, what each teaches,
 and which ones the compiler runs. It also lists the conventions rules must follow to compile:
 variables in their own namespace, every literal variable declared, and patterns scoped to the
@@ -112,6 +116,11 @@ graph they read.
   [Apache Jena Fuseki](https://jena.apache.org/documentation/fuseki2/) server. Bindings come from
   `srul:bindText` or `srul:bindExpression` trees, aggregations from `srul:hasAggregation`,
   and minting from `spat:iriTemplate` or `spat:isMintedBy`.
+- **Statements about statements** (unreleased). Under `target = "sparql12"` a pattern may hold an
+  RDF 1.2 triple term, `<<( ?who ex:worksFor ?org )>>` or TriG's `<< … ~ v:claim >>`, with variables
+  inside, so a rule can read and write claims, their sources and their provenance. Files in RDF 1.2
+  syntax are read with pyoxigraph, where rdflib cannot; everything else as before. See
+  [`documentation/triple-terms.md`](documentation/triple-terms.md).
 - **Chain.** A rule may write a graph minted from a template (`srul:inGraph` naming the
   variable is enough), and a later rule may read it through the same pattern: where a match
   pattern reads a variable with a template, the variable is matched, and each match is kept
@@ -274,11 +283,13 @@ instead.
 ```
 ontologies/           SparqlRuleDefinitions.ttl, SparqlRulesShapes.ttl, catalog-v001.xml
 queries/              derived_interface.rq, empty_interface.rq
-examples/             one example per feature, and lab-safety/, a worked job
+examples/             one example per feature; lab-safety/, a worked job; triple-terms/, rules about statements
 validation/           verify.py, and conformance/, the suite of runnable cases
-documentation/        app-layout.md: how an application that uses the compiler is laid out
+documentation/        app-layout.md: how an application that uses the compiler is laid out;
+                      triple-terms.md: rules about statements (RDF 1.2)
 tools/               migrate_namespaces.py: move an app from gistr:/gistp: to srul:/spat:
 src/sparqlrules/
+    rdfio.py          read RDF files: rdflib's parser, and pyoxigraph for RDF 1.2 (triple terms)
     rulebase.py       load and check rules: variables, minting, rule sets, items, dependencies
     expr.py           expression trees and text: checks and SPARQL
     emit.py           compile: plan the WHERE, write INSERT / DELETE-INSERT / SELECT / CONSTRUCT

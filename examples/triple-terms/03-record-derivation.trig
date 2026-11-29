@@ -1,0 +1,59 @@
+# Example 3: recording where a derived fact came from.
+#
+# Each accepted employment gives the person's sector, derived from the organisation's sector. The rule
+# also records the derivation: a reifier, minted per person from a template, reifies the derived triple
+# and says which claim it was derived from. The claim is found by matching the reifier of the accepted
+# triple in the sources graph, so the provenance is carried from the claim to the conclusion.
+#
+#     _Accepted   an accepted employment (written by examples 1 and 2, so this rule runs after them)
+#     _Claim      the claim that reifies it, and the person's id (for the minted reifier)
+#     _Sector     the organisation's sector
+#     _R          the derived triple, and a minted reifier: what it reifies and what it came from
+#
+# Needs target sparql12.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix spat:  <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul:  <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/claims/ns/> .
+@prefix :      <http://example.org/claims/rules/> .
+@prefix v:     <http://example.org/claims/rules/var/> .
+
+:DeriveSector a srul:Rule ;
+    skos:prefLabel "Derive a person's sector, and record the claim it came from" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :DeriveSector_Accepted , :DeriveSector_Claim , :DeriveSector_Sector ;
+    srul:hasConstructPattern :DeriveSector_R .
+
+:DeriveSector_Accepted a spat:SparqlPattern ; srul:inGraph <urn:sparqlrules:example:claims:accepted> .
+:DeriveSector_Accepted { v:who ex:worksFor v:org . }
+
+:DeriveSector_Claim a spat:SparqlPattern ; srul:inGraph <urn:sparqlrules:example:claims:sources> .
+:DeriveSector_Claim {
+    v:claim rdf:reifies <<( v:who ex:worksFor v:org )>> .
+    v:who ex:employeeId "?id"^^spat:var .
+}
+
+:DeriveSector_Sector a spat:SparqlPattern ; srul:inGraph <urn:sparqlrules:example:claims:sources> .
+:DeriveSector_Sector { v:org ex:inSector v:sector . }
+
+:DeriveSector_R a spat:SparqlPattern ; srul:inGraph <urn:sparqlrules:example:claims:derived> .
+:DeriveSector_R {
+    v:who ex:worksInSector v:sector .
+    v:derivation rdf:reifies <<( v:who ex:worksInSector v:sector )>> ;
+        prov:wasDerivedFrom v:claim .
+}
+
+v:who    a spat:SparqlVariable ; spat:variableText "?who" .
+v:org    a spat:SparqlVariable ; spat:variableText "?org" .
+v:claim  a spat:SparqlVariable ; spat:variableText "?claim" .
+v:sector a spat:SparqlVariable ; spat:variableText "?sector" .
+v:id a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?id" ;
+    spat:requiresDatatype xsd:string .
+v:derivation a spat:SparqlVariable ; spat:variableText "?derivation" ;
+    spat:iriTemplate "http://example.org/claims/data/_Derivation_{id}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "id" ; spat:hasSlotValue v:id ] .

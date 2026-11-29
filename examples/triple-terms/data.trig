@@ -1,0 +1,29 @@
+# The data for examples/triple-terms: claims about who works where, each a statement with its source
+# and a confidence. TriG 1.2: `<< s p o ~ r >>` writes the reifier r, which `rdf:reifies` the triple
+# term <<( s p o )>>, so that r can carry the claim's source and confidence. The claims are only
+# claims: no plain `d:ann ex:worksFor d:acme` triple is in the data until a rule accepts it.
+
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX ex:  <http://example.org/claims/ns/>
+PREFIX d:   <http://example.org/claims/data/>
+
+GRAPH <urn:sparqlrules:example:claims:sources> {
+    # from HR, a trusted source
+    << d:ann ex:worksFor d:acme ~ d:c1 >> ex:source d:hr ; ex:confidence 0.99 .
+    << d:dee ex:worksFor d:acme ~ d:c4 >> ex:source d:hr ; ex:confidence 0.97 .
+    d:c6 ex:retracts d:c4 .                  # HR withdrew its claim about Dee
+
+    # from a web crawler, trusted only when it is confident
+    << d:bob ex:worksFor d:acme ~ d:c2 >>   ex:source d:crawler ; ex:confidence 0.62 .
+    << d:cy  ex:worksFor d:globex ~ d:c3 >> ex:source d:crawler ; ex:confidence 0.91 .
+    << d:eve ex:knows d:ann ~ d:c5 >>       ex:source d:crawler ; ex:confidence 0.95 .
+
+    d:hr a ex:TrustedSource .
+
+    d:acme   ex:inSector d:energy .
+    d:globex ex:inSector d:retail .
+
+    d:ann ex:employeeId "E1" .  d:bob ex:employeeId "E2" .  d:cy ex:employeeId "E3" .
+    d:dee ex:employeeId "E4" .  d:eve ex:employeeId "E5" .
+}

@@ -101,3 +101,54 @@ def test_lab_safety_review_alone_finds_nothing(backend):
     run = Runner(lab_rules("02-open-safety-review.trig"), backend)
     run.load((LAB / "data.trig").read_text())
     assert [n for _, n, _ in run.run(count=True)] == [0]
+
+
+# -- examples/triple-terms (TT-1, Q-16) --------------------------------------------------------------
+
+TT = EXAMPLES / "triple-terms"
+TT_RULES = sorted(TT.glob("0*.trig"))
+#  Worked out by hand from data.trig and the three rule files (see examples/triple-terms/README.md).
+TT_EXPECTED = {
+    "accepted": ["d:ann ex:worksFor d:acme .",          # example 1: HR, not retracted (Dee's is)
+                 "d:cy ex:worksFor d:globex .",         # example 2: the crawler at 0.91
+                 "d:eve ex:knows d:ann ."],             # example 2: the crawler at 0.95
+    "review": ["d:c2 ex:about <<( d:bob ex:worksFor d:acme )>> .",   # example 2: 0.62
+               "d:c2 rdf:type ex:NeedsReview ."],
+    "derived": ["d:_Derivation_E1 prov:wasDerivedFrom d:c1 .",       # example 3, from each accepted
+                "d:_Derivation_E1 rdf:reifies <<( d:ann ex:worksInSector d:energy )>> .",
+                "d:_Derivation_E3 prov:wasDerivedFrom d:c3 .",
+                "d:_Derivation_E3 rdf:reifies <<( d:cy ex:worksInSector d:retail )>> .",
+                "d:ann ex:worksInSector d:energy .",
+                "d:cy ex:worksInSector d:retail ."],
+}
+
+
+def _tt_run():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("tt_run", TT / "run.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.parametrize("backend", [b for b in runnable() if b != "rdflib"])
+def test_triple_term_examples_do_what_their_readme_says(backend):
+    assert _tt_run().run(backend) == TT_EXPECTED
+
+
+def test_triple_term_examples_order_and_refuse_sparql11():
+    rb = _tt_run().rule_base()
+    assert [s.label for s in rb.steps][-1] == "Derive a person's sector, and record the claim it came from"
+    for f in TT_RULES:
+        with pytest.raises(RuleError, match="holds a triple term, which SPARQL 1.1 cannot express"):
+            RuleBase([f])
+
+
+def test_triple_term_examples_listing_is_sparql12():
+    """The listing the README shows: VERSION "1.2", triple terms in the patterns, TRIPLE(...) in the
+    unpivot; and a SPARQL 1.2 store (oxigraph) takes it as one update request."""
+    import pyoxigraph as ox
+    text = _tt_run().rule_base().listing()
+    assert '\nVERSION "1.2"\n' in text and "?claim rdf:reifies <<( ?who ?rel ?what )>> ." in text
+    assert "TRIPLE(?who, ex:worksInSector, ?sector)" in text
+    ox.Store().update(text)

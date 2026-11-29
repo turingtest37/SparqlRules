@@ -273,8 +273,12 @@ RB-6.124 (a triple term under `sparql11`), with RB-6.3, RB-6.30 and RB-6.65 as a
 
 ## Usage
 
-See Specifications. A rule base with triple terms is built with `target="sparql12"` (or `target = "sparql12"`
-in `sparqlrules.toml`) and run on oxigraph, or on Fuseki once TT-1.8 is measured there.
+A rule base with triple terms is built with `target="sparql12"` (or `target = "sparql12"` in
+`sparqlrules.toml`) and run on oxigraph or Fuseki (both measured, TT-1.8). The guide for rule writers is
+`documentation/triple-terms.md`; `examples/triple-terms/` holds three worked rules (claims accepted by
+source, accepted or flagged by confidence, a derivation recorded with a minted reifier), whose results
+`tests/test_examples.py` checks against hand-worked values and whose files `validation/verify.py` checks
+(section 10).
 
 ## Implementation map
 

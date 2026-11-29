@@ -4,6 +4,12 @@
 a rule set with a filter, a mint, a guard, and a destination graph. Its README shows the SPARQL
 the compiler produces and the results of running the set twice, copied from a real run.
 
+**Rules about statements**: [`triple-terms/`](triple-terms/) holds three rules over RDF 1.2 claims
+(statements with a source and a confidence): accept the trusted ones, accept or flag the rest by
+confidence, and record which claim each derived fact came from. They need `target = "sparql12"`; its
+README shows the compiled SPARQL 1.2 and the results. The guide is
+[`documentation/triple-terms.md`](../documentation/triple-terms.md).
+
 The single-feature examples each teach one part of the vocabulary. `validation/verify.py`
 checks that every one conforms to the shapes and does what its comments claim.
 `tests/test_examples.py` checks the last column: which ones the `sparqlrules` compiler runs.

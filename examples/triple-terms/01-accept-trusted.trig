@@ -1,0 +1,50 @@
+# Example 1: reading a statement about a statement.
+#
+# A claim from a trusted source is accepted: the triple it reifies is asserted in the accepted graph,
+# unless someone retracted the claim. The match pattern names the reifier with TriG's `~ v:claim`, so
+# the rule can read the claim's source; the statement's own parts, `v:who v:rel v:what`, are variables
+# like any other, even the predicate. A reifier left out (`<< s p o >>`) would be a blank node, which a
+# pattern may not hold.
+#
+#     default graph   the rule, its patterns, its variables
+#     _L              the claim (a reifier and the triple term it reifies) and its trusted source
+#     _N              a retraction of that claim: if one exists, the rule does not fire
+#     _R              the claimed triple itself, in the accepted graph
+#
+# Needs target sparql12; under sparql11 the rule is refused (SPARQL 1.1 has no triple terms).
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix spat:  <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul:  <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <http://example.org/claims/ns/> .
+@prefix :      <http://example.org/claims/rules/> .
+@prefix v:     <http://example.org/claims/rules/var/> .
+
+:AcceptTrusted a srul:Rule ;
+    skos:prefLabel "Accept a claim from a trusted source" ;
+    skos:definition "Asserts the triple a claim reifies when the claim's source is trusted and nobody retracted the claim." ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :AcceptTrusted_L ;
+    srul:hasNegativeCondition :AcceptTrusted_N ;
+    srul:hasConstructPattern :AcceptTrusted_R .
+
+:AcceptTrusted_L a spat:SparqlPattern ; srul:inGraph <urn:sparqlrules:example:claims:sources> .
+:AcceptTrusted_L {
+    << v:who v:rel v:what ~ v:claim >> ex:source v:source .
+    v:source a ex:TrustedSource .
+}
+
+:AcceptTrusted_N a spat:SparqlPattern ; srul:inGraph <urn:sparqlrules:example:claims:sources> .
+:AcceptTrusted_N { v:retraction ex:retracts v:claim . }
+
+:AcceptTrusted_R a spat:SparqlPattern ; srul:inGraph <urn:sparqlrules:example:claims:accepted> .
+:AcceptTrusted_R { v:who v:rel v:what . }
+
+v:claim      a spat:SparqlVariable ; spat:variableText "?claim" .
+v:who        a spat:SparqlVariable ; spat:variableText "?who" .
+v:rel        a spat:SparqlVariable ; spat:variableText "?rel" .
+v:what       a spat:SparqlVariable ; spat:variableText "?what" .
+v:source     a spat:SparqlVariable ; spat:variableText "?source" .
+v:retraction a spat:SparqlVariable ; spat:variableText "?retraction" .

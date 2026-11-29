@@ -108,6 +108,10 @@ core into `~/.cache/sparqlrules` on first use unless `GIST_CORE` points to a loc
   `vocab.py` finds both vocabularies (this checkout via the package's own path, SparqlPatterns
   beside it), `validate.py` does SHACL, term and interface checks, and `check.py` drives
   `sparqlrules check`.
+- **Triple terms (RDF 1.2)** compile under `target="sparql12"` only (TT-1, `documentation/triple-terms.md`).
+  `rdfio.parse` reads every TriG/Turtle/N-Triples/N-Quads file: rdflib's parser first, pyoxigraph only
+  when rdflib fails, a triple term then being an `rdfio.TripleTerm` node. Code that walks a triple's
+  terms walks `rdfio.atoms(triple)`, which goes inside triple terms.
 - **Conformance suite** (`validation/conformance/<feature>/<case>/`): `rules.trig`,
   `input.trig`, `case.toml`, and `expected.trig` worked out by hand (never copied from compiler
   output), or `expect_error`. A `[known_failures]` entry is XFAIL; if it starts passing, the run

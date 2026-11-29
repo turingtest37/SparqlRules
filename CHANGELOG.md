@@ -87,6 +87,10 @@ before this file was started (2026-10-28) are not listed; the published history 
   (F-33, TGT-1.6). A triple holding a triple term no longer goes into the reference query that narrows a
   predicate variable, where rdflib could not parse it (TT-1.6). Rule bases without triple terms compile
   as before.
+- Examples of rules about statements, `examples/triple-terms/` (three rules over RDF 1.2 claims, with a
+  `run.py` and a README showing the compiled SPARQL 1.2 and the results), and a guide,
+  `documentation/triple-terms.md`, linked from the README, the examples' index, `app-layout.md` and the
+  usage skills. `validation/verify.py` checks the examples' files (section 10).
 
 - Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
   its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct
