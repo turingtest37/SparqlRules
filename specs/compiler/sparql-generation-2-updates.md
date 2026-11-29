@@ -184,6 +184,8 @@ the retrofit baseline (version 0.1.0).
   2. per step, numbered from 1: `#   <i>. <label>` (archiving rules included);
   3. per Construct output graph, for the first rule (in run order) that clears it:
      `# <<graph>> holds Construct output only: cleared before <label>, its first writer, runs.`;
+     graphs in the order of their first writers, and a rule's own graphs in IRI order
+     [changed vNEXT: a rule's own graphs came in hash order, which changed between processes (F-32)];
   4. with no forEach: `# Dependencies:` then per dependency edge `#   <a label> -> <b label>` (the
      line stands even with no edges); with a forEach: `# Items:`, then each line of the forEach
      pattern written by EMIT-1.3 at a two-space indent and in authored order, prefixed `#  `, then
@@ -477,7 +479,7 @@ CLEAR SILENT GRAPH <http://example.org/shop/graph/prices> ;
 | EMIT-2.8 | conformance `construct/*` (through the runner, not this text) |
 | EMIT-2.9 | `test_a_comment_only_step_goes_with_the_next_update` (no `; ;`, parses); `test_listing_and_script_are_each_one_request` (script with `now`, parses). The exact text: none |
 | EMIT-2.10 | `test_listing_and_script_are_each_one_request`, `test_a_comment_only_step_goes_with_the_next_update` |
-| EMIT-2.11 | `test_listing_and_script_are_each_one_request` (syntax only); an app's `sparqlrules check` golden stage compares it with its committed file. The header text: none |
+| EMIT-2.11 | `test_listing_and_script_are_each_one_request` (syntax only); `test_listing_orders_a_rules_construct_graphs` (item 3, a rule's graphs in IRI order under several hash seeds); an app's `sparqlrules check` golden stage compares it with its committed file. The header text: none |
 | EMIT-2.12 | `test_listing_and_script_are_each_one_request` (syntax only, rule bases without forEach, `unroll=2`); the refusal without `now`: none |
 | EMIT-2.13 | none (no CLI test) |
 | EMIT-2.14 | none; the several-graphs refusal: `test_multi_construct_python_api` |
@@ -521,7 +523,7 @@ suite's `expected.trig`, reached through the text only on Fuseki.
 6. **EMIT-2.9 — the script's archive merges into an existing copy.** `ADD SILENT` adds to a target
    that already holds triples, where the runner refuses (`already holds triples; an archive is a new
    graph`). Two script runs within the same second merge. (emit.py:420.) Low.
-7. **EMIT-2.11 — the listing's Construct-output lines come in hash order for a rule that writes several
+7. **Fixed in vNEXT.** **EMIT-2.11 — the listing's Construct-output lines come in hash order for a rule that writes several
    graphs.** Item 3 of EMIT-2.11 writes one `# <<graph>> holds Construct output only: ...` line per graph, but
    `listing()` takes a rule's graphs from `r.clears`, a `set` (rulebase.py:173, filled at 1028), and iterates it
    unsorted (emit.py:541–545). Since Q-9 (VOC-1.21) a Construct rule may write several graphs, and the order of
@@ -536,3 +538,5 @@ suite's `expected.trig`, reached through the text only on Fuseki.
    a Construct rule had one graph, so the order could not vary; one graph per rule over several rules follows
    rule order and is stable. No test covers a listing with two graphs from one rule. The fix would be
    `sorted(r.clears)` at emit.py:542, which changes the listing only where it was unstable. Medium (F-32).
+   Fixed that way: item 3 of EMIT-2.11 now orders a rule's own graphs by IRI;
+   `test_listing_orders_a_rules_construct_graphs` checks it under several `PYTHONHASHSEED` values.

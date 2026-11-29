@@ -197,6 +197,14 @@ same failure and is fixed with it. Answer to the agent's question the same day:
 |---|---|
 | Once its tests pass, fast-forward `develop` to `fix/unresolved-import` and re-pin the application? | "Yes, merge into develop" |
 
+## Q-14. 2026-11-28, F-32
+
+> Fix F-32 and merge the findings branch
+
+F-32 (recorded at the developer's request earlier that day, "Don't fix the bug yet. Just report it in
+detail on FINDINGS.md"): the compiled listing wrote a multi-graph Construct rule's "holds Construct
+output only" lines in hash order. The fix lists a rule's own graphs in IRI order (EMIT-2.11 item 3).
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -213,3 +221,4 @@ same failure and is fixed with it. Answer to the agent's question the same day:
 | Q-11 | R-6, R-7, R-20 | `ontologies/SparqlRuleDefinitions.ttl` (renamed), `ontologies/catalog-v001.xml`, `vocab.py` (`srul_definitions`), `validation/verify.py`, MIG-1.2, VOC-1.1 and VOC-1.6 (the IRIs, the catalog), LOC-4 (the file table), APP-3 (the lock example), `CLAUDE.md`, `README.md`, the implementation maps naming the file (its line numbers are unchanged) |
 | Q-13 | R-1, R-2, R-3, R-6 | CLI-2.4, CLI-2.9, CLI-2.10, CLI-2.11, CLI-2.16 (changed), CLI-2.22, CLI-2.23; VAL-5.5, VAL-5.6 (changed); F-20; `tests/test_check.py` |
 | Q-12 | R-8, R-9, R-20 | the history of both repositories (rewritten), `documentation/Notes.md` in SparqlPatterns |
+| Q-14 | R-1, R-3, R-7, R-8 | EMIT-2.11 (changed, item 3); F-32; `tests/test_multi_construct.py` |
