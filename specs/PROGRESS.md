@@ -27,7 +27,7 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 | 0 | Reference docs (R-12) and requirements (R-1, R-2): TGT-1, TT-1, SRL-1, amendments, Q-7 | done (this commit): no code changed |
 | 1 | The target setting, `sparql11` byte-identical (TGT-1.1 to 1.5, APP-3.18, CLI-1.25/1.26, CONF-3.16) | done (this commit): pytest 495 passed, 8 skipped; conformance 109 PASS on oxigraph and rdflib; verify.py ALL CHECKS PASSED; every text of every example, conformance case and lab-safety, in all three dialects, identical to the previous commit's. `sparql12` and `srl` are refused as not implemented yet (TGT-1, Implementation map) |
 | 2 | `sparql12` without triple terms: `VERSION`, runner pairing, suite under `sparql12` (TGT-1.6 to 1.9, CONF-3.17); measure the Fuseki 5.6.0 server first | done: the server measured (BE-3.16, an in-memory Fuseki 5.6.0 on port 3040); pytest 655 passed, 9 skipped, and with Fuseki 1018 passed; conformance under `sparql12` 109 PASS on oxigraph, on Fuseki generic and on Fuseki jena, rdflib SKIP; `sparql11` output identical to Phase 1's; verify.py ALL CHECKS PASSED. Found and specified: `RuleBase.items` ran the item query through rdflib (RB-4.20 changed) |
-| 3 | Triple terms (TT-1): **spike, then the developer decides TT-1.9** (how TriG 1.2 is loaded); SparqlPatterns branch | spike done 2026-11-29, results in TT-1.9: no rdflib reads RDF 1.2; a pyoxigraph loader of our own keeps every test and every compiled text identical. Waiting for the developer's choice |
+| 3 | Triple terms (TT-1): **spike, then the developer decides TT-1.9** (how TriG 1.2 is loaded); SparqlPatterns branch | done 2026-11-29. Spike: no rdflib reads RDF 1.2; decided (Q-15): rdflib's parser first, pyoxigraph only for what it cannot read (`rdfio`, TT-1.9, TT-1.12, TT-1.13), every compiled text unchanged. TT-1.1 to 1.8 and 1.10 implemented; six `tripleTerms/*` cases with the `[sparql11]` table (CONF-2.15). pytest 870 passed, 9 skipped; with Fuseki 5.6.0 (mem) 1333 passed; conformance 143 PASS on oxigraph, on Fuseki generic and jena, under `sparql11` and `sparql12`, rdflib 143 PASS (`sparql11`); verify.py passes. Found and measured: Jena 5.6.0 leaves `<<( ?a … )>>` unbound in a subquery not projecting `?a`, so the unpivot writes `TRIPLE(…)`. F-33 recorded (Low), not fixed. SparqlPatterns `feature/sparql12-targets` `6116017`: the two definitions widened (Q-15). Reviewer not run yet (Phase 5) |
 | 4 | `srl`: `_plan` into typed elements (SPARQL unchanged), `srl.py`, the order check, refusals, `[srl]` in every case, hand-written `expected.srl` (SRL-1, CONF-2.14, CONF-3.18) | not started |
 | 5 | Skills (R-11), the sparql-engines skill, reviewer (R-10) | not started |
 
@@ -35,8 +35,11 @@ Decided by the developer, 2026-11-14 ("Accept the defaults", Q-7): SRL-1.16 (an 
 compiled with a comment), TGT-1.6 (`"1.2-basic"` / `"1.2"`), TGT-1.2 (`srl` takes `generic` only), and no
 `srul:Function` members for the SPARQL 1.2 built-ins for now.
 
+Decided by the developer, 2026-11-29 (Q-15): TT-1.9 (rdflib first, pyoxigraph fallback) and the widened
+`spat:` wording.
+
 Open for the developer (R-19):
-- TT-1.9: how rule files with triple terms are read (decided after the Phase 3 spike).
+- F-33: refuse, or announce `VERSION "1.2"` for, a triple-term item under `sparql11`.
 
 Verified facts (2026-11-13; also in the sparql-engines skill):
 - pyoxigraph 0.5.12 parses TriG 1.2 and runs `VERSION`, the 1.2 built-ins and triple-term patterns and
