@@ -298,7 +298,7 @@ which tests `RuleBase.listing()`, not the stage.)
    "resolve entirely to local files". Same with a TriG syntax error (raw `BadSyntax`), which
    `compile` would have reported cleanly as `not valid TriG`.
 2. **Negative cases copy rule files into one flat directory by base name** (CLI-2.16;
-   `check.py:91`). Scenario: `rules = ["a/rules.trig", "b/rules.trig"]`; the second copy overwrites
+   `check.py:92`). Scenario: `rules = ["a/rules.trig", "b/rules.trig"]`; the second copy overwrites
    the first, the rule base is built from the second file twice, and a negative case may pass or
    fail for the wrong reason. A `file = "a/rules.trig"` also edits `b/rules.trig`. Copying also
    changes the base IRI of any relative IRI in the rule files.
@@ -313,10 +313,10 @@ which tests `RuleBase.listing()`, not the stage.)
 6. **A rule file outside the app root crashes the header** (CLI-2.8; `check.py:162`). Scenario:
    `rules = ["/shared/rules/x.trig"]` (absolute) -> `ValueError: '/shared/rules/x.trig' is not in
    the subpath of '<root>'`, exit 1. (`../shared/x.trig` works, since `relative_to` is lexical.)
-   The same holds for a `listing`/golden `file` outside the root (`check.py:77,79`).
+   The same holds for a `listing`/golden `file` outside the root (`check.py:78,80`).
 7. **Missing keys in `[[check]]`, `[[ruleset.golden]]` or `[[ruleset.negative]]` crash with
    `KeyError`** (CLI-2.14/2.16/2.18), and a command whose program does not exist crashes with
-   `FileNotFoundError` instead of a FAIL line (`check.py:66,225`).
+   `FileNotFoundError` instead of a FAIL line (`check.py:67,255`).
 8. **`golden` also runs the compile stage's other checks** (CLI-1.12, CLI-2.13): with
    `declared_order_is_derived = true` and an order mismatch, `sparqlrules golden --write` writes
    the files but exits 1. Probably intended, but it is not "only the generated-files check" as the

@@ -163,7 +163,7 @@ def test_closure_raises_without_missing_and_records_with_it(tmp_path):
 
 def test_missing_imports_come_after_the_substitution_notes(tmp_path):
     """CLI-2.9: closure checks, then the gist core substitution notes, then the missing imports."""
-    m = app(tmp_path, imports=OLD_DEFS)
+    app(tmp_path, imports=OLD_DEFS)
     rules = tmp_path / "rules.trig"
     rules.write_text(rules.read_text().replace(
         f"owl:imports <{OLD_DEFS}> .",
