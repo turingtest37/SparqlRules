@@ -525,18 +525,17 @@ suite's `expected.trig`, reached through the text only on Fuseki.
    graph`). Two script runs within the same second merge. (emit.py:420.) Low.
 7. **Fixed in vNEXT.** **EMIT-2.11 — the listing's Construct-output lines come in hash order for a rule that writes several
    graphs.** Item 3 of EMIT-2.11 writes one `# <<graph>> holds Construct output only: ...` line per graph, but
-   `listing()` takes a rule's graphs from `r.clears`, a `set` (rulebase.py:173, filled at 1028), and iterates it
+   `listing()` takes a rule's graphs from `r.clears`, a `set` (rulebase.py:173, filled at 1028), and iterated it
    unsorted (emit.py:541–545). Since Q-9 (VOC-1.21) a Construct rule may write several graphs, and the order of
-   their lines then follows Python's string hashing, which changes from one process to the next unless
+   their lines then followed Python's string hashing, which changes from one process to the next unless
    `PYTHONHASHSEED` is fixed. Verified 2026-11-28 on `develop` `a511147`:
    `validation/conformance/multiConstruct/construct-two-graphs` prints `badges` before `staff` under 6 of
    `PYTHONHASHSEED` 0 to 7 and `staff` before `badges` under the other 2. Consequences: `sparqlrules compile`
-   output differs between runs; a `listing` golden file (APP-3, `sparqlrules check`'s golden stage, check.py:63–64)
-   matches in some runs and not in others, so `sparqlrules golden` and `check` can flip; diffs of compiled
-   output across commits show spurious changes. Results are not affected: the runner clears in sorted order
+   output differed between runs; a `listing` golden file (APP-3, `sparqlrules check`'s golden stage, check.py:63–64)
+   matched in some runs and not in others, so `sparqlrules golden` and `check` could flip; diffs of compiled
+   output across commits showed spurious changes. Results were not affected: the runner clears in sorted order
    (run.py:124, 207), as do `script()` (emit.py:485) and the rule's own header comment (emit.py:332). Before Q-9
    a Construct rule had one graph, so the order could not vary; one graph per rule over several rules follows
-   rule order and is stable. No test covers a listing with two graphs from one rule. The fix would be
-   `sorted(r.clears)` at emit.py:542, which changes the listing only where it was unstable. Medium (F-32).
-   Fixed that way: item 3 of EMIT-2.11 now orders a rule's own graphs by IRI;
+   rule order and is stable. No test covered a listing with two graphs from one rule. Medium (F-32).
+   Fixed by `sorted(r.clears)` at emit.py:542, which changes the listing only where it was unstable: item 3 of EMIT-2.11 now orders a rule's own graphs by IRI;
    `test_listing_orders_a_rules_construct_graphs` checks it under several `PYTHONHASHSEED` values.
