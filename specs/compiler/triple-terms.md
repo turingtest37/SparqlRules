@@ -72,6 +72,10 @@ pyoxigraph only for a file rdflib cannot parse, with triple terms held as `rdfio
   that matches or writes `s p <<( a b c )>>` reads or writes the key of `p` only (RB-5.2), never one for
   `b`. `rdf:reifies` is an ordinary predicate. SPARQL-RL's own dependency check matches triple terms
   component by component (SRL-1.10).
+  - A predicate variable is narrowed from the reference data through the triples of its rule that
+    mention it (RB-5). A triple holding a triple term is left out of that query, since rdflib cannot
+    query one: if nothing else narrows the variable, it could be any property (RB-5's answer when
+    nothing does). A predicate variable that occurs only inside a triple term is never narrowed.
 
 ### Text and run
 

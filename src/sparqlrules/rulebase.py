@@ -1131,7 +1131,8 @@ class RuleBase(Emitter):
             return set(self.enum_text[self.term(var)])
         out = set()
         for s, p, o in context:
-            if self.is_var(p) or var not in (s, o):
+            # TT-1.6: rdflib cannot query a triple term, so a triple holding one narrows nothing
+            if self.is_var(p) or var not in (s, o) or rdfio.has_triple_term((s, p, o)):
                 continue
             fresh = itertools.count()
 

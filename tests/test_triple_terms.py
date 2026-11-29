@@ -304,3 +304,14 @@ def test_a_text_writing_a_triple_term_item_announces_version_1_2(tmp_path, targe
         run.run()
         assert set(run.backend.default_graph().triples((None, URIRef(EX + "checked"), None))) == \
             {(URIRef(EX + "c1"), URIRef(EX + "checked"), tt)}
+
+
+def test_a_predicate_variable_beside_a_triple_term_could_be_any_property(tmp_path):
+    """TT-1.6: the triple ?p ex:says <<( … )>> mentions ?p but holds a triple term, which the reference
+    query cannot hold, so it narrows nothing; the rule still loads and orders (?p is ANY)."""
+    extra = 'v:rel a spat:SparqlVariable ; spat:variableText "?rel" .\n'
+    rb = rb_of(tmp_path,
+               rule("Copy", match="v:rel ex:says <<( v:who ex:worksFor v:org )>> .",
+                    construct="v:who v:rel v:org ."),
+               rule("Reads", match="v:who ex:related v:org .", construct="v:who a ex:Linked ."), extra=extra)
+    assert ("Copy", "Reads") in {(a.label, b.label) for a, b in rb.dependency_edges()}

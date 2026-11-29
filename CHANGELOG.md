@@ -84,7 +84,9 @@ before this file was started (2026-10-28) are not listed; the published history 
   and write triple terms (BE-3.5 changed). New conformance feature `tripleTerms` (six cases) and the
   case table `[sparql11]` (CONF-2.15). A `srul:forEach` item may be a triple term; a text that writes
   one announces `VERSION "1.2"`, under `sparql11` too, whose VALUES row would otherwise not be SPARQL 1.1
-  (F-33, TGT-1.6). Rule bases without triple terms compile as before.
+  (F-33, TGT-1.6). A triple holding a triple term no longer goes into the reference query that narrows a
+  predicate variable, where rdflib could not parse it (TT-1.6). Rule bases without triple terms compile
+  as before.
 
 - Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
   its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct
