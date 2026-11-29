@@ -48,14 +48,16 @@ and from `tests/test_fuseki.py`.
 
   Bodies are UTF-8. Every request except the update send itself first flushes held updates
   (BE-3.6), so it sees them.
-- **BE-3.5** [since v0.1.0] [changed vNEXT: literals are read with `normalize=False`, the lexical form as the store holds it; F-30] Terms are written in N-Triples syntax (`term_text`): `<iri>` (the IRI
+- **BE-3.5** [since v0.1.0] [changed vNEXT: literals are read with `normalize=False`, the lexical form as the store holds it; F-30] [changed vNEXT: triple terms are written and read, TT-1.8] Terms are written in N-Triples syntax (`term_text`): `<iri>` (the IRI
   is not escaped); a literal's lexical form with `\` → `\\`, `"` → `\"`, newline → `\n`, CR →
   `\r`, tab → `\t`, then `@lang`, or `^^<datatype>` unless the datatype is `xsd:string` (written
-  as a plain literal); a blank node as `_:{id}`; anything else → `TypeError("not an RDF term:
+  as a plain literal); a blank node as `_:{id}`; an `rdfio.TripleTerm` as `<<( s p o )>>`, each
+  component as above; anything else → `TypeError("not an RDF term:
   …")`. Results are read from SPARQL JSON (`from_json`): `uri` → `URIRef`; `bnode` → `BNode(label)`
   (a result-local label); `literal`/`typed-literal` → `Literal` with `xml:lang`, or with the
-  datatype unless it is absent or `xsd:string` (then plain); any other type (e.g. an RDF-star
-  `triple`) → BE-3-E5.
+  datatype unless it is absent or `xsd:string` (then plain); `triple` (SPARQL 1.2, BE-3.16: `{"type":
+  "triple", "value": {"subject": …, "predicate": …, "object": …}}`) → `rdfio.TripleTerm` of its three
+  components, each read the same way; any other type → BE-3-E5.
 
 ### Batching
 

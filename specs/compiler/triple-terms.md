@@ -49,7 +49,22 @@ pyoxigraph only for a file rdflib cannot parse, with triple terms held as `rdfio
   - A negative condition reads or binds them like any of its variables.
   - R must have them bound or minted (RB-6 "unbound in construct"), and a variable with a template is
     minted where R or a negative condition uses it inside a triple term (`Rule.minted`).
-  - Datatype checks and `spat:oneOf` apply as they do anywhere else.
+  - Datatype checks and `spat:oneOf` apply as they do anywhere else. A variable in the predicate position
+    of a triple term stands for a property, like one in a pattern triple's, so a `spat:oneOf` literal is
+    refused for it as for that one.
+  - Every check that walks a pattern triple's terms walks its atoms (`rdfio.atoms`, TT-1.13), at any depth:
+    - a blank node inside a triple term is refused by RB-6.65;
+    - a `"?x"^^spat:var` with no declaration by RB-6.66, and a literal variable's IRI by RB-6.67;
+    - an IRI in the variables' namespace that is not a declared variable by the variable-namespace check
+      (RB-2), inside a triple term too.
+  - The empty-interface check (`validate.empty_interface`, `queries/empty_interface.rq`) counts a variable
+    inside a triple term as one the pattern holds. The query cannot look inside a triple term, so it runs
+    on a copy of the patterns in which each triple term's own triples, at any depth, are added to its
+    pattern's graph.
+  - `RuleBase.items(g)`, which reads the items of a `srul:forEach` pattern with rdflib's SPARQL engine,
+    refuses a `srul:forEach` pattern holding a triple term:
+    `{set}: the srul:forEach pattern holds a triple term, which rdflib cannot query; read the items with
+    Runner.items`. `Runner` reads them through its backend (RB-4.20).
 - **TT-1.5** [since vNEXT] **Literal variables.** A literal variable may be the object of a triple term,
   as it may be the object of a pattern triple. The existing refusals of literal variables in other
   positions apply inside triple terms too.
@@ -67,12 +82,22 @@ pyoxigraph only for a file rdflib cannot parse, with triple terms held as `rdfio
   - A forEach item whose value is a triple term goes into its VALUES row written the same way (SPARQL 1.2
     allows triple terms in VALUES).
   - The `sparql12` prologue then announces `VERSION "1.2"` (TGT-1.6).
+  - Where R is unpivoted into one row per triple (EMIT-2.5, the several-triple INSERT, and EMIT-2.17), a
+    triple term is picked as an expression: `IF(?__t = 1, <<( ?a ex:p ?b )>>, …)`. SPARQL 1.2 allows a
+    triple term in an expression when its subject is an IRI or a variable (`ExprTripleTerm`), which is
+    always the case here: a constant blank node is refused (RB-6.65), and an RDF 1.2 triple term's
+    subject is never a literal.
 - **TT-1.8** [since vNEXT] **Run.** `Runner` handles a row whose values include triple terms. It
   instantiates R's templates into triples whose object is a triple term, and passes them to the backend.
-  - **oxigraph** stores them (measured 2026-11-13: `INSERT DATA` with a triple term).
+  - An instantiated triple that is not legal RDF is skipped, as SPARQL skips it in a template
+    (`run.well_formed`). This now holds inside a triple term, at any depth: its subject must be an IRI or
+    a blank node, and its predicate an IRI.
+  - **oxigraph** stores them (measured 2026-11-13: `INSERT DATA` with a triple term). The backend turns a
+    `TripleTerm` into an `ox.Triple` and back.
   - **rdflib** is refused for a `sparql12` rule base anyway (TGT-1-E2).
-  - **fuseki:** a SPARQL 1.2 JSON result of type `triple` is read as a triple term, where BE-3.5 refuses
-    it today (BE-3-E5). This is a `[changed vNEXT]` of BE-3.5 in the commit that implements it. The
+  - **fuseki:** a SPARQL 1.2 JSON result of type `triple` is read as a triple term, where BE-3.5 refused
+    it (BE-3-E5): `[changed vNEXT]` of BE-3.5. A triple term in a request is written `<<( s p o )>>`, each
+    component in N-Triples form (`term_text`). The
     format was measured on a Fuseki 5.6.0 server on 2026-11-14 (BE-3.16). The N-Quads `dataset()`
     downloads hold `<<( … )>>`, which rdflib cannot parse; `rdfio.parse` reads them (TT-1.9).
   - The history (RUN-4) records such quads like any other.
