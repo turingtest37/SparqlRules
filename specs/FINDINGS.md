@@ -79,6 +79,10 @@ Listed in the specs' "Suspected bugs" sections; in short:
   skip untyped nodes; `example_rule_invalid.trig` does not violate "exactly one constraint" each.
 - **Conformance** (CONF-, TEST-): crashes abort the CLI run without a summary; known failures keyed by
   backend only; unknown `case.toml` keys and misspelt backend keys ignored; mismatch detail capped at 3+3.
+- **Triple terms** (TT-): **F-33**, under `sparql11` a `srul:forEach` item whose value is a triple term
+  (bound from the data) is written into `compile`'s and the script's VALUES row as `<<( … )>>` with no
+  `VERSION` line, which is not SPARQL 1.1; the runner's results are right on oxigraph and rdflib (measured
+  2026-11-29). Not fixed (R-7). TT-1 suspected bug 1.
 
 ## Documentation that disagrees with the code
 

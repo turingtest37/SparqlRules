@@ -250,3 +250,29 @@ def test_the_comparison_looks_inside_triple_terms_without_numeric_tolerance():
     assert quads(ds(TripleTerm(a, p, one_int))) != quads(ds(TripleTerm(a, p, one_dec)))
     assert quads(ds(TripleTerm(a, p, TripleTerm(a, p, a)))) != quads(ds(TripleTerm(a, p, TripleTerm(a, p, p))))
     assert quads(ds(TripleTerm(a, p, one_int))) == quads(ds(TripleTerm(a, p, Literal(1))))
+
+
+def test_a_foreach_item_may_be_a_triple_term(tmp_path):
+    """TT-1.7: an item variable bound to a triple term goes into the rule's VALUES row as <<( … )>>; the
+    runner reads the items through its backend (RB-4.20). Expected by hand: each claim's reifier is
+    marked once, in the order of the items."""
+    extra = ("@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .\n"
+             'v:t a spat:SparqlVariable ; spat:variableText "?t" .\n'
+             ":Set a srul:RuleSet ; srul:forEach :Items ; srul:orderBy ( v:r ) .\n"
+             ":Items a spat:SparqlPattern . :Items { v:r rdf:reifies v:t . }\n"
+             ":m a gist:Membership ; gist:isMemberOf :Set ; gist:providesOrderFor :Mark ; gist:sequence 1 .\n")
+    rb = rb_of(tmp_path, rule("Mark", match="v:r rdf:reifies v:t .", construct="v:r ex:checked v:t ."), extra=extra)
+    data = (f"<{EX}c1> <{RDF_REIFIES}> <<( <{EX}ann> <{EX}worksFor> <{EX}acme> )>> .\n"
+            f"<{EX}c2> <{RDF_REIFIES}> <<( <{EX}bob> <{EX}worksFor> <{EX}acme> )>> .\n")
+    run = Runner(rb, OxigraphBackend())
+    run.load(data)
+    items = run.items()
+    assert [i["?r"] for i in items] == [URIRef(EX + "c1"), URIRef(EX + "c2")]
+    assert all(isinstance(i["?t"], TripleTerm) for i in items)
+    assert f'<<( <{EX}ann> <{EX}worksFor> <{EX}acme> )>>' in rb.compile(rb.rules[0], items[0])
+    run.run()
+    checked = set(run.backend.default_graph().triples((None, URIRef(EX + "checked"), None)))
+    assert checked == {(URIRef(EX + "c1"), URIRef(EX + "checked"),
+                        TripleTerm(URIRef(EX + "ann"), URIRef(EX + "worksFor"), URIRef(EX + "acme"))),
+                       (URIRef(EX + "c2"), URIRef(EX + "checked"),
+                        TripleTerm(URIRef(EX + "bob"), URIRef(EX + "worksFor"), URIRef(EX + "acme")))}
