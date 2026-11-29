@@ -75,8 +75,14 @@ before this file was started (2026-10-28) are not listed; the published history 
   term is then an `rdfio.TripleTerm` node. Every test, example and conformance text compiles as before
   (compared for all of them, three dialects, both SPARQL targets). On that fallback an explicit
   `"x"^^xsd:string` reads as `"x"` and language tags are lowercased. A rule file holding a triple term,
-  which was refused as `not valid TriG`, now loads and is refused for the triple term: under `sparql11`
-  by RB-6.124, under `sparql12` until triple terms are compiled.
+  which was refused as `not valid TriG`, now loads: under `sparql11` it is refused by RB-6.124.
+- Triple terms in patterns under the `sparql12` target (TT-1): a match, negative, construct or
+  `srul:forEach` pattern may hold `<<( s p o )>>` (or TriG's `<< s p o ~ v:r >>`), nested, with variables
+  and literal variables inside, which are the pattern's variables like any other. The text announces
+  `VERSION "1.2"`; the several-triple INSERT picks a triple term as `TRIPLE(…)`, since Jena 5.6.0 leaves
+  `<<( ?a … )>>` unbound in a subquery that does not project `?a`. The runner, oxigraph and Fuseki read
+  and write triple terms (BE-3.5 changed). New conformance feature `tripleTerms` (six cases) and the
+  case table `[sparql11]` (CONF-2.15). Rule bases without triple terms compile as before.
 
 - Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
   its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct

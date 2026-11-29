@@ -36,6 +36,7 @@ from rdflib.namespace import PROV, XSD
 from .backends import ALL, make_backend
 from .history import History
 from .ns import SRUL
+from .rdfio import TripleTerm
 from .rulebase import Archive, RuleBase, RuleError, archive_stamp
 
 
@@ -299,6 +300,9 @@ class Runner:
     def _instantiate(self, t, sol):
         if t is None:
             return None
+        if isinstance(t, TripleTerm):           # TT-1.8: unbound inside leaves the whole term unbound
+            parts = tuple(self._instantiate(x, sol) for x in t)
+            return None if None in parts else TripleTerm(*parts)
         if self.rb.is_var(t):
             return sol.get(self.rb.term(t))
         return t
@@ -307,8 +311,9 @@ class Runner:
 def well_formed(t, g) -> bool:
     """As SPARQL's DELETE/INSERT templates: an instantiation that is not legal RDF (a literal
     subject, a predicate or graph that is not an IRI) is skipped, not an error."""
-    s, p, _ = t
+    s, p, o = t
     return (isinstance(s, (URIRef, BNode)) and isinstance(p, URIRef)
+            and (not isinstance(o, TripleTerm) or well_formed(o, None))     # TT-1.8, at any depth
             and (g is None or isinstance(g, URIRef)))
 
 

@@ -1,0 +1,5 @@
+description = """A negative condition holds a triple term whose variables the match binds: a claim is asserted unless someone denies that very statement."""
+features = ["assert", "nac", "tripleTerms"]
+
+[sparql11]
+expect_error = "which SPARQL 1.1 cannot express; use target sparql12 or srl"

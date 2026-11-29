@@ -569,7 +569,7 @@ class RuleBase(Emitter):
         # An IRI in the variables' namespace that is not a declared variable is a misspelling:
         # left alone it would match as a constant, and the rule would quietly find nothing.
         var_ns = {re.sub(r"[^/#]*$", "", str(v)) for v in self.var_text}
-        stray = sorted({str(t) for q in self.ds.quads() for t in q[:4] if isinstance(t, URIRef)
+        stray = sorted({str(t) for q in self.ds.quads() for t in (*rdfio.atoms(q[:3]), q[3]) if isinstance(t, URIRef)
                         and t not in self.var_text and re.sub(r"[^/#]*$", "", str(t)) in var_ns})
         if stray:
             raise RuleError(f"{', '.join(stray)}: in the variables' namespace but not a declared "
@@ -633,7 +633,8 @@ class RuleBase(Emitter):
             if not members:
                 raise RuleError(f"{name}: spat:oneOf is the empty list, so a rule that uses it could never fire")
             for x in members:
-                if isinstance(x, BNode) or x in self.var_text or (isinstance(x, Literal) and x.datatype == SPAT.var):
+                if isinstance(x, (BNode, rdfio.TripleTerm)) or x in self.var_text or (
+                        isinstance(x, Literal) and x.datatype == SPAT.var):
                     raise RuleError(f"{name}: spat:oneOf member {x.n3()} is not a constant IRI or literal")
                 if name in self.datatypes and not self.has_datatype(name, x):
                     raise RuleError(f"{name}: spat:oneOf member {x.n3()} is not a "
@@ -713,10 +714,22 @@ class RuleBase(Emitter):
 
     # -- terms ------------------------------------------------------------------------
 
+    @property
+    def uses_triple_terms(self) -> bool:
+        """Does some pattern of the rule base, the srul:forEach pattern included, hold a triple term
+        (TGT-1.6)?"""
+        parts = [p for r in self.rules for p in (*r.match, *r.negatives, *r.construct_patterns)]
+        if self.for_each is not None:
+            parts.append(self.for_each)
+        return any(rdfio.has_triple_term(tr) for p in parts for tr in p.triples)
+
     def is_var(self, t) -> bool:
         return t in self.var_text or (isinstance(t, Literal) and t.datatype == SPAT.var)
 
     def term(self, t) -> str:
+        if isinstance(t, rdfio.TripleTerm):      # TT-1.7
+            s, p, o = t
+            return f"<<( {self.term(s)} {'a' if p == RDF.type else self.term(p)} {self.term(o)} )>>"
         if t in self.var_text:
             return self.var_text[t]
         if isinstance(t, Literal) and t.datatype == SPAT.var:
@@ -728,7 +741,7 @@ class RuleBase(Emitter):
         return t.n3()
 
     def part_vars(self, part: Part) -> set:
-        out = {self.term(t) for tr in part.triples for t in tr if self.is_var(t)}
+        out = {self.term(t) for tr in part.triples for t in rdfio.atoms(tr) if self.is_var(t)}  # TT-1.4
         if part.scope is not None and self.is_var(part.scope):
             out.add(self.term(part.scope))
         return out
@@ -875,20 +888,16 @@ class RuleBase(Emitter):
     # -- checks -------------------------------------------------------------------------
 
     def _refuse_triple_terms(self, part, label):
-        """RB-6.124: SPARQL 1.1 has no triple terms. Under sparql12 they are not compiled yet either:
-        refused until TT-1.4 to TT-1.8 are implemented (TT-1, Implementation map)."""
-        if any(rdfio.has_triple_term(tr) for tr in part.triples):
-            if self.target == "sparql11":
-                raise RuleError(f"{label}: pattern {part.iri} holds a triple term, which SPARQL 1.1 cannot "
-                                "express; use target sparql12 or srl")
-            raise RuleError(f"{label}: pattern {part.iri} holds a triple term, which this compiler does not "
-                            "compile yet")
+        """RB-6.124: SPARQL 1.1 has no triple terms (TT-1.2)."""
+        if self.target == "sparql11" and any(rdfio.has_triple_term(tr) for tr in part.triples):
+            raise RuleError(f"{label}: pattern {part.iri} holds a triple term, which SPARQL 1.1 cannot "
+                            "express; use target sparql12 or srl")
 
     def _check(self, r: Rule):
-        for part in (*r.match, *r.negatives, *r.construct_patterns):
-            self._refuse_triple_terms(part, r.label)
+        parts = (*r.match, *r.negatives, *r.construct_patterns)
+        for part in parts:
             for tr in part.triples:
-                for t in tr:
+                for t in rdfio.atoms(tr):              # TT-1.4: inside triple terms too
                     if isinstance(t, BNode):
                         raise RuleError(f"{r.label}: pattern {part.iri} contains a blank node; declare a variable")
                     if isinstance(t, Literal) and t.datatype == SPAT.var and str(t) not in self.literal_vars:
@@ -901,6 +910,8 @@ class RuleBase(Emitter):
                                 "is read from or written to a named graph")
             if isinstance(part.scope, BNode):
                 raise RuleError(f"{r.label}: pattern {part.iri} is in a blank-node graph")
+        for part in parts:          # after RB-6.65: a reifier left out is refused as a blank node first
+            self._refuse_triple_terms(part, r.label)
         matched = set(self.item_vars) | set(r.pattern_ids)
         for part in r.match:
             matched |= self.part_vars(part)
@@ -909,7 +920,7 @@ class RuleBase(Emitter):
         # against the template (emit: the IRI must be the one the template mints from them).
         read_minted = set()
         for part in r.match:
-            read_minted |= {x for tr in part.triples for x in tr if x in self.templates}
+            read_minted |= {x for tr in part.triples for x in rdfio.atoms(tr) if x in self.templates}
             if part.scope in self.templates:
                 read_minted.add(part.scope)
         for v in sorted(read_minted, key=str):
@@ -1006,7 +1017,8 @@ class RuleBase(Emitter):
         r.enum_generators = (enum & other) - matched
         r.enum_nac_only = (enum & nac) - matched - r.enum_generators
         for part in (*r.match, *r.negatives, *r.construct_patterns):
-            iri_only = {self.term(p) for _, p, _ in part.triples if self.is_var(p)}
+            iri_only = {self.term(p) for tr in part.triples for _, p, _ in rdfio.inner_triples(tr)
+                        if self.is_var(p)}
             if part.scope is not None and self.is_var(part.scope):
                 iri_only.add(self.term(part.scope))
             for name in sorted(iri_only & enum):
@@ -1019,7 +1031,7 @@ class RuleBase(Emitter):
         """The variables with a template that R or a negative condition use, in a triple or as
         their srul:inGraph, and nothing else binds: these the rule mints."""
         parts = (*r.construct_patterns, *r.negatives)
-        out = {t for part in parts for tr in part.triples for t in tr if t in self.templates}
+        out = {t for part in parts for tr in part.triples for t in rdfio.atoms(tr) if t in self.templates}
         out |= {part.scope for part in parts if part.scope in self.templates}
         return sorted((t for t in out if self.var_text[t] not in bound), key=str)
 
@@ -1244,6 +1256,9 @@ class RuleBase(Emitter):
     def items(self, g) -> list:
         """The srul:forEach pattern's matches in an rdflib Graph or Dataset, sorted."""
         names = self.item_vars
+        if any(rdfio.has_triple_term(tr) for tr in self.for_each.triples):     # TT-1.4
+            raise RuleError(f"{self.label}: the srul:forEach pattern holds a triple term, which rdflib cannot "
+                            "query; read the items with Runner.items")
         # rdflib parses no SPARQL 1.2, so no VERSION line (RB-4.20)
         rows = [dict(zip(names, row)) for row in g.query(self.item_query(version=False), initNs=self.ns)]
         return self.sort_items(rows)
@@ -1256,7 +1271,7 @@ class RuleBase(Emitter):
         out = {}
         for k, v in item.items():
             name = k if k.startswith("?") else f"?{k}"
-            out[name] = v if isinstance(v, (URIRef, Literal, BNode)) else URIRef(str(v))
+            out[name] = v if isinstance(v, (URIRef, Literal, BNode, rdfio.TripleTerm)) else URIRef(str(v))
         missing = [v for v in self.item_vars if v not in out]
         if missing:
             raise RuleError(f"the item does not bind {missing}")

@@ -10,11 +10,14 @@ from rdflib.namespace import XSD
 
 from .base import ALL, Backend
 from .. import rdfio
+from ..rdfio import TripleTerm
 
 XSD_STRING = str(XSD.string)
 
 
 def to_ox(t):
+    if isinstance(t, TripleTerm):
+        return ox.Triple(to_ox(t.s), to_ox(t.p), to_ox(t.o))
     if isinstance(t, URIRef):
         return ox.NamedNode(str(t))
     if isinstance(t, BNode):
@@ -38,6 +41,8 @@ def from_ox(t):
             return Literal(t.value, lang=t.language)
         dt = t.datatype.value
         return Literal(t.value) if dt == XSD_STRING else Literal(t.value, datatype=URIRef(dt))
+    if isinstance(t, ox.Triple):
+        return TripleTerm(from_ox(t.subject), from_ox(t.predicate), from_ox(t.object))
     if isinstance(t, ox.DefaultGraph):
         return None
     raise TypeError(f"not an RDF term: {t!r}")

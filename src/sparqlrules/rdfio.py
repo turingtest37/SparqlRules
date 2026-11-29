@@ -7,6 +7,7 @@ triple term is then held in the rdflib graph as a `TripleTerm` node.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import pyoxigraph as ox
@@ -90,6 +91,14 @@ def atoms(triple):
             yield t
 
 
+def inner_triples(triple):
+    """The triple, then each triple term inside it, depth first, as (s, p, o)."""
+    yield tuple(triple)
+    for t in triple:
+        if isinstance(t, TripleTerm):
+            yield from inner_triples(t)
+
+
 def has_triple_term(triple) -> bool:
     return any(isinstance(t, TripleTerm) for t in triple)
 
@@ -135,6 +144,12 @@ def _rdflib(graph, source, data, format, base):
         return bind(nm, prefix, namespace, *args, **kw)
 
     NamespaceManager.bind = record
+    # rdflib logs warnings while it parses (an RDF 1.2 "<<(" reads to it as a bad IRI). They are held
+    # back, and logged only if rdflib reads the file, so that a file it reads logs as it did before.
+    held = _Hold()
+    log = logging.getLogger("rdflib")
+    log.addHandler(held)
+    propagate, log.propagate = log.propagate, False
     try:
         if data is not None:
             tmp.parse(data=data, format=format, publicID=base)
@@ -142,6 +157,10 @@ def _rdflib(graph, source, data, format, base):
             tmp.parse(str(source), format=format, publicID=base)
     finally:
         NamespaceManager.bind = bind
+        log.removeHandler(held)
+        log.propagate = propagate
+    for record in held.records:
+        log.handle(record)
     if isinstance(tmp, ConjunctiveGraph):
         default = _default(tmp).identifier
         _add(graph, [(s, p, o, None if _id(c) == default else _id(c))
@@ -150,6 +169,15 @@ def _rdflib(graph, source, data, format, base):
         graph.addN((s, p, o, graph) for s, p, o in tmp)
     for prefix, namespace, args, kw in calls:
         graph.namespace_manager.bind(prefix, namespace, *args, **kw)
+
+
+class _Hold(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.records = []
+
+    def emit(self, record):
+        self.records.append(record)
 
 
 def _oxigraph(source, data, format, base):

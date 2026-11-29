@@ -1,0 +1,5 @@
+description = """A construct pattern mints a reifier from a template and writes what it reifies and its source: two triples of R, one holding a triple term."""
+features = ["assert", "mint/iriTemplate", "tripleTerms"]
+
+[sparql11]
+expect_error = "which SPARQL 1.1 cannot express; use target sparql12 or srl"

@@ -27,6 +27,7 @@ import textwrap
 from rdflib import Literal
 from rdflib.namespace import RDF
 
+from . import rdfio
 from .expr import RuleError
 from .ns import AGGREGATES, SRUL
 
@@ -40,9 +41,10 @@ class Emitter:
 
     def prologue(self, version: bool = True) -> str:
         """The PREFIX lines (EMIT-2.2), after a VERSION line under the sparql12 target (EMIT-2.18)
-        unless version=False. No rule file can hold a triple term yet (TT-1.9), so the label is
-        always 1.2-basic: SPARQL 1.2 without triple terms."""
-        text = 'VERSION "1.2-basic"\n' if version and self.target == "sparql12" else ""
+        unless version=False: "1.2" when a pattern of the rule base holds a triple term, else
+        "1.2-basic", SPARQL 1.2 without triple terms (TGT-1.6)."""
+        label = "1.2" if self.uses_triple_terms else "1.2-basic"
+        text = f'VERSION "{label}"\n' if version and self.target == "sparql12" else ""
         text += "".join(f"PREFIX {p}: <{ns}>\n" for p, ns in sorted(self.prefixes.items()))
         if self.dialect == "allegrograph":
             text += ("# AllegroGraph: join the patterns in the order written, which the compiler chose (see\n"
@@ -50,6 +52,13 @@ class Emitter:
                      "# another store this is an unused prefix.\n"
                      "PREFIX franzOption_clauseReorderer: <franz:identity>\n")
         return text
+
+    def expr_term(self, t) -> str:
+        """A term as an expression: a triple term as TRIPLE(s, p, o), which Jena 5.6.0 evaluates where
+        it leaves <<( ... )>> unbound (a subquery that does not project its variables, TT-1.7)."""
+        if isinstance(t, rdfio.TripleTerm):
+            return f"TRIPLE({self.expr_term(t.s)}, {self.term(t.p)}, {self.expr_term(t.o)})"
+        return self.term(t)
 
     def triple_text(self, t) -> str:
         s, p, o = t
@@ -119,7 +128,7 @@ class Emitter:
                                             *self._fanout_key(t, bound, fanout), -rest.index(t)))
             rest.remove(best)
             out.append(best)
-            bound |= {self.term(x) for x in best if self.is_var(x)}
+            bound |= {self.term(x) for x in rdfio.atoms(best) if self.is_var(x)}
         return out
 
     def _shared_values(self, triples: list) -> set:
@@ -134,6 +143,8 @@ class Emitter:
         many nodes have -- then a known predicate. Joining two triples on a shared value alone
         pairs every node that has it with every other."""
         def known(x):
+            if isinstance(x, rdfio.TripleTerm):     # known once every variable inside it is
+                return all(known(a) for a in rdfio.atoms(x))
             return not self.is_var(x) or self.term(x) in bound
         s, p, o = t
         weak = p == RDF.type or (self.is_var(o) and self.term(o) in shared)
@@ -142,7 +153,7 @@ class Emitter:
     def _fanout_key(self, t, bound: set, fanout: dict | None) -> tuple:
         """Given the data's fan-out (per property, how many subjects share a value), break ties
         toward a triple linked to what is bound, then the one expected to match fewest."""
-        linked = any(self.is_var(x) and self.term(x) in bound for x in t)
+        linked = any(self.is_var(x) and self.term(x) in bound for x in rdfio.atoms(t))
         if fanout is None:
             return (linked,)
         known_s = not self.is_var(t[0]) or self.term(t[0]) in bound
@@ -235,7 +246,7 @@ class Emitter:
                     lines.append(self._wrap(block_part.scope, [self.triple_text(x) for x in block], indent))
                 block, block_part = [], part
             block.append(t)
-            bound |= {self.term(x) for x in t if self.is_var(x)}
+            bound |= {self.term(x) for x in rdfio.atoms(t) if self.is_var(x)}
             if self.is_var(part.scope):          # GRAPH ?g binds ?g too
                 bound.add(self.term(part.scope))
             if any(p_[0] <= bound for p_ in pending):
@@ -355,7 +366,7 @@ class Emitter:
             parts = self.construct_groups(r)
         proj = set()
         for scope, ts in parts:
-            proj |= {self.term(x) for t in ts for x in t if self.is_var(x)}
+            proj |= {self.term(x) for t in ts for x in rdfio.atoms(t) if self.is_var(x)}
             if scope is not None and self.is_var(scope):
                 proj.add(self.term(scope))
         # a variable bound from outside is projected too: oxigraph substitutes only those; and
@@ -403,7 +414,7 @@ class Emitter:
         graph_var = [self.term(scope)] if scope is not None and self.is_var(scope) else []
         if len(triples) == 1:
             tmpl = self._wrap(scope, [self.triple_text(triples[0])], "  ")
-            proj = sorted({self.term(x) for x in triples[0] if self.is_var(x)} | set(graph_var))
+            proj = sorted({self.term(x) for x in rdfio.atoms(triples[0]) if self.is_var(x)} | set(graph_var))
             body = textwrap.indent("\n".join(lines), "  ")
             return (f"INSERT {{\n{tmpl}\n}}\nWHERE {{\n"
                     f"  {{ SELECT DISTINCT {' '.join(proj) or '*'}\n    WHERE {{\n{body}\n    }} }}\n"
@@ -412,7 +423,7 @@ class Emitter:
         n = len(triples)
         pick = []
         for pos, name in enumerate(("?__s", "?__p", "?__o")):
-            terms = [self.term(tr[pos]) for tr in triples]
+            terms = [self.expr_term(tr[pos]) for tr in triples]
             expr = terms[-1]
             for k in range(n - 2, -1, -1):
                 expr = f"IF(?__t = {k + 1}, {terms[k]}, {expr})"
@@ -441,7 +452,7 @@ class Emitter:
             for pos, name in enumerate(names):
                 expr = "?__unbound"
                 for k in range(len(triples) - 1, -1, -1):
-                    expr = f"IF(?__t = {first + k}, {self.term(triples[k][pos])}, {expr})"
+                    expr = f"IF(?__t = {first + k}, {self.expr_term(triples[k][pos])}, {expr})"
                 picks.append(f"    BIND({expr} AS {name})")
             spo = [" ".join(names) + " ."]
             templates.append(self._wrap(scope, spo, "  "))

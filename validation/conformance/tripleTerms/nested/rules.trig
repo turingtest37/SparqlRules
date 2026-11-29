@@ -1,0 +1,26 @@
+# tripleTerms/nested: variables two triple terms deep.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Hearsay a srul:Rule ;
+    skos:prefLabel "Whoever is said to say something says it" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Hearsay_L ;
+    srul:hasConstructPattern :Hearsay_R .
+:Hearsay_L a spat:SparqlPattern .
+:Hearsay_L { v:a ex:says <<( v:b ex:says <<( v:s ex:worksFor v:o )>> )>> . }
+:Hearsay_R a spat:SparqlPattern .
+:Hearsay_R { v:b ex:says <<( v:s ex:worksFor v:o )>> . }
+v:a a spat:SparqlVariable ; spat:variableText "?a" .
+v:b a spat:SparqlVariable ; spat:variableText "?b" .
+v:s a spat:SparqlVariable ; spat:variableText "?s" .
+v:o a spat:SparqlVariable ; spat:variableText "?o" .

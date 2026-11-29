@@ -83,10 +83,12 @@ pyoxigraph only for a file rdflib cannot parse, with triple terms held as `rdfio
     allows triple terms in VALUES).
   - The `sparql12` prologue then announces `VERSION "1.2"` (TGT-1.6).
   - Where R is unpivoted into one row per triple (EMIT-2.5, the several-triple INSERT, and EMIT-2.17), a
-    triple term is picked as an expression: `IF(?__t = 1, <<( ?a ex:p ?b )>>, …)`. SPARQL 1.2 allows a
-    triple term in an expression when its subject is an IRI or a variable (`ExprTripleTerm`), which is
-    always the case here: a constant blank node is refused (RB-6.65), and an RDF 1.2 triple term's
-    subject is never a literal.
+    triple term is picked as an expression, written with SPARQL 1.2's `TRIPLE` function, nested as the
+    term nests: `IF(?__t = 1, TRIPLE(?a, ex:p, TRIPLE(?b, ex:q, ?c)), …)`, the predicate `rdf:type` as an
+    IRI. Not as `<<( ?a ex:p ?b )>>`, which SPARQL 1.2 also allows in an expression (`ExprTripleTerm`):
+    Jena 5.6.0 evaluates that form as unbound inside a subquery that does not project its variables, as
+    the unpivot's does not (measured 2026-11-29 on a Fuseki 5.6.0 server; `TRIPLE` gives the right value
+    there, and both forms do on pyoxigraph 0.5.12).
 - **TT-1.8** [since vNEXT] **Run.** `Runner` handles a row whose values include triple terms. It
   instantiates R's templates into triples whose object is a triple term, and passes them to the backend.
   - An instantiated triple that is not legal RDF is skipped, as SPARQL skips it in a template
@@ -272,22 +274,20 @@ in `sparqlrules.toml`) and run on oxigraph, or on Fuseki once TT-1.8 is measured
 
 ## Implementation map
 
-TT-1.9, TT-1.12 and TT-1.13 are implemented; the rest is planned. Until TT-1.4 to TT-1.8 are, a pattern
-holding a triple term is refused by RB-6.124 under `sparql11` and, under `sparql12`, with
-`{label}: pattern {iri} holds a triple term, which this compiler does not compile yet`
-(`rulebase.RuleBase._refuse_triple_terms`).
-
 | ID | File | Symbol |
 |---|---|---|
-| TT-1.1 to 1.6 | `src/sparqlrules/rulebase.py` | pattern loading, `part_vars`, `_keys`, the checks of RB-2 and RB-3 |
-| TT-1.7 | `src/sparqlrules/emit.py`, `srl.py` | `term`, `triple_text` |
-| TT-1.8 | `src/sparqlrules/run.py`, `backends/` | template instantiation, `from_json` (Fuseki) |
-| TT-1.9, TT-1.12, TT-1.13 | `src/sparqlrules/rdfio.py` and every parse listed in TT-1.9 | `parse`, `TripleTerm`, `atoms` |
-| TT-1.10 | `src/sparqlrules/conformance.py` | `quads` |
+| TT-1.1, TT-1.2 | `src/sparqlrules/rulebase.py` | `_check`, `_refuse_triple_terms` (RB-6.124, after RB-6.65), `_load_for_each` |
+| TT-1.3 | `src/sparqlrules/rulebase.py` | `_load_enums` (RB-6.30) |
+| TT-1.4, TT-1.5 | `src/sparqlrules/rulebase.py`; `src/sparqlrules/validate.py` | `part_vars`, `_check`, the variable-namespace check, `_roles`, `_mint_candidates`, `items`; `empty_interface` |
+| TT-1.6 | `src/sparqlrules/rulebase.py` | `_keys` (unchanged: the outer predicate) |
+| TT-1.7 | `src/sparqlrules/rulebase.py`, `emit.py` | `term`, `uses_triple_terms`, `prologue`, `expr_term` (the unpivot), `_join_order`, `_selectivity` |
+| TT-1.8 | `src/sparqlrules/run.py`, `backends/oxigraph.py`, `backends/fuseki.py` | `_instantiate`, `well_formed`; `to_ox`, `from_ox`; `term_text`, `from_json` |
+| TT-1.9, TT-1.12, TT-1.13 | `src/sparqlrules/rdfio.py` and every parse listed in TT-1.9 | `parse`, `TripleTerm`, `atoms`, `inner_triples` |
+| TT-1.10 | `src/sparqlrules/conformance.py` | `quads` (unchanged: a triple term compares as a term) |
+| CONF-2.15 | `src/sparqlrules/conformance.py` | `_run_case` |
 
 ## Testing
 
-Planned:
 - conformance cases under `validation/conformance/tripleTerms/` (feature `tripleTerms`), with
   `expected.trig` worked out by hand in TriG 1.2, each refused under `sparql11` through its `[sparql11]`
   table (CONF-2.15):
@@ -298,10 +298,16 @@ Planned:
   - a literal variable inside a triple term;
   - a nested triple term;
   - refusals RB-6.124 (under `sparql11`) and RB-6.65 (reifier left out);
-- `tests/test_targets.py`: the `VERSION "1.2"` label (TGT-1.6), and the text of a triple term in each
-  place TT-1.7 lists;
-- the comparison of TT-1.10, in `tests/test_report.py` beside the other tests of `conformance`, with
-  triple terms that differ only inside.
+- `tests/test_triple_terms.py`:
+  - the `VERSION "1.2"` label (TGT-1.6), and the text of a triple term in each place TT-1.7 lists, the
+    unpivot's `TRIPLE(…)` included;
+  - the compiled updates of every `tripleTerms/*` result case run in the store (generic and jena);
+  - a rewrite deleting a triple that holds a triple term;
+  - the checks that walk inside triple terms (TT-1.4), the `spat:oneOf` refusals (TT-1.3), RB-6.124 in
+    each kind of pattern, `items` refusing;
+  - the empty-interface check, `well_formed`, dependencies (TT-1.6), Fuseki's `term_text` and
+    `from_json`, the history;
+  - the comparison of TT-1.10, with triple terms that differ only inside.
 - `tests/test_rdfio.py` (TT-1.12, TT-1.13):
   - a file rdflib reads gives the same terms, prefixes and blank-node structure as rdflib's own parser,
     an explicit `^^xsd:string` and an upper-case language tag included;
@@ -311,7 +317,8 @@ Planned:
   - a file neither parser reads raises rdflib's exception;
   - `TripleTerm` equality, hashing, `n3`, ordering and `atoms`;
   - rdflib's serializers write it, and the text reads back to the same quads.
-- the suite and every compiled text unchanged (as measured in the spike).
+- the suite and every compiled text unchanged (compared over every example and conformance rule set,
+  three dialects and both SPARQL targets, before and after each commit).
 
 ## Suspected bugs
 

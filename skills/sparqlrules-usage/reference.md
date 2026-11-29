@@ -119,8 +119,9 @@ reference = ["examples/billing/rules/billing-reference.ttl"]
 output_prefixes = ["rdf", "xsd", "bill"]
 listing = "examples/billing/golden/billing-compiled.rq"
 # target = "sparql12"   # unreleased (TGT-1): the language compiled to. sparql11 (default) is today's text;
-#                       # sparql12 is the same text after VERSION "1.2-basic", and runs on oxigraph and
-#                       # fuseki, not rdflib; srl is refused as "not implemented yet" for now
+#                       # sparql12 is the same text after VERSION "1.2-basic" ("1.2" when a pattern holds
+#                       # an RDF 1.2 triple term, which only sparql12 accepts, TT-1), and runs on oxigraph
+#                       # and fuseki, not rdflib; srl is refused as "not implemented yet" for now
 
 [[ruleset.negative]]
 label = "a filter with a prefixed name"

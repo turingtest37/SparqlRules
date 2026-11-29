@@ -1,0 +1,9 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:alice a ex:Person ; ex:name "Alice" .
+d:bob   a ex:Person ; ex:name "Bob" .
+d:rex   a ex:Dog ; ex:name "Rex" .
+d:_Claim_Alice rdf:reifies <<( d:alice a ex:Person )>> ; ex:source ex:census .
+d:_Claim_Bob   rdf:reifies <<( d:bob a ex:Person )>> ; ex:source ex:census .

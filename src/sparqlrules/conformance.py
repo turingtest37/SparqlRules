@@ -43,7 +43,7 @@ FEATURES = {"assert", "rewrite", "bindText", "bindExpression", "filterText", "fi
             "aggregation", "mint/iriTemplate", "mint/isMintedBy", "mint/read", "mint/graph", "nac", "inGraph", "forEach",
             "ToFixpoint", "ruleSet/sequence", "refuse", "order/derived", "check/sequence-dependencies",
             "check/variable-namespace", "oneOf", "requiresDatatype", "construct", "archive", "history",
-            "multiConstruct", "patternId"}
+            "multiConstruct", "patternId", "tripleTerms"}
 FEATURES |= {"fn/" + str(f).split("_Function_")[-1] for f in ARITY}
 FEATURES |= {"agg/" + str(f).split("_Aggregate_")[-1] for f in AGGREGATES}
 SUPPORTED = frozenset(FEATURES)      # what the sparqlrules compiler declares: all of them
@@ -115,6 +115,8 @@ def _run_case(d: Path, backend: str, dialect: str, supported, target: str = "spa
     if target == "sparql12" and backend == "rdflib":    # CONF-3.17, TGT-1.9
         return "SKIP", "the rdflib backend reads SPARQL 1.1 only", None, None, None
     known = case.get("known_failures", {}).get(backend)
+    if target == "sparql11" and "sparql11" in case:     # CONF-2.15: SPARQL 1.1 cannot express it
+        case = {**case, "expect_error": case["sparql11"]["expect_error"]}
     # run_time: the run's time, which names an archive's copy, so expected.trig can name it
     now = datetime.fromisoformat(case["run_time"].replace("Z", "+00:00")) if "run_time" in case else None
     if "history" in case and now is None:

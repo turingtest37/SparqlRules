@@ -1,0 +1,5 @@
+description = """A construct pattern writes a triple term, with a literal variable as its object: each person says their own name."""
+features = ["assert", "tripleTerms"]
+
+[sparql11]
+expect_error = "which SPARQL 1.1 cannot express; use target sparql12 or srl"

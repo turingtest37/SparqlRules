@@ -1,0 +1,5 @@
+description = """A match pattern reads a reifier and the triple term it reifies: a claim is asserted when its source is HR."""
+features = ["assert", "tripleTerms"]
+
+[sparql11]
+expect_error = "which SPARQL 1.1 cannot express; use target sparql12 or srl"

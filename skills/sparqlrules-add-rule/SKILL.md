@@ -100,6 +100,8 @@ Each message is quoted as the compiler prints it.
 | `… so the rule could never match` (pattern identifier) | a string that is not P's identifier, or one variable given two different identifiers | use a variable, or the identifier itself; one variable per identifier |
 | `negatives FAIL compiler refuses <label>` with a compile error in the message | the rule base itself doesn't compile, so the negative copy fails for the wrong reason | fix the compile error first; the negatives pass again |
 | `golden … regenerate: sparqlrules golden --write` | expected after any rule change | `$SR golden --write` |
+| `pattern <P> holds a triple term, which SPARQL 1.1 cannot express; use target sparql12 or srl` | an RDF 1.2 triple term (`<<( s p o )>>`, or `<< s p o ~ v:r >>`) under the default target | set `target = "sparql12"` for the ruleset (unreleased, `feature/sparql12-targets`), and run on oxigraph or fuseki |
+| `pattern <P> contains a blank node; declare a variable`, for `<< s p o >> ex:q …` | TriG's `<< s p o >>` with no reifier makes the reifier a blank node | name it: `<< s p o ~ v:r >>`, with `v:r` a declared variable, or write `v:r rdf:reifies <<( s p o )>>` |
 
 ## Gotchas
 
@@ -113,3 +115,9 @@ Each message is quoted as the compiler prints it.
   the full IRI.
 - **Construct mode clears its graph each run**, before its first writer, and needs a constant
   graph. To write one graph per item (minted), use Assert.
+- **Triple terms** (RDF 1.2, `target = "sparql12"` only): a variable inside `<<( … )>>` is one of the
+  pattern's variables like any other, at any depth, so L binds it and R may use it. A triple term is a
+  term, not a triple of the graph: a rule writing `?s ex:said <<( ?a ex:worksFor ?b )>>` writes `ex:said`,
+  and does not feed a rule that reads `ex:worksFor`. In a rule file that holds a triple term, write a
+  string constant as plain `"x"` and a language tag in lowercase: such a file is read by pyoxigraph,
+  which reads `"x"^^xsd:string` as `"x"` and `@EN` as `@en` (TT-1.12).

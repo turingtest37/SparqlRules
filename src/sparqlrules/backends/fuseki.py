@@ -44,6 +44,7 @@ from rdflib.namespace import XSD
 
 from .base import ALL, Backend, StoreError
 from .. import rdfio
+from ..rdfio import TripleTerm
 
 ENV = "SPARQLRULES_FUSEKI"              # the dataset backend = "fuseki" means
 TEST_ENV = "SPARQLRULES_FUSEKI_TEST"    # a scratch dataset the tests and the conformance suite empty
@@ -79,6 +80,8 @@ def term_text(t) -> str:
         return f'"{body}"'
     if isinstance(t, BNode):
         return f"_:{t}"
+    if isinstance(t, TripleTerm):           # TT-1.8, BE-3.5
+        return f"<<( {term_text(t.s)} {term_text(t.p)} {term_text(t.o)} )>>"
     raise TypeError(f"not an RDF term: {t!r}")
 
 
@@ -97,6 +100,9 @@ def from_json(v: dict):
         if dt in (None, str(XSD.string)):
             return Literal(v["value"], normalize=False)
         return Literal(v["value"], datatype=URIRef(dt), normalize=False)
+    if kind == "triple":                    # SPARQL 1.2 JSON results (BE-3.16), TT-1.8
+        t = v["value"]
+        return TripleTerm(from_json(t["subject"]), from_json(t["predicate"]), from_json(t["object"]))
     raise FusekiError(f"Fuseki returned a {kind!r} term, which the rules cannot use")
 
 

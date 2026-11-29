@@ -111,4 +111,7 @@ def empty_interface(ds: Dataset, vocab) -> list:
     copy = Dataset(default_union=True)
     for q in ds.quads():
         copy.add(q)
+        # TT-1.4: the query cannot look inside a triple term, so its own triples join its pattern
+        for inner in list(rdfio.inner_triples(q[:3]))[1:]:
+            copy.add((*inner, q[3]))
     return sorted(str(row[0]) for row in copy.query(query))

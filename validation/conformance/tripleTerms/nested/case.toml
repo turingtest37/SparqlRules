@@ -1,0 +1,5 @@
+description = """Triple terms nest: a match reads one inside another, and R writes the inner one."""
+features = ["assert", "tripleTerms"]
+
+[sparql11]
+expect_error = "which SPARQL 1.1 cannot express; use target sparql12 or srl"

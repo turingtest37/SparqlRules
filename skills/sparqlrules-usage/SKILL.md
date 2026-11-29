@@ -5,7 +5,7 @@ description: Use the sparqlrules compiler and the srul: rule vocabulary - run `s
 
 > Valid for sparqlrules after the move to `srul:`/`spat:` (unreleased, 2026-11-19), including the
 > history (RUN-4) and the unreleased `target` setting (`feature/sparql12-targets`, TGT-1; `sparql11` and
-> `sparql12` so far). The source is
+> `sparql12` so far, `sparql12` with RDF 1.2 triple terms in patterns, TT-1). The source is
 > `SparqlRules/skills/sparqlrules-usage/`; `~/.claude/skills/sparqlrules-usage` is a symlink to it. Update it
 > in the same commit as any interface change it describes (rule R-11). The exact behaviour is specified in
 > `SparqlRules/specs/` (index: `specs/README.md`).

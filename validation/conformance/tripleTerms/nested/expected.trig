@@ -1,0 +1,7 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:ann ex:says <<( d:bob ex:says <<( d:cy ex:worksFor d:acme )>> )>> .
+d:ann ex:says <<( d:dee ex:worksFor d:acme )>> .
+d:bob ex:says <<( d:cy ex:worksFor d:acme )>> .

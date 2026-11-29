@@ -1,0 +1,29 @@
+# tripleTerms/nac: a negative condition on a statement, written as a triple term.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Assert a srul:Rule ;
+    skos:prefLabel "Assert a claim nobody denies" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Assert_L ;
+    srul:hasNegativeCondition :Assert_N ;
+    srul:hasConstructPattern :Assert_R .
+:Assert_L a spat:SparqlPattern .
+:Assert_L { v:r rdf:reifies <<( v:who ex:worksFor v:org )>> . }
+:Assert_N a spat:SparqlPattern .
+:Assert_N { v:x ex:denies <<( v:who ex:worksFor v:org )>> . }
+:Assert_R a spat:SparqlPattern .
+:Assert_R { v:who ex:worksFor v:org . }
+v:r a spat:SparqlVariable ; spat:variableText "?r" .
+v:who a spat:SparqlVariable ; spat:variableText "?who" .
+v:org a spat:SparqlVariable ; spat:variableText "?org" .
+v:x a spat:SparqlVariable ; spat:variableText "?x" .

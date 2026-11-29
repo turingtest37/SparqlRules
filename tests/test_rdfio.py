@@ -204,5 +204,5 @@ def test_a_rule_file_with_a_triple_term_loads_and_is_refused_under_sparql11(tmp_
     with pytest.raises(RuleError, match=r"Trust: pattern https://example.org/rules/L holds a triple term, "
                                         r"which SPARQL 1\.1 cannot express; use target sparql12 or srl"):
         RuleBase([f])
-    with pytest.raises(RuleError, match="holds a triple term, which this compiler does not compile yet"):
-        RuleBase([f], target="sparql12")
+    text = RuleBase([f], target="sparql12").listing()          # TT-1.7, TGT-1.6
+    assert 'VERSION "1.2"' in text and "?r rdf:reifies <<( ?who <https://example.org/worksFor> ?org )>> ." in text

@@ -60,6 +60,12 @@ Fuseki 5.6.0 runs, **not** a Fuseki server; the server is measured below the tab
   `{"type": "triple", "value": {"subject": {…}, "predicate": {…}, "object": {…}}}` (components in the
   usual JSON term form); in XML results `<triple><subject>…</subject>…</triple>`; in the graph store's
   N-Quads `<<( s p o )>>`, which rdflib 7.6.0 cannot parse.
+- **a `<<( ?a … )>>` expression in a subquery that does not project `?a` evaluates as unbound**
+  (measured 2026-11-29): `SELECT ?o WHERE { { SELECT ?o WHERE { ?a a :C . BIND(<<( ?a a :C )>> AS ?o) } } }`
+  gives one row with `?o` unbound, and an INSERT over such a subquery (the unpivot of EMIT-2.5) inserts
+  nothing for it. The same with `TRIPLE(?a, rdf:type, :C)`, or with `?a` projected, gives the triple
+  term. pyoxigraph 0.5.12 gives it in every form. So the compiler writes a triple term in an expression
+  as `TRIPLE(…)` (TT-1.7).
 
 So a rule file with a triple term cannot be loaded by `RuleBase` today (it parses with rdflib), nor
 validated by pyshacl, nor compared by `conformance.quads` (TT-1).

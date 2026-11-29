@@ -1,0 +1,24 @@
+# tripleTerms/refuse-blank-reifier: << s p o >> with no reifier is a blank node (RB-6.65), under every target.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Trust a srul:Rule ;
+    skos:prefLabel "Assert a claim whose source is HR" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Trust_L ;
+    srul:hasConstructPattern :Trust_R .
+:Trust_L a spat:SparqlPattern .
+:Trust_L { << v:who ex:worksFor v:org >> ex:source ex:hr . }
+:Trust_R a spat:SparqlPattern .
+:Trust_R { v:who ex:worksFor v:org . }
+v:who a spat:SparqlVariable ; spat:variableText "?who" .
+v:org a spat:SparqlVariable ; spat:variableText "?org" .

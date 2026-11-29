@@ -1,0 +1,3 @@
+description = """A reifier left out of TriG's << s p o >> is a blank node, which a pattern may not hold: name it, as ~ v:r."""
+features = ["assert", "tripleTerms"]
+expect_error = "contains a blank node; declare a variable"
