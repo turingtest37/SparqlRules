@@ -38,8 +38,14 @@ compiled with a comment), TGT-1.6 (`"1.2-basic"` / `"1.2"`), TGT-1.2 (`srl` take
 Decided by the developer, 2026-11-29 (Q-15): TT-1.9 (rdflib first, pyoxigraph fallback) and the widened
 `spat:` wording.
 
-Open for the developer (R-19):
-- F-33: refuse, or announce `VERSION "1.2"` for, a triple-term item under `sparql11`.
+Done at the developer's request, 2026-11-29 (Q-16): F-33 fixed (a text writing a triple-term item
+announces `VERSION "1.2"`, under `sparql11` too); predicate-variable narrowing no longer sends a triple
+term to rdflib (TT-1.6); three worked examples, `examples/triple-terms/`, and a guide,
+`documentation/triple-terms.md`. pytest 876 passed, 9 skipped; with Fuseki 5.6.0 (mem) 1342 passed;
+conformance 143 PASS on oxigraph (both targets) and rdflib; verify.py passes; the examples give the
+hand-worked results on oxigraph and Fuseki.
+
+Next: Phase 4 (SPARQL-RL), when the developer says so.
 
 Verified facts (2026-11-13; also in the sparql-engines skill):
 - pyoxigraph 0.5.12 parses TriG 1.2 and runs `VERSION`, the 1.2 built-ins and triple-term patterns and
