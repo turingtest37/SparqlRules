@@ -8,7 +8,9 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
   ontology rename; the branch's own copy of the rename dropped out), then onto `a511147`
   (SparqlRuleDefinitions, Q-11; the old tip is `backup/sparql12-targets-before-rule-rename`), then onto the
   history rewritten for publication (Q-12) and the hash cleanup (old tip `backup/sparql12-targets-before-hash-cleanup`;
-  hashes here are those of the rewritten history). Before the rebase its requirements
+  hashes here are those of the rewritten history), then onto `develop` `eaa2124` (F-32, Q-14; old tip
+  `backup/sparql12-targets-before-f32-rebase`): pytest 808 passed, 9 skipped; conformance 137 PASS under
+  `sparql11` and `sparql12` on oxigraph, rdflib 137 PASS (`sparql11`); verify.py passes. Before the rebase its requirements
   that clashed with develop's were renumbered in every commit: RB-1.21 → RB-1.23, EMIT-2.16 → EMIT-2.18,
   RB-6.110 to 6.125 → RB-6.120 to 6.135. The old branch is `backup/sparql12-targets-before-develop-rebase`.
   Checked after the rebase, with SparqlPatterns `develop` `2bb8722`: pytest 798 passed, 9 skipped; with
@@ -25,7 +27,7 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 | 0 | Reference docs (R-12) and requirements (R-1, R-2): TGT-1, TT-1, SRL-1, amendments, Q-7 | done (this commit): no code changed |
 | 1 | The target setting, `sparql11` byte-identical (TGT-1.1 to 1.5, APP-3.18, CLI-1.25/1.26, CONF-3.16) | done (this commit): pytest 495 passed, 8 skipped; conformance 109 PASS on oxigraph and rdflib; verify.py ALL CHECKS PASSED; every text of every example, conformance case and lab-safety, in all three dialects, identical to the previous commit's. `sparql12` and `srl` are refused as not implemented yet (TGT-1, Implementation map) |
 | 2 | `sparql12` without triple terms: `VERSION`, runner pairing, suite under `sparql12` (TGT-1.6 to 1.9, CONF-3.17); measure the Fuseki 5.6.0 server first | done: the server measured (BE-3.16, an in-memory Fuseki 5.6.0 on port 3040); pytest 655 passed, 9 skipped, and with Fuseki 1018 passed; conformance under `sparql12` 109 PASS on oxigraph, on Fuseki generic and on Fuseki jena, rdflib SKIP; `sparql11` output identical to Phase 1's; verify.py ALL CHECKS PASSED. Found and specified: `RuleBase.items` ran the item query through rdflib (RB-4.20 changed) |
-| 3 | Triple terms (TT-1): **spike, then the developer decides TT-1.9** (how TriG 1.2 is loaded); SparqlPatterns branch | not started |
+| 3 | Triple terms (TT-1): **spike, then the developer decides TT-1.9** (how TriG 1.2 is loaded); SparqlPatterns branch | spike done 2026-11-29, results in TT-1.9: no rdflib reads RDF 1.2; a pyoxigraph loader of our own keeps every test and every compiled text identical. Waiting for the developer's choice |
 | 4 | `srl`: `_plan` into typed elements (SPARQL unchanged), `srl.py`, the order check, refusals, `[srl]` in every case, hand-written `expected.srl` (SRL-1, CONF-2.14, CONF-3.18) | not started |
 | 5 | Skills (R-11), the sparql-engines skill, reviewer (R-10) | not started |
 

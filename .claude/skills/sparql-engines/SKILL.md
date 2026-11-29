@@ -62,7 +62,29 @@ Fuseki 5.6.0 runs, **not** a Fuseki server; the server is measured below the tab
   N-Quads `<<( s p o )>>`, which rdflib 7.6.0 cannot parse.
 
 So a rule file with a triple term cannot be loaded by `RuleBase` today (it parses with rdflib), nor
-validated by pyshacl, nor compared by `conformance.quads` (TT-1). The SPARQL 1.2 labels
+validated by pyshacl, nor compared by `conformance.quads` (TT-1).
+
+**Reading RDF 1.2 into rdflib** (measured 2026-11-29, the TT-1.9 spike; rdflib 7.6.0, pyshacl 0.40.1,
+pyoxigraph 0.5.12, oxrdflib 0.5.0):
+- No rdflib release reads it: 7.6.0 is the newest on PyPI, pre-releases included. RDF 1.2 is on the plan
+  for rdflib 8.0.0, which has no release or date.
+- `pyoxigraph.parse(path=…, format=RdfFormat.TRIG)` returns an iterator whose `.prefixes`, read after
+  the quads, holds the file's prefixes in file order. A triple term comes back as `ox.Triple`, with
+  `.subject`, `.predicate` and `.object`.
+- oxrdflib 0.5.0's `ox-trig` parser fills an rdflib Dataset, but:
+  - a triple term becomes a plain Python `tuple`, which is not an rdflib `Node`;
+  - no prefix is bound;
+  - a plain string becomes `Literal(..., datatype=xsd:string)`, which rdflib's SPARQL engine does not
+    match against a plain `"x"` (the table above).
+- rdflib's `Graph.add` only asserts `isinstance(o, Node)`. A `class TripleTerm(Node, tuple)` with an `n3()`
+  that writes `<<( s p o )>>` therefore goes in, and the following accept it:
+  - rdflib's TriG, N-Quads and N-Triples serializers, whose output pyoxigraph reads back to the same
+    quads;
+  - rdflib's SPARQL engine, which matches and returns it;
+  - pyshacl, which validates a graph holding one.
+- rdflib's TriG parser binds the parsed prefixes after the parse (`graph.bind(prefix, ns)`, file order)
+  and labels blank nodes `n<uuid>b<n>`, fresh per parse. A pyoxigraph loader doing the same leaves every
+  test and every compiled text unchanged (TT-1.9). The SPARQL 1.2 labels
 (`w3c-sparql12-query.html` §4.4): `"1.2"`; `"1.2-basic"`, which is 1.2 without triple terms; and `"1.1"`,
 which the spec discourages in a `VERSION` because it needlessly breaks 1.1 parsers.
 

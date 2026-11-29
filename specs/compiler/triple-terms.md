@@ -98,6 +98,57 @@ files, cannot parse TriG 1.2. Everything else in this file is decided.
   The developer chooses from the measured answers. This requirement is then replaced by the chosen
   design, with a `[changed …]` tag. Until then, a rule file with a triple term is refused by RB-6.3
   (`not valid TriG`), as it is today.
+
+  **Spike results (2026-11-29; rdflib 7.6.0, pyshacl 0.40.1, pyoxigraph 0.5.12, oxrdflib 0.5.0, in a
+  scratch virtualenv; nothing in `src/` changed).**
+  - (a) **No released rdflib reads RDF 1.2.** 7.6.0 is the newest release on PyPI, pre-releases included;
+    its TriG parser still fails with `BadSyntax` on `<<(`. RDF 1.2 is on the plan for an rdflib 8.0.0,
+    announced on the rdflib-dev list in September 2024, with no release or date. No rdflib plugin on PyPI
+    adds it, except oxrdflib (below).
+  - **oxrdflib 0.5.0** (rdflib parsers backed by pyoxigraph) parses TriG 1.2. It puts a triple term into
+    the rdflib graph as a plain Python tuple, not an rdflib node. Run with every parse of the test suite
+    routed through it, 18 tests fail:
+    - it does not bind the file's prefixes, so the compiled text writes full IRIs and its PREFIX lines change;
+    - it gives a plain string an explicit `xsd:string`, which rdflib's query engine then does not match
+      against plain strings (the rdflib row of the sparql-engines skill), so 10 conformance cases fail
+      on the rdflib backend.
+  - (b) **A loader of our own on pyoxigraph** (about 80 lines, prototyped):
+    - it reads with `pyoxigraph.parse` and converts each term to rdflib's;
+    - it binds the file's prefixes after the parse, in file order, as rdflib's TriG parser does;
+    - it writes a plain string as a plain literal, and gives each parse fresh blank-node labels;
+    - it represents a triple term as `TripleTerm`, a subclass of `rdflib.term.Node` and `tuple`, whose
+      `n3()` writes `<<( s p o )>>`.
+
+    Measured with every TriG, Turtle, N-Triples and N-Quads parse of the suite routed through it
+    (1,612 parses):
+    - pytest gives 808 passed, 9 skipped, the same as rdflib;
+    - the listing and every rule's `compile` and `select` text are byte-identical to rdflib loading, for
+      every example and conformance rule set under the three dialects and both `sparql11` and
+      `sparql12` (570 rule bases, 324 refusals with the same message);
+    - the 356 example and conformance files load in 0.17 s, against 0.26 s for rdflib's parser.
+
+    With triple terms, on a reifier rule and data written in TriG 1.2:
+    - rdflib's TriG, N-Quads and N-Triples serializers write `TripleTerm`s as `<<( … )>>`, and the output
+      reads back with pyoxigraph to the same quads;
+    - rdflib's SPARQL engine matches and returns them;
+    - pyshacl 0.40.1 validates a graph holding one and reports it conforms. Rule validation only ever
+      gives pyshacl the default graph, where the rule descriptions are (VAL-5), and triple terms sit in
+      pattern graphs.
+    - `RuleBase` refuses the rule: the variables inside the triple term are not collected
+      ("the construct pattern reads ?org, which nothing binds"). This is TT-1.4, to implement.
+    - `queries/empty_interface.rq` flags the rule as sharing nothing between L and R. It is a SPARQL
+      query, which cannot see inside a triple term, so it needs the same change (TT-1.4).
+    - The oxigraph backend's `to_ox` and `from_ox` need a case for `ox.Triple` (TT-1.8).
+  - **The choice** (R-19), as measured:
+    1. the loader of our own, for every parse: rule files, data, conformance files, test helpers, and
+       the Fuseki and oxigraph result dumps. It adds no new dependency (pyoxigraph is already one), and
+       rdflib stays the graph model.
+    2. the same loader, only where a triple term can appear. This means two parsers, which could give
+       different results for the same file.
+    3. oxrdflib. This is a new dependency, and it would still need wrapping to restore prefixes,
+       plain strings and a node type.
+    4. wait for an rdflib release that reads RDF 1.2. Phase 3 stops here, and RB-6.3 keeps refusing
+       triple terms.
 - **TT-1.10** [since vNEXT] **Comparison.** The conformance comparison (CONF-3.3) compares a triple term
   structurally. Two triple terms are equal when their subjects, predicates and objects are equal under
   CONF-3.3's rules, applied recursively, with one exception: **no** numeric tolerance inside a triple
