@@ -27,6 +27,9 @@ run_time = "2026-10-24T22:15:30Z"     # the run's time, for a case with an archi
 [history]                             # run with a history under this base (needs run_time)
 base = "urn:example:history:"
 
+[sparql11]                            # rules SPARQL 1.1 cannot express (a triple term):
+expect_error = "SPARQL 1.1 cannot"    # under target sparql11, this refusal instead
+
 [known_failures]                      # an engine known to get it wrong, and why
 oxigraph = "pyoxigraph 0.5.11: 0.0 * 0.044 raises an error"
 ```
@@ -60,6 +63,7 @@ cannot hide one.
 | `assert`, `rewrite` | `srul:rewriteMode` |
 | `construct` | `srul:_RewriteMode_construct`: R's own graph, cleared and refilled each run |
 | `multiConstruct` | several `srul:hasConstructPattern`: one R, their union, each pattern written into its own `srul:inGraph` |
+| `tripleTerms` | RDF 1.2 triple terms (`<<( s p o )>>`) in patterns, rules and data in TriG 1.2; run under `sparql12`, refused under `sparql11` |
 | `patternId` | a pattern's `gist:idText`, read in a match pattern with `<pattern> gist:idText "?x"^^spat:var` and answered from the rule base |
 | `bindText` | `srul:Binding` with `srul:bindText` |
 | `bindExpression`, `fn/<name>` | `srul:bindExpression` trees; one `fn/` per `srul:Function` used |

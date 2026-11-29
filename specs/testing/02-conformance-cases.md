@@ -36,6 +36,7 @@ it; the `sparqlrules` compiler runs it on every backend.
   | `run_time` | string, ISO 8601 with `Z` or offset | no | passed as `Runner.run(now=...)`; names an archive's copy (`"Z"` is replaced by `"+00:00"` before `datetime.fromisoformat`) |
   | `[history]` | table with `base` (string) | no | [since vNEXT] the case runs with `History(base, clock=<the run_time>)` (CONF-2.13); `run_time` is then required |
   | `[known_failures]` | table: backend name → reason string | no | the case is known to fail on that backend (CONF-3.8) |
+  | `[sparql11]` | table with `expect_error` (string) | no | [since vNEXT] under the `sparql11` target the case expects that refusal instead (CONF-2.15) |
 
   Any other key is ignored without a message (see CONF-2.B1).
 - **CONF-2.4** `[since v0.1.0]` `[known_failures]` keys are backend names exactly as passed to
@@ -88,6 +89,11 @@ it; the `sparqlrules` compiler runs it on every backend.
   A case with `expect_error` needs no `[srl]` table: under every target it must be refused with that
   error, which RB-1 to RB-6 raise before the SPARQL-RL checks (TGT-1.11). The cases are given their
   tables when the `srl` target is implemented.
+- **CONF-2.15** `[since vNEXT]` **`[sparql11]`** (Q-7, TT-1). A case whose rules SPARQL 1.1 cannot
+  express (a triple term, TT-1.2) has a table `[sparql11]` with `expect_error`. Run under `sparql11`, the
+  case expects that refusal, as if `expect_error` were the case's own; under every other target it is
+  run as the rest of `case.toml` says. A case with a top-level `expect_error` has no `[sparql11]` table.
+  Every `tripleTerms/*` case that expects a result has one, with RB-6.124's text.
 - **CONF-2.12** `[since v0.1.0]` [changed vNEXT: 104 cases at `<feature>/<case>/`, with the eleven `history/*` cases, `assert/copy-graph`, `nac/nac-only-resource-variable` and `rewrite/non-canonical-literals`] Layout as it is: 90 cases sit at `<feature>/<case>/`; 5 sit at
   the feature folder itself (`aggregation`, `filterExpression`, `filterText`, `nac`, `rewrite`),
   and three of those also contain nested cases (`aggregation/ungrouped`,

@@ -307,7 +307,7 @@ Conformance cases live in `validation/conformance/<case>` and are run by
 | RB-6.4 | `tests/test_compile.py::test_unknown_dialect_is_refused` |
 | RB-6.120, 6.121 | `tests/test_targets.py::test_an_unknown_target_is_refused`, `::test_srl_takes_only_the_generic_dialect` |
 | RB-6.123 | planned: `tests/test_targets.py` (TGT-1 Testing) |
-| RB-6.124 | `tests/test_rdfio.py::test_a_rule_file_with_a_triple_term_loads_and_is_refused_under_sparql11`; planned: conformance `triple-terms/refuse-sparql11` (TT-1 Testing) |
+| RB-6.124 | `tests/test_rdfio.py::test_a_rule_file_with_a_triple_term_loads_and_is_refused_under_sparql11`; the `[sparql11]` table of every `tripleTerms/*` result case (CONF-2.15) |
 | RB-6.122, 6.125–6.135 | planned: `tests/test_srl.py` and the `[srl] refuses` expectations of the conformance cases (SRL-1 Testing, CONF-3.18) |
 | RB-6.6 | `archive/refuse-undeclared-order` |
 | RB-6.10 | `archive/refuse-template` |

@@ -78,7 +78,7 @@ Rows for work specified and not yet implemented: each says what its reference wi
 | target setting, refusals, CLI (TGT-1, RB-6.120 to 6.124, APP-3.18, CLI-1.25 to 1.27) | `tests/test_targets.py`: TGT-1.1 to 1.9, RB-6.120, 6.121, APP-3.18, CLI-1.25, 1.26, EMIT-2.18 done (Phases 1, 2); the rest planned | A |
 | `sparql11` text unchanged by targets (TGT-1.5) | default vs explicit `sparql11` in `test_targets.py` (done); a before/after diff of every text at each phase | A (no golden files here) |
 | `sparql12` results (TGT-1.8) | the whole conformance suite under `sparql12` on oxigraph, and Fuseki when set (done) | H |
-| triple terms (TT-1) | `validation/conformance/triple-terms/*` once TT-1.9 is decided | H |
+| triple terms (TT-1) | `validation/conformance/tripleTerms/*`, `tests/test_rdfio.py`, `tests/test_triple_terms.py` | H |
 | SPARQL-RL **text** (SRL-1.3 to 1.9) | `[srl] expected` files written by hand, compared normalized (CONF-3.18) | H (text only) |
 | SPARQL-RL refusals and the order check (SRL-1.10 to 1.12, RB-6.122 to 6.135) | `tests/test_srl.py`; `[srl] refuses` in the cases | A / H |
 | **missing reference:** SPARQL-RL **meaning** (SRL-1.2): that an engine accepts the text and computes the default graph `sparqlrules` computes | none: no SPARQL-RL engine exists to run it (2026-11-13). Becomes H when an engine is a backend (SRL-1.14) | — |

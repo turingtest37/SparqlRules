@@ -288,8 +288,9 @@ holding a triple term is refused by RB-6.124 under `sparql11` and, under `sparql
 ## Testing
 
 Planned:
-- conformance cases under `validation/conformance/triple-terms/`, with `expected.trig` worked out by hand
-  in TriG 1.2:
+- conformance cases under `validation/conformance/tripleTerms/` (feature `tripleTerms`), with
+  `expected.trig` worked out by hand in TriG 1.2, each refused under `sparql11` through its `[sparql11]`
+  table (CONF-2.15):
   - match a reifier and its triple term;
   - write a triple term;
   - a negative condition on a reified statement;
