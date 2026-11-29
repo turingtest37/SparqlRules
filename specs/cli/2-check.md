@@ -23,9 +23,11 @@ vocabularies and pins are LOC-4.
   LOC-4) before the first ruleset; a `VocabError` ends the command with exit 2.
 - **CLI-2.4** [since v0.1.0] Rulesets are checked in manifest order. For each, whatever the
   selected stages: print the header section; compute the vocabulary graph and import closure
-  (VAL-5.4, VAL-5.6) -- this runs even when `imports` is not selected, and an unresolved import or
-  an unparsable rule file aborts the whole command with a traceback (exit 1); load the rules as a
-  dataset; load the shapes graph. Then the selected stages run in the order of CLI-2.1.
+  (VAL-5.4, VAL-5.6) -- this runs even when `imports` is not selected, collecting the imports that
+  do not resolve instead of stopping (CLI-2.23); load the rules as a dataset; load the shapes graph.
+  Then the selected stages run in the order of CLI-2.1. A rule file that is not valid TriG fails
+  that ruleset only (CLI-2.22). [changed vNEXT: an unresolved import or an unparsable rule file
+  aborted the whole command with a traceback (exit 1), F-20]
 - **CLI-2.5** [since v0.1.0] After all rulesets: the `extra` stage (if selected and the manifest
   has `[[check]]` entries), then the vocabulary-versions section (always), then the summary line.
 - **CLI-2.6** [since v0.1.0] The result is `True` (exit 0) when every `check` line passed, else
@@ -51,20 +53,27 @@ vocabularies and pins are LOC-4.
   `<triples> triples from <absolute file path>`; then one note per distinct
   (imported IRI, file) substitution, sorted:
   `<imported IRI> read as <file name>, the gist core version sparqlrules.toml names` (LOC-4.12).
-  A missing import is not a FAIL line but a crash (CLI-2.4).
+  Then one failing check per import that does not resolve (CLI-2.23), in the order the walk met
+  them, label `<imported IRI>`, detail
+  `does not resolve to a local file (imported by <importing ontology IRI>)`, followed, when one of
+  the IRIs the located vocabularies provide (`vocab.files`) is a close match
+  (`difflib.get_close_matches`, cutoff 0.9), by `; the vocabularies have <that IRI>`.
+  [changed vNEXT: a missing import was not a FAIL line but a crash, F-20]
 
 ### Stage `terms`
 
 - **CLI-2.10** [since v0.1.0] Section `terms`. For each prefix in the order `srul`, `spat`,
   `gist` (VAL-5.1): one check, label `<prefix>: <n> terms used, all declared`, failing when any used
   term in that namespace is undeclared (VAL-5.8, VAL-5.9); detail
-  `undeclared: <local names joined by ", ">`.
+  `undeclared: <local names joined by ", ">`. With an import that does not resolve, each of the
+  three checks fails instead with the detail of CLI-2.23 [changed vNEXT].
 
 ### Stage `shacl`
 
 - **CLI-2.11** [since v0.1.0] Section `shacl`. One check, label
   `the rules conform to SparqlPatternsShapes and SparqlRulesShapes`, from VAL-5.11 on the rules'
-  default graph; on failure the detail is a newline followed by pySHACL's text report.
+  default graph; on failure the detail is a newline followed by pySHACL's text report. With an
+  import that does not resolve, the check fails instead with the detail of CLI-2.23 [changed vNEXT].
 
 ### Stage `interface`
 
@@ -127,6 +136,8 @@ vocabularies and pins are LOC-4.
   - `terms`: undeclared terms (VAL-5.9) of all terms used by the copies; passes when there is at
     least one and (no `expect`, or some undeclared IRI ends with `expect`). Check
     `term check refuses <label>`, detail the undeclared IRIs joined by `, ` (shown on PASS too).
+  - With an import of the original rules that does not resolve, a `shacl` or `terms` case fails
+    instead, with its usual label and the detail of CLI-2.23 [changed vNEXT].
   - anything else: failing check `<label>: unknown stage '<stage>'`.
 
 ### Portability notes
@@ -160,6 +171,23 @@ vocabularies and pins are LOC-4.
 
 - **CLI-2.21** [since v0.1.0] `--write` affects only the golden stage (CLI-2.15); it is ignored when
   that stage is not selected.
+
+### Rules that cannot be read
+
+- **CLI-2.22** [since vNEXT] When a rule file of a ruleset is not valid TriG, right after the header:
+  one failing check, label `the rule files are valid TriG`, detail `<path>: not valid TriG: <error>`
+  (the text the compiler refuses with, RB-6.3); then the note
+  `the other stages need the rules: not run`. No stage of that ruleset runs; the next ruleset is
+  checked as usual. (F-20)
+- **CLI-2.23** [since vNEXT] The import closure is computed with `validate.vocabulary(paths, vocab,
+  missing=[])` (VAL-5.5, VAL-5.6), so an import that does not resolve is recorded and the walk goes
+  on. When any is recorded, the vocabulary graph lacks what it would have brought in, so the stages
+  that read that graph do not run on it: `terms` (CLI-2.10), `shacl` (CLI-2.11) and the `shacl` and
+  `terms` negative cases (CLI-2.16) each fail with the detail
+  `not checked: an owl:imports does not resolve (see imports)`. `interface`, `compile`, `golden`,
+  the `compile` negative cases and `extra` do not read it and run as usual. The `imports` stage, when
+  selected, names each import (CLI-2.9). The run therefore fails whenever a stage that needs the
+  imports is selected, and never crashes. (F-20)
 
 ## Specifications
 
@@ -210,7 +238,7 @@ golden
 
 | Stage | Needs | Fails the run when |
 |---|---|---|
-| imports | the import closure | an imported graph is empty (an unresolved import crashes instead) |
+| imports | the import closure | an imported graph is empty, or an import does not resolve (CLI-2.23) |
 | terms | vocabulary graph | a used term is undeclared |
 | shacl | shapes + vocabulary | the default graph does not conform |
 | interface | `queries/empty_interface.rq` | an empty interface not allowed, or a stale allowance |
@@ -226,8 +254,9 @@ golden
 | `  FAIL  ...` lines | check failure (exit 1 at the end) | per stage, above |
 | `  note  ...` lines | warning / information, never fails | no imports, substitutions, portability, allowed empty interfaces, golden `wrote`, vocabulary versions |
 | `unknown stages [...]: choose from ...` | error, stderr, exit 1 | CLI-2.2 |
-| `FileNotFoundError: owl:imports <iri> does not resolve to a local file` | crash (traceback), exit 1 | VAL-5.5 |
-| `rdflib...BadSyntax ...` | crash (traceback), exit 1 | a rule file is not valid TriG (VAL-5.2) |
+| `  FAIL  <iri>  does not resolve to a local file (imported by <iri>)` | check failure | CLI-2.9, CLI-2.23 [changed vNEXT: was a `FileNotFoundError` traceback] |
+| `  FAIL  ...  not checked: an owl:imports does not resolve (see imports)` | check failure | CLI-2.23 |
+| `  FAIL  the rule files are valid TriG  <path>: not valid TriG: ...` | check failure | CLI-2.22 [changed vNEXT: was a `BadSyntax` traceback] |
 | `sparqlrules: <VocabError message>` | error, exit 2 | LOC-4 |
 
 ## Usage
@@ -253,13 +282,14 @@ sparqlrules check --only negatives      # also prints every ruleset's header and
 
 ## Testing
 
-No test exercises `check.py`. **No test** for any of CLI-2.1 to CLI-2.21. (The listing text the
+`tests/test_check.py` covers CLI-2.4, CLI-2.9, CLI-2.10, CLI-2.11, CLI-2.16 (with an unresolved
+import) and CLI-2.22, CLI-2.23. **No test** for the rest of CLI-2.1 to CLI-2.21. (The listing text the
 golden stage compares is covered by `tests/test_examples.py::test_listing_and_script_are_each_one_request`,
 which tests `RuleBase.listing()`, not the stage.)
 
 ## Suspected bugs
 
-1. **An unresolved import or an unparsable rule file crashes `check` instead of failing a
+1. **Fixed in vNEXT (CLI-2.22, CLI-2.23).** **An unresolved import or an unparsable rule file crashed `check` instead of failing a
    stage** (CLI-2.4; `check.py:151`, `validate.py:22,44`). The closure is computed for every
    ruleset before any stage, even with `--only compile`. Scenario: a rule file imports
    `<http://nowhere/x>`; `sparqlrules check` prints the ruleset header, then a traceback ending in

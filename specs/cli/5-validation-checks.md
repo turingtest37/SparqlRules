@@ -30,9 +30,12 @@ reported; this file specifies what each function computes. The same functions se
   `owl:imports` object in its graph (any subject, so in the rules' case the imports of every rule
   file) not already recorded or queued, resolve it (LOC-4.10) and parse the file as **Turtle**. An
   import that resolves to nothing or to a missing file raises
-  `FileNotFoundError("owl:imports <iri> does not resolve to a local file")`. The result is
+  `FileNotFoundError("owl:imports <iri> does not resolve to a local file")`, unless the optional
+  argument `missing` is a list: then `(imported IRI, importing ontology IRI)` is appended to it and
+  the walk goes on without that import [changed vNEXT: no `missing`, CLI-2.23]. The result is
   `{ontology IRI: (file path, graph)}` in load order, the rules' ontology first.
-- **VAL-5.6** [since v0.1.0] `vocabulary(paths, vocab)` returns `(graph, closure)`. With no
+- **VAL-5.6** [since v0.1.0] `vocabulary(paths, vocab, missing=None)` returns `(graph, closure)`,
+  passing `missing` to `closure` [changed vNEXT]. With no
   imports: the union of `vocab.definitions` (srul definitions, spat definitions, gist core;
   LOC-4.4), and `None`. With imports: the union of every graph in the closure except those loaded
   from the rule files themselves (compared by resolved path) -- the standard definitions are
@@ -122,11 +125,12 @@ flagged = validate.empty_interface(ds, vocab)
 (`sparqlrules conformance`), not in `tests/test_conformance.py`, which calls `run_case` only.
 `validation/verify.py` checks the shapes with its own code, not with this module.
 
-**No test** for VAL-5.1 to VAL-5.12.
+`tests/test_check.py` covers VAL-5.5 and VAL-5.6 with an unresolved import. **No test** for the
+rest of VAL-5.1 to VAL-5.12.
 
 ## Suspected bugs
 
-1. **An unresolvable import raises `FileNotFoundError`, not a check failure** (VAL-5.5;
+1. **Fixed in vNEXT (CLI-2.23):** `sparqlrules check` now passes `missing`. **An unresolvable import raises `FileNotFoundError`, not a check failure** (VAL-5.5;
    `validate.py:44`). See CLI-2 bug 1: `sparqlrules check` crashes instead of printing a FAIL line
    in its `imports` stage.
 2. **With several `owl:Ontology` subjects in the rule files, the "rules' ontology" is arbitrary**

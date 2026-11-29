@@ -184,6 +184,16 @@ This replaces Q-8's "keep everything private for now". Answers to the agent's qu
 | Which branches go public | "develop only" |
 | The two arXiv papers in SparqlPatterns' `documentation/reference/` | "Replace with links": removed from every commit there, linked from `documentation/Notes.md` |
 
+## Q-13. 2026-11-29, an unresolved import
+
+> Definitely fix the owl:import crash. The sparqrules check should flag that.
+
+The crash is F-20: `sparqlrules check` stopped with a `FileNotFoundError` traceback when a rule
+file imported an ontology the vocabularies do not have (here, an application still importing
+`SparqlRulesDefinitionsX.x.x` after Q-11). The other half of F-20, an unparsable rule file, is the
+same failure and is fixed with it. The developer asked for the fix to be merged into `develop`
+once its tests pass.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -198,4 +208,5 @@ This replaces Q-8's "keep everything private for now". Answers to the agent's qu
 | Q-10 | R-1, R-2, R-7, R-19, R-20 | VOC-1.4 (changed), VOC-1.22; SHP-4.8 (changed), SHP-4.25; RB-1.15 (changed), RB-1.22; RB-3.3 (changed), RB-3.24; RB-6.110 to 6.119; EMIT-1.5 (changed), EMIT-1.22; CONF-2.5 (changed); VOC-5 (the example and the negative) |
 | Q-8 | R-6, R-7, R-19, R-20 | `tools/migrate_namespaces.py`, `specs/tools/migrate-namespaces.md` (MIG-1), LOC-4.17, `LICENSE`, `LICENSE-CC-BY-4.0`, `NOTICE`, `CLAUDE.md` (Naming), every spec and file naming a namespace |
 | Q-11 | R-6, R-7, R-20 | `ontologies/SparqlRuleDefinitions.ttl` (renamed), `ontologies/catalog-v001.xml`, `vocab.py` (`srul_definitions`), `validation/verify.py`, MIG-1.2, VOC-1.1 and VOC-1.6 (the IRIs, the catalog), LOC-4 (the file table), APP-3 (the lock example), `CLAUDE.md`, `README.md`, the implementation maps naming the file (its line numbers are unchanged) |
+| Q-13 | R-1, R-2, R-3, R-6 | CLI-2.4, CLI-2.9, CLI-2.10, CLI-2.11, CLI-2.16 (changed), CLI-2.22, CLI-2.23; VAL-5.5, VAL-5.6 (changed); F-20; `tests/test_check.py` |
 | Q-12 | R-8, R-9, R-20 | the history of both repositories (rewritten), `documentation/Notes.md` in SparqlPatterns |
