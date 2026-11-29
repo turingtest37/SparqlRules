@@ -276,3 +276,31 @@ def test_a_foreach_item_may_be_a_triple_term(tmp_path):
                         TripleTerm(URIRef(EX + "ann"), URIRef(EX + "worksFor"), URIRef(EX + "acme"))),
                        (URIRef(EX + "c2"), URIRef(EX + "checked"),
                         TripleTerm(URIRef(EX + "bob"), URIRef(EX + "worksFor"), URIRef(EX + "acme")))}
+
+
+@pytest.mark.parametrize("target", ["sparql11", "sparql12"])
+def test_a_text_writing_a_triple_term_item_announces_version_1_2(tmp_path, target):
+    """TGT-1.6, F-33: the rules hold no triple term, but an item does. A text that writes the item
+    starts with VERSION "1.2", under sparql11 too; one that does not write it is as before; the
+    runner, which takes the item as bindings on rdflib, still runs (expected by hand: c1 checked)."""
+    extra = ("@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .\n"
+             'v:t a spat:SparqlVariable ; spat:variableText "?t" .\n'
+             ":Set a srul:RuleSet ; srul:forEach :Items ; srul:orderBy ( v:r ) .\n"
+             ":Items a spat:SparqlPattern . :Items { v:r rdf:reifies v:t . }\n"
+             ":m a gist:Membership ; gist:isMemberOf :Set ; gist:providesOrderFor :Mark ; gist:sequence 1 .\n")
+    rb = rb_of(tmp_path, rule("Mark", match="v:r rdf:reifies v:t .", construct="v:r ex:checked v:t ."),
+               extra=extra, target=target)
+    tt = TripleTerm(URIRef(EX + "ann"), URIRef(EX + "worksFor"), URIRef(EX + "acme"))
+    item = {"?r": URIRef(EX + "c1"), "?t": tt}
+    r = rb.rules[0]
+    for text in (rb.compile(r, item), rb.select(r, item)[0], rb.construct(r, item), rb.script(item)):
+        assert '\nVERSION "1.2"\n' in "\n" + text and f"<<( <{EX}ann> <{EX}worksFor> <{EX}acme> )>>" in text
+    plain = {"?r": URIRef(EX + "c1"), "?t": URIRef(EX + "x")}
+    before = 'VERSION "1.2-basic"\n' if target == "sparql12" else ""
+    assert rb.prologue(item=plain) == rb.prologue() and rb.prologue().startswith(before or "PREFIX")
+    if target == "sparql11":
+        run = Runner(rb, "rdflib")
+        run.load(f"<{EX}c1> <{RDF_REIFIES}> <<( <{EX}ann> <{EX}worksFor> <{EX}acme> )>> .\n")
+        run.run()
+        assert set(run.backend.default_graph().triples((None, URIRef(EX + "checked"), None))) == \
+            {(URIRef(EX + "c1"), URIRef(EX + "checked"), tt)}
