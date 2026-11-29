@@ -324,11 +324,11 @@ in `sparqlrules.toml`) and run on oxigraph, or on Fuseki once TT-1.8 is measured
 
 ## Suspected bugs
 
-1. **TT-1.2 — under `sparql11`, an item that is a triple term is written into SPARQL 1.1 text.** RB-6.124
+1. **Fixed in vNEXT** (Q-16: such a text now announces `VERSION "1.2"`, TGT-1.6). **TT-1.2 — under `sparql11`, an item that is a triple term is written into SPARQL 1.1 text.** RB-6.124
    refuses a triple term written in a pattern, but a variable may still bind one from the data: a
    `srul:forEach` pattern `v:r rdf:reifies v:t` gives items whose `?t` is a triple term. `compile(rule,
    item)` and the script then write that item's VALUES row with `<<( … )>>` and no `VERSION` line, which is
    not SPARQL 1.1. Measured 2026-11-29: under `sparql11` the runner still runs it on oxigraph and rdflib
    (oxigraph reads the 1.2 syntax; rdflib takes the row as bindings, not text), so results are right
-   there; a SPARQL 1.1 store given the text would reject it. Not fixed: refusing would change what runs
-   today (R-7), and the alternative is to announce `VERSION "1.2"` for such an item. Low (F-33).
+   there; a SPARQL 1.1 store given the text would reject it. Refusing would change what runs today
+   (R-7); the developer chose to announce `VERSION "1.2"` for such an item (Q-16). Low (F-33).

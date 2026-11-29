@@ -48,15 +48,22 @@ compile-only for now, because no SPARQL-RL engine is available to run it.
 
 ### `sparql12`
 
-- **TGT-1.6** [since vNEXT] **The version line** (labels accepted by the developer, 2026-11-14, Q-7). The prologue (EMIT-2.2) starts with one line
+- **TGT-1.6** [since vNEXT] [changed vNEXT: an item holding a triple term, F-33, Q-16] **The version line** (labels accepted by the developer, 2026-11-14, Q-7). The prologue (EMIT-2.2) starts with one line
   `VERSION "<label>"`. It comes before the `PREFIX` lines and before the allegrograph lines (EMIT-2.18).
   - `<label>` is `1.2` when some pattern of the rule base holds a triple term (TT-1), the `srul:forEach`
     pattern included.
+  - `<label>` is also `1.2` in a text that writes a `srul:forEach` item whose value is a triple term
+    (bound from the data): `compile(r, item)`, `select(r, item)`, `construct(r, item)` and
+    `script(item)`. **Under `sparql11` too**: such a text starts with `VERSION "1.2"`, the one
+    `VERSION` line that target writes, since its VALUES row is not SPARQL 1.1 (F-33; the developer's
+    choice, Q-16). A text that takes the item as bindings rather than writing it (the rdflib backend,
+    RUN-2) has no triple term and is unchanged.
   - Otherwise `<label>` is `1.2-basic`.
 
   The label says the least the text needs. SPARQL 1.2 defines `"1.2-basic"` as 1.2 without triple terms,
-  and every 1.1 query also conforms to `"1.2-basic"` (`w3c-sparql12-query.html` §4.4.1). One label holds
-  for the whole rule base, so every text of one rule base announces the same version. Every text that
+  and every 1.1 query also conforms to `"1.2-basic"` (`w3c-sparql12-query.html` §4.4.1). Apart from an
+  item holding a triple term, one label holds for the whole rule base, so its texts announce the same
+  version. Every text that
   carries the prologue has the line: `select()`, `construct()`, `item_query()`, `compile(...,
   prologue=True)`, and once per `request()` (so `listing()` and `script()` too).
 - **TGT-1.7** [since vNEXT] **Same text otherwise.** Apart from the `VERSION` line and the triple terms

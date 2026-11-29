@@ -256,6 +256,16 @@ day:
 The third answer narrows the first: rdflib's parser stays for every file it reads, and pyoxigraph reads
 only the files it cannot (TT-1.9, TT-1.12).
 
+## Q-16. 2026-11-29, F-33, triple-term examples and documentation
+
+> F-33: Announce VERSION 1.2. Create three examples using triple terms and ensure thsi capability is
+> well-documented before we continue.
+
+F-33: under `sparql11`, a `srul:forEach` item whose value is a triple term was written into text with no
+`VERSION` line. Such a text now announces `VERSION "1.2"` (TGT-1.6). The examples are
+`examples/triple-terms/`; the documentation is `documentation/triple-terms.md`, with the README, the
+examples' index and the usage skills pointing to it.
+
 ## Q-20. 2026-11-30, the review's recommendations into the work plan
 
 > Make sure these recommendations become part of the work plan for SparqlRules.
@@ -295,4 +305,5 @@ developer's Phase 5 request; it was renumbered Q-20 before the merge, and `devel
 | Q-12 | R-8, R-9, R-20 | the history of both repositories (rewritten), `documentation/Notes.md` in SparqlPatterns |
 | Q-14 | R-1, R-3, R-7, R-8 | EMIT-2.11 (changed, item 3); F-32; `tests/test_multi_construct.py` |
 | Q-15 | R-7, R-19, R-20 | TT-1.9 (changed: decided), TT-1.12, TT-1.13; the SparqlPatterns definitions of `spat:SparqlPattern` and `spat:LiteralVariable` |
+| Q-16 | R-1, R-3, R-7, R-11 | TGT-1.6 (changed); F-33; `examples/triple-terms/`; `documentation/triple-terms.md`; `tests/test_triple_terms.py`, `tests/test_examples.py` |
 | Q-20 | R-1, R-19, R-20 | `specs/BACKLOG.md` (B-5 to B-12) |
