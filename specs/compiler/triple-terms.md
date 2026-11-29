@@ -13,8 +13,8 @@ statements about statements: provenance, confidence, validity, who said what. Th
 are: a pattern is still a named graph of triples (RB-1.5). A triple term is one more kind of term, which
 may hold variables.
 
-**One decision is open (TT-1.9), and it blocks the implementation.** rdflib 7.6.0, which loads rule
-files, cannot parse TriG 1.2. Everything else in this file is decided.
+**How files are read (TT-1.9) was decided on 2026-11-29 (Q-15)**: rdflib's parser first, as today, and
+pyoxigraph only for a file rdflib cannot parse, with triple terms held as `rdfio.TripleTerm` nodes.
 
 ## Requirements
 
@@ -74,32 +74,58 @@ files, cannot parse TriG 1.2. Everything else in this file is decided.
   - **fuseki:** a SPARQL 1.2 JSON result of type `triple` is read as a triple term, where BE-3.5 refuses
     it today (BE-3-E5). This is a `[changed vNEXT]` of BE-3.5 in the commit that implements it. The
     format was measured on a Fuseki 5.6.0 server on 2026-11-14 (BE-3.16). The N-Quads `dataset()`
-    downloads hold `<<( … )>>`, which rdflib cannot parse: TT-1.9 covers them.
+    downloads hold `<<( … )>>`, which rdflib cannot parse; `rdfio.parse` reads them (TT-1.9).
   - The history (RUN-4) records such quads like any other.
 
-### Open: how rule files with triple terms are read
+### How files are read
 
-- **TT-1.9** [since vNEXT] **Loading (decision open, R-19).** rdflib 7.6.0 cannot parse TriG 1.2
-  (`BadSyntax`, measured 2026-11-13). Today these parse with rdflib:
-  - rule files (RB-1.3);
-  - reference data (RB-1.6);
+- **TT-1.9** [since vNEXT] [changed vNEXT: decided 2026-11-29 (Q-15); it was an open question] **Loading.**
+  Every TriG, Turtle, N-Triples and N-Quads parse sparqlrules makes goes through `rdfio.parse` (TT-1.12):
+  - rule files (RB-1.3) and reference data (RB-1.6);
+  - the TriG check of `sparqlrules check` (CLI-2.22);
+  - the import closure and vocabulary of the checks (VAL-5);
+  - the ontology index and the gist core download (LOC-4);
   - conformance inputs and expected results (CONF-3.3);
-  - SHACL validation, since pyshacl works on rdflib graphs (VAL-5);
-  - `validation/verify.py`;
-  - the Fuseki backend's `dataset()` and `default_graph()`, which parse the server's N-Quads (BE-3.14,
-    BE-3.16).
+  - the data a backend is given as text, and the oxigraph and Fuseki dumps (`dataset()`,
+    `default_graph()`, BE-1, BE-3.14);
+  - `validation/verify.py`.
 
-  pyoxigraph 0.5.12 and Jena 5.6.0 parse it (measured). Before TT-1.1 to TT-1.8 are implemented, a
-  spike answers two questions:
-  - (a) Does a released rdflib parse and serialize TriG 1.2 triple terms, and does pyshacl run on it?
-  - (b) If not, what does it cost to read files with pyoxigraph into the rule model, with a term type of
-    our own for triple terms, and how is SHACL validation done for such files?
+  Other formats (RDF/XML, JSON-LD) are read by rdflib as before. SHACL validation is unchanged: pyshacl
+  is only given the default graph of a rule file (VAL-5), and triple terms sit in pattern graphs.
+- **TT-1.12** [since vNEXT] **`rdfio.parse(graph, source=None, *, data=None, format, base=None)`.**
+  - It reads a path (`source`) or a text (`data`) into `graph`, a `Graph` or a `Dataset`, and returns
+    `graph`. `format` is `trig`, `turtle`, `nt` or `nquads`.
+  - **rdflib first.** It parses with rdflib's own parser into a new graph of the same class. If that
+    succeeds, it adds the triples (with their graphs, for a Dataset) to `graph` and binds the file's
+    prefixes there, as rdflib's parser would. So every file rdflib reads today reads exactly as
+    before: the same terms, blank nodes, prefixes and messages.
+  - **pyoxigraph only when rdflib fails.** If rdflib raises, the source is read with `pyoxigraph.parse`
+    (base IRI: `base`, else the file's `file:` URI as rdflib uses it).
+    - Each term is converted to rdflib's.
+    - A literal whose datatype is `xsd:string` becomes a plain literal. pyoxigraph does not tell an
+      explicit `"x"^^xsd:string` from `"x"` (the same term in RDF 1.1), so both read as `"x"`.
+    - Language tags come as pyoxigraph gives them, lowercased (`"x"@EN` reads as `"x"@en`, which
+      RDF 1.2 allows).
+    - Blank nodes get fresh labels per parse.
+    - A triple term becomes a `TripleTerm` (TT-1.13).
+    - The prefixes are bound after the quads, in file order.
+    - A literal with a base direction (`"x"@en--ltr`) raises `ValueError("a directional language tag
+      is not supported: …")`, since rdflib has no term for it.
+  - If pyoxigraph fails too, **rdflib's exception is raised**, so the message for a file that is not
+    valid TriG is the one it is today.
+  - These two normalizations therefore apply only to a file that uses RDF 1.2 syntax (or that rdflib
+    cannot read for another reason). In such a file, write a string constant as a plain `"x"` and a
+    language tag in lowercase.
+- **TT-1.13** [since vNEXT] **`rdfio.TripleTerm(s, p, o)`.**
+  - It is an `rdflib.term.Node` and a tuple of its three components, also read as `.s`, `.p` and `.o`.
+  - It is equal only to a `TripleTerm` whose components are equal, and it hashes as its tuple.
+  - `n3(namespace_manager=None)` writes `<<( s p o )>>`, each component by its own `n3`, so rdflib's
+    TriG, N-Quads and N-Triples serializers write it in RDF 1.2 syntax.
+  - It sorts after every other kind of node, and by its components among triple terms.
+  - `rdfio.atoms(triple)` yields the components of a triple, depth first, with every `TripleTerm`
+    replaced by its own atoms. Each check that walks a triple's terms walks its atoms (TT-1.4).
 
-  The developer chooses from the measured answers. This requirement is then replaced by the chosen
-  design, with a `[changed …]` tag. Until then, a rule file with a triple term is refused by RB-6.3
-  (`not valid TriG`), as it is today.
-
-  **Spike results (2026-11-29; rdflib 7.6.0, pyshacl 0.40.1, pyoxigraph 0.5.12, oxrdflib 0.5.0, in a
+  **The spike that decided it (2026-11-29; rdflib 7.6.0, pyshacl 0.40.1, pyoxigraph 0.5.12, oxrdflib 0.5.0, in a
   scratch virtualenv; nothing in `src/` changed).**
   - (a) **No released rdflib reads RDF 1.2.** 7.6.0 is the newest release on PyPI, pre-releases included;
     its TriG parser still fails with `BadSyntax` on `<<(`. RDF 1.2 is on the plan for an rdflib 8.0.0,
@@ -139,7 +165,7 @@ files, cannot parse TriG 1.2. Everything else in this file is decided.
     - `queries/empty_interface.rq` flags the rule as sharing nothing between L and R. It is a SPARQL
       query, which cannot see inside a triple term, so it needs the same change (TT-1.4).
     - The oxigraph backend's `to_ox` and `from_ox` need a case for `ox.Triple` (TT-1.8).
-  - **The choice** (R-19), as measured:
+  - **The options** put to the developer (R-19), as measured:
     1. the loader of our own, for every parse: rule files, data, conformance files, test helpers, and
        the Fuseki and oxigraph result dumps. It adds no new dependency (pyoxigraph is already one), and
        rdflib stays the graph model.
@@ -191,7 +217,6 @@ VERSION "1.2"
 | `?s ex:p <<( ?a ex:q ?b )>>` in a pattern | RB-6.124 | accepted |
 | `<< ?a ex:q ?b >> ex:source ?s` (no reifier: a blank node) | RB-6.65 | RB-6.65 |
 | a triple term as a `spat:oneOf` member | RB-6.30 | RB-6.30 |
-| any triple term, until TT-1.9 is decided | RB-6.3 (rdflib cannot parse it) | RB-6.3 |
 
 ## SparqlPatterns (R-20)
 
@@ -207,8 +232,8 @@ is made there from `develop`, and this repository's tests are run against it. Wh
   so the developer agrees the wording first (R-7, R-19).
 - `SparqlPatternsShapes.ttl`: no shape constrains the triples inside a pattern graph today, so no shape
   changes. `spat:oneOf` members stay `sh:IRIOrLiteral`.
-- SparqlPatterns' `validation/` and `queries/` read TriG with rdflib, so they are subject to TT-1.9 if its
-  examples ever hold a triple term. No example is planned there.
+- SparqlPatterns' `validation/` and `queries/` read TriG with rdflib's parser alone, so they could not read
+  an example holding a triple term. No example is planned there.
 
 ## Errors and warnings
 
@@ -221,14 +246,14 @@ in `sparqlrules.toml`) and run on oxigraph, or on Fuseki once TT-1.8 is measured
 
 ## Implementation map
 
-Planned. Nothing is implemented yet (TT-1.9 is open).
+Planned.
 
 | ID | File | Symbol |
 |---|---|---|
 | TT-1.1 to 1.6 | `src/sparqlrules/rulebase.py` | pattern loading, `part_vars`, `_keys`, the checks of RB-2 and RB-3 |
 | TT-1.7 | `src/sparqlrules/emit.py`, `srl.py` | `term`, `triple_text` |
 | TT-1.8 | `src/sparqlrules/run.py`, `backends/` | template instantiation, `from_json` (Fuseki) |
-| TT-1.9 | to be decided | |
+| TT-1.9, TT-1.12, TT-1.13 | `src/sparqlrules/rdfio.py` and every parse listed in TT-1.9 | `parse`, `TripleTerm`, `atoms` |
 | TT-1.10 | `src/sparqlrules/conformance.py` | `quads` |
 
 ## Testing
@@ -247,6 +272,16 @@ Planned:
   place TT-1.7 lists;
 - the comparison of TT-1.10, in `tests/test_report.py` beside the other tests of `conformance`, with
   triple terms that differ only inside.
+- `tests/test_rdfio.py` (TT-1.12, TT-1.13):
+  - a file rdflib reads gives the same terms, prefixes and blank-node structure as rdflib's own parser,
+    an explicit `^^xsd:string` and an upper-case language tag included;
+  - a TriG 1.2 file falls back to pyoxigraph and gives `TripleTerm`s, nested ones included;
+  - the two normalizations of the fallback;
+  - a directional language tag is refused;
+  - a file neither parser reads raises rdflib's exception;
+  - `TripleTerm` equality, hashing, `n3`, ordering and `atoms`;
+  - rdflib's serializers write it, and the text reads back to the same quads.
+- the suite and every compiled text unchanged (as measured in the spike).
 
 ## Suspected bugs
 

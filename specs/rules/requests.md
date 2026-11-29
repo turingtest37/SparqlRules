@@ -240,6 +240,22 @@ F-32 (recorded at the developer's request earlier that day, "Don't fix the bug y
 detail on FINDINGS.md"): the compiled listing wrote a multi-graph Construct rule's "holds Construct
 output only" lines in hash order. The fix lists a rule's own graphs in IRI order (EMIT-2.11 item 3).
 
+## Q-15. 2026-11-29, Phase 3: how files with triple terms are read
+
+> Rebase sparql12-targets onto develop and start Phase 3
+
+The Phase 3 spike (TT-1.9) found that no rdflib release reads RDF 1.2. The developer's answers the same
+day:
+
+| Question | Answer |
+|---|---|
+| How should SparqlRules read rule files and data that contain triple terms? | "Own loader, everywhere (Recommended)" |
+| Agree to the widened wording of `spat:SparqlPattern`'s scopeNote and `spat:LiteralVariable`'s definition (TT-1, section SparqlPatterns)? | "Agree as worded (Recommended)" |
+| A full comparison then found that pyoxigraph reads an explicit `"x"^^xsd:string` as `"x"` and lowercases language tags, where rdflib keeps both. Which loader? | "rdflib first, pyoxigraph fallback (Recommended)" |
+
+The third answer narrows the first: rdflib's parser stays for every file it reads, and pyoxigraph reads
+only the files it cannot (TT-1.9, TT-1.12).
+
 ## Q-20. 2026-11-30, the review's recommendations into the work plan
 
 > Make sure these recommendations become part of the work plan for SparqlRules.
@@ -278,4 +294,5 @@ developer's Phase 5 request; it was renumbered Q-20 before the merge, and `devel
 | Q-13 | R-1, R-2, R-3, R-6 | CLI-2.4, CLI-2.9, CLI-2.10, CLI-2.11, CLI-2.16 (changed), CLI-2.22, CLI-2.23; VAL-5.5, VAL-5.6 (changed); F-20; `tests/test_check.py` |
 | Q-12 | R-8, R-9, R-20 | the history of both repositories (rewritten), `documentation/Notes.md` in SparqlPatterns |
 | Q-14 | R-1, R-3, R-7, R-8 | EMIT-2.11 (changed, item 3); F-32; `tests/test_multi_construct.py` |
+| Q-15 | R-7, R-19, R-20 | TT-1.9 (changed: decided), TT-1.12, TT-1.13; the SparqlPatterns definitions of `spat:SparqlPattern` and `spat:LiteralVariable` |
 | Q-20 | R-1, R-19, R-20 | `specs/BACKLOG.md` (B-5 to B-12) |
