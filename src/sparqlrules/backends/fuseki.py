@@ -43,6 +43,7 @@ from rdflib import BNode, Dataset, Graph, Literal, URIRef
 from rdflib.namespace import XSD
 
 from .base import ALL, Backend, StoreError
+from .. import rdfio
 
 ENV = "SPARQLRULES_FUSEKI"              # the dataset backend = "fuseki" means
 TEST_ENV = "SPARQLRULES_FUSEKI_TEST"    # a scratch dataset the tests and the conformance suite empty
@@ -297,10 +298,10 @@ class FusekiBackend(Backend):
 
     def default_graph(self) -> Graph:
         nt = self._request("GET", self._gsp("default"), accept="application/n-triples")
-        return Graph().parse(data=nt.decode("utf-8"), format="nt")
+        return rdfio.parse(Graph(), data=nt.decode("utf-8"), format="nt")
 
     def dataset(self) -> Dataset:
         nq = self._request("GET", self._gsp(), accept="application/n-quads")
         ds = Dataset()
-        ds.parse(data=nq.decode("utf-8"), format="nquads")
+        rdfio.parse(ds, data=nq.decode("utf-8"), format="nquads")
         return ds

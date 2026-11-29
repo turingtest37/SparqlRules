@@ -121,7 +121,8 @@ pyoxigraph only for a file rdflib cannot parse, with triple terms held as `rdfio
   - It is equal only to a `TripleTerm` whose components are equal, and it hashes as its tuple.
   - `n3(namespace_manager=None)` writes `<<( s p o )>>`, each component by its own `n3`, so rdflib's
     TriG, N-Quads and N-Triples serializers write it in RDF 1.2 syntax.
-  - It sorts after every other kind of node, and by its components among triple terms.
+  - Among other kinds of node it sorts after blank nodes and IRIs and before literals, which rdflib
+    always sorts last; among triple terms, by its components.
   - `rdfio.atoms(triple)` yields the components of a triple, depth first, with every `TripleTerm`
     replaced by its own atoms. Each check that walks a triple's terms walks its atoms (TT-1.4).
 
@@ -246,7 +247,10 @@ in `sparqlrules.toml`) and run on oxigraph, or on Fuseki once TT-1.8 is measured
 
 ## Implementation map
 
-Planned.
+TT-1.9, TT-1.12 and TT-1.13 are implemented; the rest is planned. Until TT-1.4 to TT-1.8 are, a pattern
+holding a triple term is refused by RB-6.124 under `sparql11` and, under `sparql12`, with
+`{label}: pattern {iri} holds a triple term, which this compiler does not compile yet`
+(`rulebase.RuleBase._refuse_triple_terms`).
 
 | ID | File | Symbol |
 |---|---|---|

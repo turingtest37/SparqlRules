@@ -15,6 +15,7 @@ nothing.
 import warnings; warnings.filterwarnings("ignore")
 import sys, os, re
 import rdflib, pyshacl
+from sparqlrules import rdfio  # TT-1.9: rdflib's parser, and pyoxigraph for RDF 1.2
 
 # The files under test live in sibling directories of validation/, not beside this script.
 # Resolving by name keeps every call site below a bare filename, so a later reorganisation
@@ -67,7 +68,7 @@ for f, fmt, least in (("SparqlRuleDefinitions.ttl", "turtle", 40),
                       ("lab-safety.trig", "trig", 10)):
     try:
         g = rdflib.Dataset() if fmt == "trig" else rdflib.Graph()
-        g.parse(p(f), format=fmt)
+        rdfio.parse(g, p(f), format=fmt)
         n = sum(len(c) for c in g.contexts()) if fmt == "trig" else len(g)
         check(f, n >= least, f"{n} triples")
     except Exception as e:
@@ -79,14 +80,14 @@ print("\n1b. the vocabulary declares no instances of its own terms")
 # then any Rule declared *in* the vocabulary is silently picked up as though it belonged to
 # the rule set being compiled. This guards that regression.
 SRUL = rdflib.Namespace("https://w3id.org/sparqlrules/ns/")
-vocab = rdflib.Graph().parse(p("SparqlRuleDefinitions.ttl"), format="turtle")
+vocab = rdfio.parse(rdflib.Graph(), p("SparqlRuleDefinitions.ttl"), format="turtle")
 for cls in ("Rule",):
     stray = list(vocab.subjects(rdflib.RDF.type, SRUL[cls]))
     check(f"no srul:{cls} instances in the vocabulary", not stray,
           "" if not stray else f"found {[short(s) for s in stray]}")
 
 print("\n2. named graphs land where authored")
-ds = rdflib.Dataset(); ds.parse(p("example_rule.trig"), format="trig")
+ds = rdflib.Dataset(); rdfio.parse(ds, p("example_rule.trig"), format="trig")
 sizes = {str(c.identifier): len(c) for c in ds.contexts()}
 check("L graph populated", sizes.get("http://example.org/rules/PersonToEmployee_L", 0) == 4,
       f"{sizes.get('http://example.org/rules/PersonToEmployee_L', 0)} triples")
@@ -98,11 +99,11 @@ check("R graph populated", sizes.get("http://example.org/rules/PersonToEmployee_
 # vocabulary moved out. Load both shape sets so validation here has the same coverage the
 # combined suite had before the split. SparqlPatterns is expected to be checked out as a
 # sibling directory (or at SPARQLPATTERNS_DIR), as catalog-v001.xml also assumes.
-shapes = rdflib.Graph().parse(p("SparqlRulesShapes.ttl"), format="turtle")
+shapes = rdfio.parse(rdflib.Graph(), p("SparqlRulesShapes.ttl"), format="turtle")
 SPARQLPATTERNS_SHAPES = os.path.join(os.environ.get("SPARQLPATTERNS_DIR", os.path.join(ROOT, "..", "SparqlPatterns")),
                                    "ontologies", "SparqlPatternsShapes.ttl")
 if os.path.isfile(SPARQLPATTERNS_SHAPES):
-    shapes.parse(SPARQLPATTERNS_SHAPES, format="turtle")
+    rdfio.parse(shapes, SPARQLPATTERNS_SHAPES, format="turtle")
 else:
     print(f"  NOTE  {SPARQLPATTERNS_SHAPES} not found -- SparqlVariable/TemplateSlot/"
           f"LiteralVariable shapes will not be checked; clone SparqlPatterns as a sibling "
@@ -115,13 +116,13 @@ for f in ("example_rule.trig", "example_minting_rule.trig", "example_rewrite_rul
           "example_minting_function_rule.trig", "example_aggregation_rule.trig",
           "example_for_each_rule_set.trig", "example_archiving_rule.trig",
           "example_multi_construct_rule.trig", "example_pattern_id_rule.trig"):
-    g = rdflib.Graph(); g.parse(p(f), format="trig")
+    g = rdflib.Graph(); rdfio.parse(g, p(f), format="trig")
     conforms, _, text = pyshacl.validate(g, shacl_graph=shapes, allow_warnings=True)
     check(f"{f} conforms", conforms,
           "" if conforms else text.strip().splitlines()[0][:200])
 
 print("\n4. SHACL -- bad example must FAIL, with the expected findings")
-g2 = rdflib.Graph(); g2.parse(p("example_rule_invalid.trig"), format="trig")
+g2 = rdflib.Graph(); rdfio.parse(g2, p("example_rule_invalid.trig"), format="trig")
 conforms2, results2, text2 = pyshacl.validate(g2, shacl_graph=shapes, allow_warnings=True)
 check("example_rule_invalid.trig is rejected", not conforms2)
 expected = {
@@ -178,7 +179,7 @@ for node in ("EmptyFilter_F", "FilterClause_F", "EmptySet", "UnplacedSet", "Orde
 print(f"        ({text2.count('Constraint Violation')} violations reported)")
 
 def dataset(f):
-    d = rdflib.Dataset(); d.parse(p(f), format="trig")
+    d = rdflib.Dataset(); rdfio.parse(d, p(f), format="trig")
     d.default_union = True   # TriG default-graph triples land in a context named for the file
     return d
 
@@ -373,13 +374,13 @@ print("\n8. the lab-safety rule set -- a realistic, ordered, filtered job")
 LAB = ("data.trig", "01-flag-elevated-alt.trig", "02-open-safety-review.trig", "lab-safety.trig")
 lab = rdflib.Graph()
 for f in LAB:
-    lab.parse(p(f), format="trig")
+    rdfio.parse(lab, p(f), format="trig")
 conforms, _, text = pyshacl.validate(lab, shacl_graph=shapes, allow_warnings=True)
 check("lab-safety rules and set conform", conforms,
       "" if conforms else text.strip().splitlines()[0][:200])
 labds = rdflib.Dataset()
 for f in LAB:
-    labds.parse(p(f), format="trig")
+    rdfio.parse(labds, p(f), format="trig")
 labds.default_union = True
 order = [short(r[0]) for r in labds.query("""
     PREFIX gist: <https://w3id.org/semanticarts/ns/ontology/gist/>
@@ -436,7 +437,7 @@ check("srul:appliedRule is a gist:isBasedOn",
 
 
 def log_graph(f, iri):
-    d = rdflib.Dataset(); d.parse(p(f), format="trig")
+    d = rdflib.Dataset(); rdfio.parse(d, p(f), format="trig")
     return d.graph(rdflib.URIRef(iri))
 
 

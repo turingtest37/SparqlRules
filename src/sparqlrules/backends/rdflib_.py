@@ -17,6 +17,7 @@ from rdflib.plugins.sparql.evaluate import evalBGP
 from rdflib.plugins.sparql.parserutils import CompValue
 
 from .base import ALL, Backend
+from .. import rdfio
 
 
 def _eval_in_written_order(ctx, part):
@@ -75,7 +76,7 @@ class RdflibBackend(Backend):
     def load(self, data):
         if isinstance(data, str):
             ds = Dataset()
-            ds.parse(data=data, format="trig")
+            rdfio.parse(ds, data=data, format="trig")
             data = ds
         if isinstance(data, Dataset):
             dflt = getattr(data, "default_graph", None) or data.default_context

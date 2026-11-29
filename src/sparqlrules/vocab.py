@@ -33,6 +33,7 @@ from pathlib import Path
 
 from rdflib import Graph, URIRef
 from rdflib.namespace import OWL, RDF
+from . import rdfio
 
 GIST_CORE_IRI = re.compile(r"^https://w3id\.org/semanticarts/ontology/gistCore(\d+\.\d+\.\d+)?$")
 # The checkout this package was installed from: src/sparqlrules/vocab.py -> the repository root.
@@ -67,7 +68,7 @@ def fetch_gist_core(version: str) -> Path:
     except OSError as e:
         raise VocabError(f"cannot download gist core {version} from {url}: {e}; "
                          "set GIST_CORE to a local copy") from e
-    g = Graph().parse(data=body.decode("utf-8"), format="turtle")
+    g = rdfio.parse(Graph(), data=body.decode("utf-8"), format="turtle")
     version_iri = URIRef(f"https://w3id.org/semanticarts/ontology/gistCore{version}")
     if (None, OWL.versionIRI, version_iri) not in g:
         raise VocabError(f"{url} did not return gist core {version} (no owl:versionIRI <{version_iri}>)")
@@ -156,7 +157,7 @@ def _index(v: Vocab, d: Path):
     """Record each ontology in d/*.ttl under its IRI and its versionIRI; the first file wins."""
     for f in sorted(d.glob("*.ttl")) if d.is_dir() else []:
         try:
-            g = Graph().parse(f, format="turtle")
+            g = rdfio.parse(Graph(), f, format="turtle")
         except Exception as e:
             raise VocabError(f"{f}: not valid Turtle: {e}") from e
         for onto in g.subjects(RDF.type, OWL.Ontology):

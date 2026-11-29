@@ -12,6 +12,7 @@ from rdflib.namespace import OWL, RDF
 
 from .ns import GIST, SPAT, SRUL
 from .rulebase import default_graph
+from . import rdfio
 
 CHECKED = {"srul": str(SRUL), "spat": str(SPAT), "gist": str(GIST)}
 
@@ -19,7 +20,7 @@ CHECKED = {"srul": str(SRUL), "spat": str(SPAT), "gist": str(GIST)}
 def load_rules(paths) -> Dataset:
     ds = Dataset()
     for p in paths:
-        ds.parse(str(p), format="trig")
+        rdfio.parse(ds, str(p), format="trig")
     return ds
 
 
@@ -49,7 +50,7 @@ def closure(paths, vocab, missing: list | None = None) -> dict | None:
                 if all(imp != m[0] for m in missing):
                     missing.append((imp, iri))
                 continue
-            todo.append((imp, Path(target), Graph().parse(target, format="turtle")))
+            todo.append((imp, Path(target), rdfio.parse(Graph(), target, format="turtle")))
     return seen
 
 
@@ -60,7 +61,7 @@ def vocabulary(paths, vocab, missing: list | None = None) -> tuple:
     g = Graph()
     if found is None:
         for f in vocab.definitions:
-            g.parse(f, format="turtle")
+            rdfio.parse(g, f, format="turtle")
         return g, None
     rule_files = {Path(p).resolve() for p in paths}
     for iri, (path, graph) in found.items():
@@ -89,7 +90,7 @@ def undeclared(terms, vocabulary: Graph) -> list:
 def shapes_graph(vocab) -> Graph:
     g = Graph()
     for f in vocab.shapes:
-        g.parse(f, format="turtle")
+        rdfio.parse(g, f, format="turtle")
     return g
 
 

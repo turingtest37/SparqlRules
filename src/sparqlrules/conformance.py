@@ -33,6 +33,7 @@ from .ns import AGGREGATES, ARITY
 from .rulebase import RuleBase, check_target, default_graph
 from .run import Runner
 from .vocab import locate, repo_dirs
+from . import rdfio
 
 NUMERIC = ("#decimal", "#integer", "#double", "#float", "#int", "#long")
 
@@ -62,7 +63,7 @@ def quads(ds: Dataset) -> set:
 
 def parse(path: Path) -> Dataset:
     ds = Dataset()
-    ds.parse(str(path), format="trig")
+    rdfio.parse(ds, str(path), format="trig")
     return ds
 
 
@@ -196,7 +197,7 @@ def check_shapes(suite: Path, cases: list) -> list:
     vocabulary = Dataset()
     g = vocabulary.default_context if not hasattr(vocabulary, "default_graph") else vocabulary.default_graph
     for f in vocab.definitions:
-        g.parse(f, format="turtle")
+        rdfio.parse(g, f, format="turtle")
     bad = []
     for d in cases:
         case = tomllib.loads((d / "case.toml").read_text())

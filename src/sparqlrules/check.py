@@ -33,6 +33,7 @@ from .manifest import Manifest, read_lock
 from .ns import SRUL
 from .rulebase import default_graph
 from .vocab import compare_pins, locate
+from . import rdfio
 
 STAGES = ("imports", "terms", "shacl", "interface", "compile", "golden", "negatives", "extra")
 
@@ -162,7 +163,7 @@ def check_ruleset(rs, m: Manifest, vocab, report: Report, stages: set, write: bo
     report.section(f"== {rs.name}: {', '.join(str(p.relative_to(m.root)) for p in rs.rules)}")
     for p in rs.rules:  # CLI-2.22: a file that is not TriG fails this ruleset, not the command
         try:
-            Dataset().parse(str(p), format="trig")
+            rdfio.parse(Dataset(), str(p), format="trig")
         except Exception as e:
             report.check("the rule files are valid TriG", False, f"{p}: not valid TriG: {e}")
             report.note("the other stages need the rules: not run")

@@ -69,6 +69,14 @@ before this file was started (2026-10-28) are not listed; the published history 
   column. `sparql11`, the default, writes exactly the text it wrote before. `sparql12` writes the same text
   after a `VERSION "1.2-basic"` line; it runs on oxigraph and Fuseki, and `Runner` refuses rdflib for it.
   The conformance suite runs under `sparql12` too. `srl` is refused as not implemented yet.
+- Files in RDF 1.2 syntax (triple terms, `<<( s p o )>>`) can be read (TT-1.9, TT-1.12, TT-1.13). Every
+  TriG, Turtle, N-Triples and N-Quads parse goes through `sparqlrules.rdfio.parse`, which reads a file with
+  rdflib's parser exactly as before and only falls back to pyoxigraph when rdflib cannot parse it; a triple
+  term is then an `rdfio.TripleTerm` node. Every test, example and conformance text compiles as before
+  (compared for all of them, three dialects, both SPARQL targets). On that fallback an explicit
+  `"x"^^xsd:string` reads as `"x"` and language tags are lowercased. A rule file holding a triple term,
+  which was refused as `not valid TriG`, now loads and is refused for the triple term: under `sparql11`
+  by RB-6.124, under `sparql12` until triple terms are compiled.
 
 - Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
   its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct

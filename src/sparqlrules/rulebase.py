@@ -33,6 +33,7 @@ from rdflib.collection import Collection
 from rdflib.namespace import RDF, RDFS, SKOS, XSD
 from rdflib.util import guess_format
 
+from . import rdfio
 from .emit import Emitter
 from .expr import Expressions, RuleError, check_text, text_vars
 from .ns import AGGREGATES, ANNOTATIONS, GIST, SPAT, SRUL, REFUSED, RULE_ONLY, STORE_NORMALIZED, TERMS, accepted_datatypes
@@ -242,7 +243,10 @@ def load_reference(paths) -> Dataset:
     for p in _paths(paths):
         fmt = guess_format(str(p))
         try:
-            ds.parse(str(p), format="trig" if fmt in (None, "turtle", "trig") else fmt)
+            if fmt in (None, "turtle", "trig"):
+                rdfio.parse(ds, str(p), format="trig")  # TT-1.9: rdflib, or pyoxigraph for RDF 1.2
+            else:
+                ds.parse(str(p), format=fmt)
         except Exception as e:
             raise RuleError(f"{p}: not valid reference data: {e}") from e
     return ds
@@ -284,7 +288,7 @@ class RuleBase(Emitter):
         self.declared_prefixes = set()
         for p in self.paths:
             try:
-                self.ds.parse(str(p), format="trig")
+                rdfio.parse(self.ds, str(p), format="trig")  # TT-1.9
             except Exception as e:
                 raise RuleError(f"{p}: not valid TriG: {e}") from e
             self.declared_prefixes |= set(re.findall(r"(?mi)^\s*@?prefix\s+([\w.-]*):", p.read_text()))
@@ -853,6 +857,7 @@ class RuleBase(Emitter):
         if len(items) != 1 or len(order) != 1:
             raise RuleError(f"{self.label}: a srul:forEach set needs exactly one srul:forEach and one srul:orderBy")
         self.for_each = self._part(items[0])
+        self._refuse_triple_terms(self.for_each, self.label)
         for t in self.for_each.triples:
             if self._id_triple(t):
                 raise RuleError(f"{self.label}: the srul:forEach pattern reads the gist:idText of {t[0]}; "
@@ -869,8 +874,19 @@ class RuleBase(Emitter):
 
     # -- checks -------------------------------------------------------------------------
 
+    def _refuse_triple_terms(self, part, label):
+        """RB-6.124: SPARQL 1.1 has no triple terms. Under sparql12 they are not compiled yet either:
+        refused until TT-1.4 to TT-1.8 are implemented (TT-1, Implementation map)."""
+        if any(rdfio.has_triple_term(tr) for tr in part.triples):
+            if self.target == "sparql11":
+                raise RuleError(f"{label}: pattern {part.iri} holds a triple term, which SPARQL 1.1 cannot "
+                                "express; use target sparql12 or srl")
+            raise RuleError(f"{label}: pattern {part.iri} holds a triple term, which this compiler does not "
+                            "compile yet")
+
     def _check(self, r: Rule):
         for part in (*r.match, *r.negatives, *r.construct_patterns):
+            self._refuse_triple_terms(part, r.label)
             for tr in part.triples:
                 for t in tr:
                     if isinstance(t, BNode):

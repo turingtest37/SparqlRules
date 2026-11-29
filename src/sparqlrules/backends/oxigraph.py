@@ -9,6 +9,7 @@ from rdflib import BNode, Dataset, Graph, Literal, URIRef
 from rdflib.namespace import XSD
 
 from .base import ALL, Backend
+from .. import rdfio
 
 XSD_STRING = str(XSD.string)
 
@@ -105,11 +106,11 @@ class OxigraphBackend(Backend):
 
     def default_graph(self) -> Graph:
         nt = self.store.dump(format=ox.RdfFormat.N_TRIPLES, from_graph=ox.DefaultGraph())
-        return Graph().parse(data=nt.decode(), format="nt")
+        return rdfio.parse(Graph(), data=nt.decode(), format="nt")
 
     def dataset(self) -> Dataset:
         ds = Dataset()
-        ds.parse(data=self.store.dump(format=ox.RdfFormat.N_QUADS).decode(), format="nquads")
+        rdfio.parse(ds, data=self.store.dump(format=ox.RdfFormat.N_QUADS).decode(), format="nquads")
         return ds
 
 
