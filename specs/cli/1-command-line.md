@@ -94,15 +94,19 @@ Retrofit of branch `feature/agent-dev-rules` (package version 0.1.0, nothing rel
   `the item does not bind ['?a', '?b']`; an item variable with a required datatype refuses an IRI:
   `the item binds ?v to <iri>, but ?v requires xsd:integer` (exit 2). Names that are not item
   variables are accepted and ignored.
-- **CLI-1.16** [since v0.1.0] Output, written to stdout with no trailing extra newline beyond the
+- **CLI-1.16** [since v0.1.0] [changed vNEXT: `--script` on a forEach set needs `--item`, F-4, D2 of Q-27] Output, written to stdout with no trailing extra newline beyond the
   text's own, exit 0:
   - with `--script`: `RuleBase.script(item, unroll=UNROLL, now=NOW)` -- every step of the rule
     base (archiving steps included) as one SPARQL Update request, each operation headed
     `#@op NN`, a `ToFixpoint` rule repeated UNROLL times (`#@op NN (repeat k of n)`), a Construct
     output graph cleared before its first writer (`#@op NN (clear the Construct output)` then
     `CLEAR SILENT GRAPH <g>`), PREFIX declarations once at the top, operations joined by ` ;`
-    and a blank line. `--item` is optional with `--script`; with none, item variables stay
-    unbound.
+    and a blank line. `--item` is optional with `--script`, except on a rule base with a
+    `srul:forEach` set: there, without `--item`, the command is refused (exit 2) with
+    `sparqlrules: --script on a srul:forEach rule set needs --item: without one, the script would
+    process every item at once, not one at a time in order`, checked after the rule base is built
+    and before anything is written. (`RuleBase.script({})` keeps EMIT-2.12's behaviour: the
+    item variables stay unbound.)
   - else, with at least one `--item`: one SPARQL Update request of every **pattern rule**
     (`rb.rules`, so archiving steps are left out and no Construct graph is cleared) compiled
     for that item, with no execution-order header.
@@ -229,7 +233,8 @@ The usage lines and option wrapping are argparse's and depend on the terminal wi
 
 | `--script` | `--item` given | Output |
 |---|---|---|
-| yes | any | `rb.script(item, unroll, now)` |
+| yes | yes, or the rule base has no forEach set | `rb.script(item, unroll, now)` |
+| yes | no, and the rule base has a forEach set | refused, exit 2 (CLI-1.16) |
 | no | yes | `rb.request([rb.compile(r, item, prologue=False) for r in rb.rules])` |
 | no | no | `rb.listing()` |
 
@@ -250,6 +255,7 @@ All `sparqlrules: ...` lines go to stderr; the exit code is 2.
 | `sparqlrules: unknown dialect '<d>': use one of generic, allegrograph, jena` | error, 2 | `compile` with a bad `dialect` setting |
 | `sparqlrules: unknown target '<t>': use one of sparql11, sparql12, srl` | error, 2 | `compile` with a bad `target` setting or `--target` (CLI-1.25) |
 | `sparqlrules: --script writes SPARQL Update, and the srl target has none` | error, 2 | CLI-1.25 |
+| `sparqlrules: --script on a srul:forEach rule set needs --item: without one, the script would process every item at once, not one at a time in order` | error, 2 | CLI-1.16 (F-4) |
 | `sparqlrules: --item binds a srul:forEach item, and the srl target has none` | error, 2 | CLI-1.25 |
 | `sparqlrules: <set>: cannot be compiled to SPARQL-RL:` and its reasons | error, 2 | `compile` under `srl` (RB-6.122) |
 | `sparqlrules: --backend has no meaning for the srl target, which is not run` | error, 2 | CLI-1.26 |
@@ -310,7 +316,7 @@ No test runs the `sparqlrules` command. Only `tests/test_targets.py` calls `cli.
    in a ruleset `foreach`; `sparqlrules compile foreach --item _Req=urn:r1 --item arrival=1` fails
    with `the item binds ?arrival to <1>, but ?arrival requires xsd:integer`, so no item of that
    rule set can ever be compiled from the command line.
-2. **`--script` on a `srul:forEach` rule set without `--item` silently drops the per-item
+2. **Fixed in vNEXT (CLI-1.16, F-4): refused.** **`--script` on a `srul:forEach` rule set without `--item` silently drops the per-item
    semantics** (CLI-1.16; `cli.py:69-72`, `emit.py:424`). The script compiles each member rule
    with the item variables unbound; run as one request it processes every item at once instead of
    one at a time, in order. Scenario: `compile foreach --script` exits 0 with a script whose
