@@ -198,6 +198,7 @@ stage, rows are listed in the order the code tests them.
 
 | ID | Condition | Message |
 |---|---|---|
+| RB-6.136 [since vNEXT] (F-3) | a `"` or `'` left once strings and IRIs are removed (RB-3.18 step 0) | `{label}: {kind} {repr(text)} has a quote that does not close a string` |
 | RB-6.100 [since v0.1.0] | `{`, `}`, `;` or `#` outside a string or IRI (the first in that order) | `{label}: {kind} {repr(text)} contains {repr(ch)} outside a string or IRI` |
 | RB-6.101 [since v0.1.0] | a prefixed name | `{label}: {kind} {repr(text)} uses a prefixed name; write the full <IRI>` |
 | RB-6.102 [since v0.1.0] | unbalanced parentheses | `{label}: {kind} {repr(text)} has unbalanced parentheses` |
@@ -292,6 +293,7 @@ expect_error = "values for srul:strategy"
 | RB-6.95 | rulebase.py:1080 |
 | RB-6.96–6.99 | rulebase.py:1102, 1107, 1127, 1130 |
 | RB-6.100–6.103 | expr.py:37, 39, 46, 48 |
+| RB-6.136 | expr.py `check_text`, before RB-6.100 |
 | RB-6.104–6.109 | expr.py:73, 76, 80, 82, 86, 136 |
 | RB-6.120, 6.121 | rulebase.py `check_target` |
 | RB-6.124 | rulebase.py `_refuse_triple_terms` |

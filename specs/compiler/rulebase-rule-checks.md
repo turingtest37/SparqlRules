@@ -112,13 +112,18 @@ change the query around them.
 
 ### Text expressions (`expr.py`)
 
-- **RB-3.17** [since v0.1.0] `text_vars(text)` first replaces every match of `TEXT_SKIP` with
-  `""`. `TEXT_SKIP` matches a double-quoted string with backslash escapes, or an IRI
-  `<[^<>"{}|^`\\\s]*>`. The result is the set of matches of
+- **RB-3.17** [since v0.1.0] [changed vNEXT: every SPARQL string form, F-3, Q-27] `text_vars(text)` first
+  replaces every match of `TEXT_SKIP` with `""`. `TEXT_SKIP` matches, tried in this order, the four
+  string forms of SPARQL 1.1 (§19.8, `STRING_LITERAL_LONG2`, `STRING_LITERAL_LONG1`, `STRING_LITERAL2`,
+  `STRING_LITERAL1`): `"""…"""` and `'''…'''`, whose content may hold one or two quotes before any
+  other character and line breaks, and `"…"` and `'…'`, which hold no line break; each with backslash
+  escapes. Or an IRI `<[^<>"{}|^`\\\s]*>`. The result is the set of matches of
   `TEXT_VAR = [?$][A-Za-z_][A-Za-z0-9_]*`. `$x` is returned as `"$x"`, which never equals a
   declared `"?x"`.
-- **RB-3.18** [since v0.1.0] `check_text(label, kind, text)` works on the text with strings
-  and IRIs removed, as in RB-3.17, and checks in this order:
+- **RB-3.18** [since v0.1.0] [changed vNEXT: step 0, F-3, Q-27] `check_text(label, kind, text)` works on
+  the text with strings and IRIs removed, as in RB-3.17, and checks in this order:
+  0. a `"` or `'` left over, which opens a string that does not close where the grammar says, raises
+     RB-6.136 (without it, an open string could reach past the text's `(…)` into the query around it);
   1. any of `{`, `}`, `;`, `#`, tried in that order, raises RB-6.100 (the first found);
   2. a match of `PREFIXED_NAME = (?<![\w?$])[A-Za-z][\w.-]*:[A-Za-z_]` raises RB-6.101;
   3. the parentheses must balance, never closing more than they have opened (RB-6.102);
@@ -256,7 +261,7 @@ full <IRI>`.
 
 ## Suspected bugs
 
-- **RB-3.B1** (high) `check_text` does not recognise single-quoted SPARQL strings
+- **RB-3.B1** (high; **fixed in vNEXT**, RB-3.17, RB-3.18 step 0, F-3) `check_text` does not recognise single-quoted SPARQL strings
   (expr.py:17, 34). A `"` inside `'…'` opens a fake double-quoted region that hides braces and
   `;` from the check, so a filter text can close the generated `FILTER(` and splice in more
   update operations. Scenario: `srul:filterText "?a = '\"' ) } ; DROP ALL ; INSERT DATA {
