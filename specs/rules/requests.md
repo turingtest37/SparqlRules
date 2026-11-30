@@ -302,6 +302,13 @@ Then, 2026-11-30:
 The work plan was first committed as Q-19, a number `feature/sparql12-targets` had already given to the
 developer's Phase 5 request; it was renumbered Q-20 before the merge, and `develop` fast-forwarded to it.
 
+## Q-21. 2026-11-30, a handoff for the command line
+
+> Document this so that I can continue the session on the CLI with another Claude.
+
+Asked in the claude.ai session that wrote the review and the work plan (Q-20, recorded on `develop`). The
+answer is the "Handoff, 2026-11-30" section of `specs/PROGRESS.md`.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -327,3 +334,4 @@ developer's Phase 5 request; it was renumbered Q-20 before the merge, and `devel
 | Q-18 | R-1, R-3, R-7, R-19 | SRL-1.6, 1.7, 1.8, 1.9, 1.10 (amended before release); TGT-1.10 to 1.12; CONF-2.14; CONF-3.18; RB-6.122, RB-6.123, RB-6.125 to 6.135; `src/sparqlrules/srl.py`; `tests/test_srl.py` |
 | Q-19 | R-10, R-11, R-12, R-19 | SRL-1.6, SRL-1.10 (decided); `documentation/sparql-rl.md`; `skills/`; the review of `feature/sparql12-targets` |
 | Q-20 | R-1, R-19, R-20 | `specs/BACKLOG.md` (B-5 to B-12) |
+| Q-21 | R-9, R-13 | `specs/PROGRESS.md` (Handoff, 2026-11-30) |

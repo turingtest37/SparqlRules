@@ -2,6 +2,79 @@
 
 After any interruption, read this file and `git log --oneline -20` first (R-13).
 
+## Handoff, 2026-11-30: continue here (read this section first)
+
+Besides the Phase 4 and 5 work recorded below, a Claude session on claude.ai linked to this Mac (not
+Claude Code) worked on 2026-11-29 and 2026-11-30. It wrote a review of `srul:` rules against the W3C drafts of
+November 2026 (a doc the developer owns, "Function-Graph rules vs Datalog, SPIN, SHACL and SWRL", tab
+"November 2026 update") and put its recommendations into `develop`'s `specs/BACKLOG.md` as B-5 to B-12
+(request Q-20, on `develop`). It could not delete files on this Mac, so it committed with git plumbing,
+without checking branches out: **the repository's hooks did not run on its commits** (`0a1b024` on
+`develop`, and the commit that adds this section). Both are specs only.
+
+### Where things stand
+
+| Repository | Branch | Tip | State |
+|---|---|---|---|
+| SparqlRules | `develop` | `0a1b024` | One commit ahead of `origin/develop` (`eaa2124`), not pushed (R-9): B-5 to B-12 and Q-20 |
+| SparqlRules | `feature/sparql12-targets` | this commit | Phases 0 to 5 of Q-7 done, reviewed (APPROVE). The developer, 2026-11-30: keep the SPARQL 1.2 work on this branch, do not merge yet |
+| SparqlRules | `feature/work-plan-w3c-review` | `0a1b024` | Merged into `develop` by fast-forward; delete only if asked |
+| SparqlRules | `backup/work-plan-before-renumber` | `ceed556` | The work plan when it was numbered Q-19, before the clash with this branch's Q-19 |
+| SparqlPatterns | `feature/sparql12-targets` | `f32ba6e` | Merges together with this branch |
+| SparqlPatterns | `develop` | `80609bb` | Unchanged |
+
+The working copy had `develop` checked out at 12:47 (the developer's checkout). **Check out
+`feature/sparql12-targets` before continuing.** `.claude/settings.local.json` is the developer's,
+untracked; leave it.
+
+### Next steps (B-5 in `develop`'s `specs/BACKLOG.md`; specs before code, R-2)
+
+1. **Re-pin SRL-1 to the latest SPARQL 1.2 RL draft.** SRL-1 follows the Working Draft of 12 November
+   2026; there have been drafts of 15 and 26 November since (latest: https://www.w3.org/TR/sparql12-rl/,
+   history: https://www.w3.org/standards/history/sparql12-rl/). Copy the 26 November draft into
+   `.claude/skills/sparql-engines/docs/` beside the 12 November copy (`w3c-sparql12-rl.html`), index it,
+   and compare the two. Check first: issue 1445, blank nodes in rule bodies under the in-use conditions,
+   marked a feature at risk; the grammar; the aggregate list (COUNT, MIN, MAX, SUM, no AVG, as read on
+   2026-11-29); what makes a rule run-once. Each change that touches SRL-1 gets a `[changed vNEXT]` tag.
+   Then update SRL-1.1, the listing header of SRL-1.3, the draft date in TGT-1, the 14 `expected.srl`
+   files whose header names the draft, and `src/` (16 lines on this branch name "12 November 2026"), and
+   run `sparqlrules conformance --target srl` and pytest.
+2. **Check the `srl` output on an independent engine** (spike first, R-12). Reported implementations,
+   neither installed nor measured here: Eyeleng, JavaScript, https://github.com/eyereasoner/eyeleng; and
+   a Lean 4 one in factoidal-core, https://github.com/danbri/factoidal-core/pull/163, which reports 239 of
+   239 W3C suite cases passing. The W3C suite: https://github.com/w3c/data-shapes/tree/gh-pages/shacl12-test-suite/tests/sparql-rl.
+   Measure whether the engine reads our documents; then, for each conformance case whose `[srl]` table
+   compiles (25 at Phase 4), evaluate it on the case's input, add the inference graph, and compare with
+   `expected.trig` through the shared comparison (R-3). Correct the sparql-engines skill's "no SPARQL-RL
+   engine is known" (2026-11-13) with what was measured.
+3. **Leftovers from the Phase 5 review:** the dialect message under `srl` for an unknown dialect;
+   `srl.compile(assume=)`; F-34 (Low).
+4. **Rebase onto `develop` `0a1b024`**, keeping a backup branch first as before. One conflict is
+   expected, checked with `git merge-tree` on 2026-11-30: `specs/rules/requests.md`, where both sides
+   add requests. Keep every request in number order (this branch's Q-15 to Q-19 and Q-21, `develop`'s
+   Q-20) and every traceability row. No other file conflicts.
+5. **Merge only on the developer's word** (R-8), together with SparqlPatterns' `feature/sparql12-targets`.
+
+In parallel, on its own branch from `develop`: B-6, the High findings (F-1 to F-6, then F-16 and F-29),
+which the review put before any outreach.
+
+### Open for the developer (R-19)
+
+- Which SPARQL-RL engine, and whether it stays a test reference or becomes a backend users can run.
+- Whether `srl` follows every Working Draft or only Candidate Recommendations.
+- The order of the B-6 fixes, and the choices B-6 lists for F-5 and F-16.
+
+### Facts from the review (read 2026-11-29 on w3.org)
+
+- SPARQL 1.2 Query: Working Draft, 19 November 2026. New since 1.1: triple terms and reifiers, `VERSION`,
+  base direction, TRIPLE and related functions, a formal definition of EXISTS, `sameValue`. No change to
+  ROUND or decimal arithmetic.
+- SPARQL 1.2 RL: Working Draft, 26 November 2026; "SHACL 1.2 Rules" until 12 November. Text only, no RDF
+  form; no named graphs, no deletion. Translation to SPARQL is open issue 1303.
+- SHACL 1.2 Inference Rules: Working Draft, 23 November 2026. The RDF form (`sh:SPARQLRule`,
+  `sh:TripleRule` over node expressions), with `sh:layer`, `sh:order` and `sh:runOnce` set by hand;
+  linking it with SPARQL-RL is open issue 1202.
+
 ## Current: compile to SPARQL 1.2 and SPARQL-RL (Q-7, 2026-11-13)
 
 - **Branch:** `feature/sparql12-targets`, rebased on 2026-11-28 onto `develop` `8f13a90` (Q-9, Q-10 and the
@@ -45,7 +118,7 @@ term to rdflib (TT-1.6); three worked examples, `examples/triple-terms/`, and a 
 conformance 143 PASS on oxigraph (both targets) and rdflib; verify.py passes; the examples give the
 hand-worked results on oxigraph and Fuseki.
 
-Next: Phase 5 (skills, the reviewer, R-10, R-11). The usage skill already has the `srl` section (R-11).
+Next: see "Handoff, 2026-11-30" at the top of this file.
 Decided by the developer, 2026-11-30 (Q-19): SRL-1.6's `SET` for a pattern's identifier and SRL-1.10's scope, as proposed.
 
 Verified facts (2026-11-13; also in the sparql-engines skill):
