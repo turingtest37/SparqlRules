@@ -97,7 +97,7 @@ pyoxigraph 0.5.12, oxrdflib 0.5.0):
 (`w3c-sparql12-query.html` §4.4): `"1.2"`; `"1.2-basic"`, which is 1.2 without triple terms; and `"1.1"`,
 which the spec discourages in a `VERSION` because it needlessly breaks 1.1 parsers.
 
-### SPARQL 1.2 RL (read 2026-11-13, WD 12 November 2026)
+### SPARQL 1.2 RL (read 2026-11-13, WD 12 November 2026; compared with the WD of 26 November 2026 on 2026-11-30)
 
 No engine for it is installed or known: the draft names no implementations, and the Jena 5.6.0
 `jena-shacl` jar has no rules package. What the `srl` target (SRL-1) depends on, from
@@ -122,8 +122,16 @@ No engine for it is installed or known: the draft names no implementations, and 
   [11], `SET ( ?v := expr )` [21], `NOT { }` [18] and `GROUP BY ?k … { } [ ?a := SUM(?x), … ]` [22];
   SUM, MIN and MAX take a variable only, COUNT a variable or `*`, with `DISTINCT` allowed [28]; a body's
   elements may follow each other with or without `.` [14]. A triple pattern may use a variable an earlier
-  SET bound: it is in scope, and only in-use variables are barred (§4.2.3). Matching treats a body's blank
+  SET bound: it is in scope, and only in-use variables are barred (§4.2.3 then, §4.2.4 since 26 November). Matching treats a body's blank
   nodes as variables and looks inside triple terms (§4.3).
+
+- compared 2026-11-30, WD 26 November 2026 against 12 November (Q-22; text diff of the two copies in
+  `docs/`): `WHERE DATA` / `NOT DATA` (match the base graph only, `.evaldata`) are renamed `WHERE GROUND` /
+  `NOT GROUND` (`.evalground`), grammar [11] and [18]; a new §4.2.3 "In-use Blank Nodes" (feature at risk,
+  issue 1445): a labelled blank node in a body is a variable, and, as in SPARQL Query, should not occur
+  across what would be two BGPs; well-formedness moved to §4.2.4. Nothing else changed: the grammar
+  otherwise, §3.6, §4.3, §4.4, §6.5 and the aggregates are word for word the same. srul: patterns cannot
+  hold a blank node (RB-6.65), so issue 1445 does not reach the `srl` output.
 
 On Fuseki/TDB2 (README, measured by the developer earlier): one request per rule for 200 forEach items took
 30 s, batched 0.5 s; 100,000 drugs: 18.6 s generic dialect, 4.1 s jena plain INSERT, 65 s SELECT-and-apply.

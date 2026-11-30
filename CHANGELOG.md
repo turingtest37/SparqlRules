@@ -92,7 +92,7 @@ before this file was started (2026-10-28) are not listed; the published history 
   `documentation/triple-terms.md`, linked from the README, the examples' index, `app-layout.md` and the
   usage skills. `validation/verify.py` checks the examples' files (section 10).
 - The `srl` target (SRL-1, Q-18): `listing()` and `compile --target srl` write the rule base as one SPARQL 1.2
-  RL rule set (W3C Working Draft 12 November 2026), `RULE <iri> { R } WHERE { body }` per rule, with the body
+  RL rule set (W3C Working Draft 26 November 2026), `RULE <iri> { R } WHERE { body }` per rule, with the body
   in the planner's order, `SET` for bindings, mints and a pattern's identifier, `FILTER IN` for a `oneOf`
   constraint, `NOT { }` with its own variables renamed apart, and `GROUP … [ ]` for an aggregation (AVG as
   SUM / COUNT). A rule base it cannot express is refused whole, with every reason (RB-6.122, RB-6.125 to

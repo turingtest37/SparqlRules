@@ -132,7 +132,7 @@ expect = "prefixed name"
 ## SPARQL-RL (`target = "srl"`, unreleased, SRL-1)
 
 `listing()` (and `sparqlrules compile --target srl`) writes the rule base as one SPARQL 1.2 RL rule set
-(W3C Working Draft 12 November 2026): `RULE <iri> { R } WHERE { body }` per rule, in run order. It is
+(W3C Working Draft 26 November 2026): `RULE <iri> { R } WHERE { body }` per rule, in run order. It is
 compile-only: `Runner` refuses an `srl` rule base, and `select`, `construct`, `script`, `request`,
 `item_query` and `archive_text` raise `<method>() writes SPARQL, and this rule base's target is srl`.
 The result of a SPARQL-RL engine is the inference graph: add it to the data's default graph.

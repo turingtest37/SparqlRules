@@ -5,8 +5,8 @@
 nothing new is inferred. Under `target = "srl"`, SparqlRules writes a rule base as one SPARQL-RL rule set,
 for an engine that runs SPARQL-RL instead of SPARQL Update.
 
-It follows the **W3C Working Draft of 12 November 2026**. The draft is still changing, and when it changes
-the output may change too. The exact behaviour is specified in
+It follows the **W3C Working Draft of 26 November 2026**. The draft is still changing. The target follows
+each Working Draft as it is published, so the output may change with it. The exact behaviour is specified in
 [`specs/compiler/srl-generation.md`](../specs/compiler/srl-generation.md) (SRL-1) and
 [`specs/compiler/targets.md`](../specs/compiler/targets.md) (TGT-1).
 
@@ -42,7 +42,7 @@ open("orders.srl", "w").write(rb.listing())
 compiles to this (`output_prefixes=["rdf", "xsd", "ex"]`, the datatype list shortened):
 
 ```
-# SPARQL 1.2 RL (W3C Working Draft 12 November 2026), compiled from rules.
+# SPARQL 1.2 RL (W3C Working Draft 26 November 2026), compiled from rules.
 # The result is the inference graph: the new triples only. Evaluate it on the
 # default graph of the data with the reference data added, and add it to that graph.
 # Order the rules run in under sparqlrules, which SPARQL-RL's strata agree with:

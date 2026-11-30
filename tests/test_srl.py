@@ -60,7 +60,7 @@ def test_the_listing_of_one_rule(tmp_path):
     """SRL-1.3, SRL-1.4: the header, VERSION "1.2", the PREFIX lines, then the rule; one final newline."""
     text = rb(tmp_path, TAG).listing()
     assert text == (
-        "# SPARQL 1.2 RL (W3C Working Draft 12 November 2026), compiled from rules.\n"
+        "# SPARQL 1.2 RL (W3C Working Draft 26 November 2026), compiled from rules.\n"
         "# The result is the inference graph: the new triples only. Evaluate it on the\n"
         "# default graph of the data with the reference data added, and add it to that graph.\n"
         "# Order the rules run in under sparqlrules, which SPARQL-RL's strata agree with:\n"

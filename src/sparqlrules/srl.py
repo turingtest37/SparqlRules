@@ -1,4 +1,4 @@
-"""Compile a rule base to SPARQL 1.2 RL (the srl target, SRL-1), W3C Working Draft 12 November 2026.
+"""Compile a rule base to SPARQL 1.2 RL (the srl target, SRL-1), W3C Working Draft 26 November 2026.
 
 A SPARQL-RL rule is RULE <iri> { head } WHERE { body }; the engine stratifies the rules by their
 dependencies, applies each stratum until nothing new is inferred, and returns the new triples
@@ -23,7 +23,7 @@ from .emit import Assign, Block, Not, Test, Values
 from .expr import RuleError
 from .ns import AGGREGATES, SRUL
 
-DRAFT = "W3C Working Draft 12 November 2026"
+DRAFT = "W3C Working Draft 26 November 2026"
 
 
 # -- what is refused (SRL-1.11, SRL-1.12) ------------------------------------------------------

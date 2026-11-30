@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en-US"><head>
 <meta charset="utf-8">
-<meta name="generator" content="ReSpec 37.5.0">
+<meta name="generator" content="ReSpec 37.6.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <style>
 span.example-title{text-transform:none}
@@ -42,6 +42,14 @@ dfn{cursor:pointer}
 .dfn-panel ul{padding:0}
 .dfn-panel li{margin-left:1em}
 .dfn-panel.docked{position:fixed;left:.5em;top:unset;bottom:2em;margin:0 auto;max-width:calc(100vw - .75em * 2 - .5em - .2em * 2);max-height:30vh;overflow:auto}
+.dfn-panel .dfn-panel-lt{list-style:none;padding:0}
+.dfn-panel .dfn-panel-lt code{-webkit-user-select:all;user-select:all}
+.dfn-panel .dfn-panel-copy-btn{display:inline-flex;align-items:center;gap:.25em;padding:0;border:0;background:0 0;font:inherit;color:inherit;cursor:pointer;text-align:start}
+.dfn-panel .dfn-panel-copy-btn svg{display:block;box-sizing:content-box;height:.85em;width:auto;padding:0 .2em;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:.2em;fill:currentColor;opacity:0}
+.dfn-panel .dfn-panel-copy-btn:focus svg,.dfn-panel .dfn-panel-lt li:hover .dfn-panel-copy-btn svg{opacity:1}
+.dfn-panel .dfn-panel-copy-btn:hover svg{background:color-mix(in srgb,currentColor 15%,transparent)}
+.dfn-panel .dfn-panel-copy-btn:active svg{background:color-mix(in srgb,currentColor 30%,transparent);box-shadow:inset 0 1px 2px color-mix(in srgb,currentColor 50%,transparent)}
+.respec-visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 </style>
     
     
@@ -219,7 +227,7 @@ ul.index code{color:inherit}
 #index-defined-here .print-only{display:initial}
 }
 </style>
-<meta name="revision" content="04ecbb4a5b930f4fa9df6c399ac5c98ccec672c9">
+<meta name="revision" content="8c3ec4392fabf0946875adc368a260b478014f29">
 <meta name="description" content="This document defines SPARQL-RL, a
         Datalog-style rules language for RDF.">
 <link rel="canonical" href="https://www.w3.org/TR/sparql12-rl/">
@@ -337,12 +345,12 @@ var[data-type]:hover::after,var[data-type]:hover::before{opacity:1}
     "no-unused-dfns": false
   },
   "testSuiteURI": "https://github.com/w3c/data-shapes/tree/gh-pages/shacl12-test-suite/tests/sparql-rl",
-  "gitRevision": "04ecbb4a5b930f4fa9df6c399ac5c98ccec672c9",
-  "publishDate": "2026-11-12",
+  "gitRevision": "8c3ec4392fabf0946875adc368a260b478014f29",
+  "publishDate": "2026-11-26",
   "previousMaturity": "WD",
-  "previousPublishDate": "2026-11-09",
-  "publishISODate": "2026-11-12T00:00:00.000Z",
-  "generatedSubtitle": "W3C Working Draft 12 November 2026"
+  "previousPublishDate": "2026-11-23",
+  "publishISODate": "2026-11-26T00:00:00.000Z",
+  "generatedSubtitle": "W3C Working Draft 26 November 2026"
 }</script>
 <link rel="stylesheet" href="https://www.w3.org/StyleSheets/TR/2021/W3C-WD">
 <link rel="stylesheet" href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)"></head>
@@ -351,12 +359,12 @@ var[data-type]:hover::after,var[data-type]:hover::before{opacity:1}
     <p class="logos"><a class="logo" href="https://www.w3.org/"><img crossorigin="" alt="W3C" height="48" src="https://www.w3.org/StyleSheets/TR/2021/logos/W3C" width="72">
   </a></p>
     <h1 id="title" class="title">SPARQL 1.2 RL</h1> 
-    <p id="w3c-state"><a href="https://www.w3.org/standards/types#WD">W3C Working Draft</a> <time class="dt-published" datetime="2026-11-12">12 November 2026</time></p>
+    <p id="w3c-state"><a href="https://www.w3.org/standards/types#WD">W3C Working Draft</a> <time class="dt-published" datetime="2026-11-26">26 November 2026</time></p>
     <details open="">
       <summary>More details about this document</summary>
       <dl>
         <dt>This version:</dt><dd>
-                  <a class="u-url" href="https://www.w3.org/TR/2026/WD-sparql12-rl-20261112/">https://www.w3.org/TR/2026/WD-sparql12-rl-20261112/</a>
+                  <a class="u-url" href="https://www.w3.org/TR/2026/WD-sparql12-rl-20261126/">https://www.w3.org/TR/2026/WD-sparql12-rl-20261126/</a>
                 </dd>
         <dt>Latest published version:</dt><dd>
                   <a href="https://www.w3.org/TR/sparql12-rl/">https://www.w3.org/TR/sparql12-rl/</a>
@@ -492,7 +500,7 @@ var[data-type]:hover::after,var[data-type]:hover::before{opacity:1}
   </p><p>
                           This document is governed by the
                           <a id="w3c_process_revision" href="https://www.w3.org/policies/process/20250818/">18 August 2025 <abbr title="World Wide Web Consortium">W3C</abbr> Process Document</a>.
-                        </p></section><nav id="toc"><h2 class="introductory" id="table-of-contents">Table of Contents</h2><ol class="toc"><li class="tocline"><a class="tocxref" href="#abstract">Abstract</a></li><li class="tocline"><a class="tocxref" href="#sotd">Status of This Document</a></li><li class="tocline"><a class="tocxref" href="#introduction"><bdi class="secno">1. </bdi>Introduction</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#terminology"><bdi class="secno">1.1 </bdi>Terminology</a></li><li class="tocline"><a class="tocxref" href="#conventions"><bdi class="secno">1.2 </bdi>Document Conventions</a></li></ol></li><li class="tocline"><a class="tocxref" href="#conformance"><bdi class="secno">2. </bdi>Conformance</a></li><li class="tocline"><a class="tocxref" href="#overview"><bdi class="secno">3. </bdi>SPARQL-RL Overview</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#desc-triple-patterns"><bdi class="secno">3.1 </bdi>Triple Patterns</a></li><li class="tocline"><a class="tocxref" href="#desc-recursion"><bdi class="secno">3.2 </bdi>Recursion</a></li><li class="tocline"><a class="tocxref" href="#desc-filtering"><bdi class="secno">3.3 </bdi>Filtering</a></li><li class="tocline"><a class="tocxref" href="#desc-negation"><bdi class="secno">3.4 </bdi>Negation</a></li><li class="tocline"><a class="tocxref" href="#desc-creating-rdf-terms"><bdi class="secno">3.5 </bdi>Assignment and Creating RDF Terms</a></li><li class="tocline"><a class="tocxref" href="#desc-aggregation"><bdi class="secno">3.6 </bdi>Grouping and Aggregation</a></li><li class="tocline"><a class="tocxref" href="#desc-import"><bdi class="secno">3.7 </bdi>Importing Rule Sets</a></li><li class="tocline"><a class="tocxref" href="#data-blocks"><bdi class="secno">3.8 </bdi>Data Blocks</a></li><li class="tocline"><a class="tocxref" href="#match-base-data"><bdi class="secno">3.9 </bdi>Matching Base Data</a></li><li class="tocline"><a class="tocxref" href="#about-evaluation"><bdi class="secno">3.10 </bdi>Evaluating a Rule Set</a></li></ol></li><li class="tocline"><a class="tocxref" href="#rules-abstract-syntax"><bdi class="secno">4. </bdi>SPARQL-RL Abstract Syntax</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#rules-defns"><bdi class="secno">4.1 </bdi>Elements of the Abstract Syntax</a></li><li class="tocline"><a class="tocxref" href="#wellformed"><bdi class="secno">4.2 </bdi>Well-formedness Conditions</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#in-scope-variables"><bdi class="secno">4.2.1 </bdi>In-scope Variables</a></li><li class="tocline"><a class="tocxref" href="#in-use-variables"><bdi class="secno">4.2.2 </bdi>In-use Variables</a></li><li class="tocline"><a class="tocxref" href="#well-formed-rules"><bdi class="secno">4.2.3 </bdi>Well-formed Rules</a></li></ol></li><li class="tocline"><a class="tocxref" href="#rule-dependency"><bdi class="secno">4.3 </bdi>Rule Dependency</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#dependency-graph"><bdi class="secno">4.3.1 </bdi>Dependency Graph</a></li><li class="tocline"><a class="tocxref" href="#dependency-graph-construction-algorithm"><bdi class="secno">4.3.2 </bdi>Dependency Graph Algorithm</a></li></ol></li><li class="tocline"><a class="tocxref" href="#stratification"><bdi class="secno">4.4 </bdi>Stratification</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#stratification-condition"><bdi class="secno">4.4.1 </bdi>Stratification Condition</a></li><li class="tocline"><a class="tocxref" href="#stratification-algorithm"><bdi class="secno">4.4.2 </bdi>Stratification Algorithm</a></li></ol></li><li class="tocline"><a class="tocxref" href="#process-imports"><bdi class="secno">4.5 </bdi>Processing Imports</a></li></ol></li><li class="tocline"><a class="tocxref" href="#srl-sparql-relationship"><bdi class="secno">5. </bdi>Relationship between SPARQL-RL and SPARQL</a></li><li class="tocline"><a class="tocxref" href="#rule-set-evaluation"><bdi class="secno">6. </bdi>Rule Set Evaluation</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#rule-eval-definitions"><bdi class="secno">6.1 </bdi>Evaluation Definitions</a></li><li class="tocline"><a class="tocxref" href="#evaluation-preparation"><bdi class="secno">6.2 </bdi>Preparation for Evaluation</a></li><li class="tocline"><a class="tocxref" href="#eval-expression"><bdi class="secno">6.3 </bdi>Evaluation of an Expression</a></li><li class="tocline"><a class="tocxref" href="#eval-aggregatefunction"><bdi class="secno">6.4 </bdi>Evaluation of an Aggregate Function</a></li><li class="tocline"><a class="tocxref" href="#eval-rule"><bdi class="secno">6.5 </bdi>Evaluation of a Rule</a></li><li class="tocline"><a class="tocxref" href="#eval-rule-set"><bdi class="secno">6.6 </bdi>Evaluation of a Rule Set</a></li><li class="tocline"><a class="tocxref" href="#eval-worked-example"><bdi class="secno">6.7 </bdi>Worked Example</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#worked-example-dependencies"><bdi class="secno">6.7.1 </bdi>Determining the Dependencies</a></li><li class="tocline"><a class="tocxref" href="#worked-example-stratification"><bdi class="secno">6.7.2 </bdi>Calculating the Stratification</a></li><li class="tocline"><a class="tocxref" href="#worked-example-evaluation"><bdi class="secno">6.7.3 </bdi>Evaluating the Strata</a></li></ol></li></ol></li><li class="tocline"><a class="tocxref" href="#sparql-rl-grammar"><bdi class="secno">7. </bdi>SPARQL-RL Grammar</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#version-announcement"><bdi class="secno">7.1 </bdi>Version Announcement</a></li><li class="tocline"><a class="tocxref" href="#grammar-ws"><bdi class="secno">7.2 </bdi>White Space</a></li><li class="tocline"><a class="tocxref" href="#grammar-comments"><bdi class="secno">7.3 </bdi>Comments</a></li><li class="tocline"><a class="tocxref" href="#iri-references"><bdi class="secno">7.4 </bdi>IRI References</a></li><li class="tocline"><a class="tocxref" href="#escapes"><bdi class="secno">7.5 </bdi>Escape Sequences</a></li><li class="tocline"><a class="tocxref" href="#grammar"><bdi class="secno">7.6 </bdi>Grammar</a></li><li class="tocline"><a class="tocxref" href="#terminal-literal-strings"><bdi class="secno">7.7 </bdi>Selected Terminal Literal Strings</a></li></ol></li><li class="tocline"><a class="tocxref" href="#translate-srl-sparql"><bdi class="secno">A. </bdi>Translation of SPARQL-RL to SPARQL</a></li><li class="tocline"><a class="tocxref" href="#alg-imports"><bdi class="secno">B. </bdi>Example Imports Algorithm</a></li><li class="tocline"><a class="tocxref" href="#media-type"><bdi class="secno">C. </bdi>Internet Media Type and File Extension</a></li><li class="tocline"><a class="tocxref" href="#security-considerations"><bdi class="secno">D. </bdi>Security Considerations</a></li><li class="tocline"><a class="tocxref" href="#privacy"><bdi class="secno">E. </bdi>Privacy Considerations</a></li><li class="tocline"><a class="tocxref" href="#ack"><bdi class="secno">F. </bdi>Acknowledgments</a></li><li class="tocline"><a class="tocxref" href="#index"><bdi class="secno">G. </bdi>Index</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#index-defined-here"><bdi class="secno">G.1 </bdi>Terms defined by this specification</a></li><li class="tocline"><a class="tocxref" href="#index-defined-elsewhere"><bdi class="secno">G.2 </bdi>Terms defined by reference</a></li></ol></li><li class="tocline"><a class="tocxref" href="#issue-summary"><bdi class="secno">H. </bdi>Issue summary</a></li><li class="tocline"><a class="tocxref" href="#references"><bdi class="secno">I. </bdi>References</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#normative-references"><bdi class="secno">I.1 </bdi>Normative references</a></li><li class="tocline"><a class="tocxref" href="#informative-references"><bdi class="secno">I.2 </bdi>Informative references</a></li></ol></li></ol></nav>
+                        </p></section><nav id="toc"><h2 class="introductory" id="table-of-contents">Table of Contents</h2><ol class="toc"><li class="tocline"><a class="tocxref" href="#abstract">Abstract</a></li><li class="tocline"><a class="tocxref" href="#sotd">Status of This Document</a></li><li class="tocline"><a class="tocxref" href="#introduction"><bdi class="secno">1. </bdi>Introduction</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#terminology"><bdi class="secno">1.1 </bdi>Terminology</a></li><li class="tocline"><a class="tocxref" href="#conventions"><bdi class="secno">1.2 </bdi>Document Conventions</a></li></ol></li><li class="tocline"><a class="tocxref" href="#conformance"><bdi class="secno">2. </bdi>Conformance</a></li><li class="tocline"><a class="tocxref" href="#overview"><bdi class="secno">3. </bdi>SPARQL-RL Overview</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#desc-triple-patterns"><bdi class="secno">3.1 </bdi>Triple Patterns</a></li><li class="tocline"><a class="tocxref" href="#desc-recursion"><bdi class="secno">3.2 </bdi>Recursion</a></li><li class="tocline"><a class="tocxref" href="#desc-filtering"><bdi class="secno">3.3 </bdi>Filtering</a></li><li class="tocline"><a class="tocxref" href="#desc-negation"><bdi class="secno">3.4 </bdi>Negation</a></li><li class="tocline"><a class="tocxref" href="#desc-creating-rdf-terms"><bdi class="secno">3.5 </bdi>Assignment and Creating RDF Terms</a></li><li class="tocline"><a class="tocxref" href="#desc-aggregation"><bdi class="secno">3.6 </bdi>Grouping and Aggregation</a></li><li class="tocline"><a class="tocxref" href="#desc-import"><bdi class="secno">3.7 </bdi>Importing Rule Sets</a></li><li class="tocline"><a class="tocxref" href="#data-blocks"><bdi class="secno">3.8 </bdi>Data Blocks</a></li><li class="tocline"><a class="tocxref" href="#match-base-data"><bdi class="secno">3.9 </bdi>Matching Base Data</a></li><li class="tocline"><a class="tocxref" href="#about-evaluation"><bdi class="secno">3.10 </bdi>Evaluating a Rule Set</a></li></ol></li><li class="tocline"><a class="tocxref" href="#rules-abstract-syntax"><bdi class="secno">4. </bdi>SPARQL-RL Abstract Syntax</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#rules-defns"><bdi class="secno">4.1 </bdi>Elements of the Abstract Syntax</a></li><li class="tocline"><a class="tocxref" href="#wellformed"><bdi class="secno">4.2 </bdi>Well-formedness Conditions</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#in-scope-variables"><bdi class="secno">4.2.1 </bdi>In-scope Variables</a></li><li class="tocline"><a class="tocxref" href="#in-use-variables"><bdi class="secno">4.2.2 </bdi>In-use Variables</a></li><li class="tocline"><a class="tocxref" href="#in-use-blank-nodes"><bdi class="secno">4.2.3 </bdi>In-use Blank Nodes</a></li><li class="tocline"><a class="tocxref" href="#well-formed-rules"><bdi class="secno">4.2.4 </bdi>Well-formed Rules</a></li></ol></li><li class="tocline"><a class="tocxref" href="#rule-dependency"><bdi class="secno">4.3 </bdi>Rule Dependency</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#dependency-graph"><bdi class="secno">4.3.1 </bdi>Dependency Graph</a></li><li class="tocline"><a class="tocxref" href="#dependency-graph-construction-algorithm"><bdi class="secno">4.3.2 </bdi>Dependency Graph Algorithm</a></li></ol></li><li class="tocline"><a class="tocxref" href="#stratification"><bdi class="secno">4.4 </bdi>Stratification</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#stratification-condition"><bdi class="secno">4.4.1 </bdi>Stratification Condition</a></li><li class="tocline"><a class="tocxref" href="#stratification-algorithm"><bdi class="secno">4.4.2 </bdi>Stratification Algorithm</a></li></ol></li><li class="tocline"><a class="tocxref" href="#process-imports"><bdi class="secno">4.5 </bdi>Processing Imports</a></li></ol></li><li class="tocline"><a class="tocxref" href="#srl-sparql-relationship"><bdi class="secno">5. </bdi>Relationship between SPARQL-RL and SPARQL</a></li><li class="tocline"><a class="tocxref" href="#rule-set-evaluation"><bdi class="secno">6. </bdi>Rule Set Evaluation</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#rule-eval-definitions"><bdi class="secno">6.1 </bdi>Evaluation Definitions</a></li><li class="tocline"><a class="tocxref" href="#evaluation-preparation"><bdi class="secno">6.2 </bdi>Preparation for Evaluation</a></li><li class="tocline"><a class="tocxref" href="#eval-expression"><bdi class="secno">6.3 </bdi>Evaluation of an Expression</a></li><li class="tocline"><a class="tocxref" href="#eval-aggregatefunction"><bdi class="secno">6.4 </bdi>Evaluation of an Aggregate Function</a></li><li class="tocline"><a class="tocxref" href="#eval-rule"><bdi class="secno">6.5 </bdi>Evaluation of a Rule</a></li><li class="tocline"><a class="tocxref" href="#eval-rule-set"><bdi class="secno">6.6 </bdi>Evaluation of a Rule Set</a></li><li class="tocline"><a class="tocxref" href="#eval-worked-example"><bdi class="secno">6.7 </bdi>Worked Example</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#worked-example-dependencies"><bdi class="secno">6.7.1 </bdi>Determining the Dependencies</a></li><li class="tocline"><a class="tocxref" href="#worked-example-stratification"><bdi class="secno">6.7.2 </bdi>Calculating the Stratification</a></li><li class="tocline"><a class="tocxref" href="#worked-example-evaluation"><bdi class="secno">6.7.3 </bdi>Evaluating the Strata</a></li></ol></li></ol></li><li class="tocline"><a class="tocxref" href="#sparql-rl-grammar"><bdi class="secno">7. </bdi>SPARQL-RL Grammar</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#version-announcement"><bdi class="secno">7.1 </bdi>Version Announcement</a></li><li class="tocline"><a class="tocxref" href="#grammar-ws"><bdi class="secno">7.2 </bdi>White Space</a></li><li class="tocline"><a class="tocxref" href="#grammar-comments"><bdi class="secno">7.3 </bdi>Comments</a></li><li class="tocline"><a class="tocxref" href="#iri-references"><bdi class="secno">7.4 </bdi>IRI References</a></li><li class="tocline"><a class="tocxref" href="#escapes"><bdi class="secno">7.5 </bdi>Escape Sequences</a></li><li class="tocline"><a class="tocxref" href="#grammar"><bdi class="secno">7.6 </bdi>Grammar</a></li><li class="tocline"><a class="tocxref" href="#terminal-literal-strings"><bdi class="secno">7.7 </bdi>Selected Terminal Literal Strings</a></li></ol></li><li class="tocline"><a class="tocxref" href="#translate-srl-sparql"><bdi class="secno">A. </bdi>Translation of SPARQL-RL to SPARQL</a></li><li class="tocline"><a class="tocxref" href="#alg-imports"><bdi class="secno">B. </bdi>Example Imports Algorithm</a></li><li class="tocline"><a class="tocxref" href="#media-type"><bdi class="secno">C. </bdi>Internet Media Type and File Extension</a></li><li class="tocline"><a class="tocxref" href="#security-considerations"><bdi class="secno">D. </bdi>Security Considerations</a></li><li class="tocline"><a class="tocxref" href="#privacy"><bdi class="secno">E. </bdi>Privacy Considerations</a></li><li class="tocline"><a class="tocxref" href="#ack"><bdi class="secno">F. </bdi>Acknowledgments</a></li><li class="tocline"><a class="tocxref" href="#index"><bdi class="secno">G. </bdi>Index</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#index-defined-here"><bdi class="secno">G.1 </bdi>Terms defined by this specification</a></li><li class="tocline"><a class="tocxref" href="#index-defined-elsewhere"><bdi class="secno">G.2 </bdi>Terms defined by reference</a></li></ol></li><li class="tocline"><a class="tocxref" href="#issue-summary"><bdi class="secno">H. </bdi>Issue summary</a></li><li class="tocline"><a class="tocxref" href="#references"><bdi class="secno">I. </bdi>References</a><ol class="toc"><li class="tocline"><a class="tocxref" href="#normative-references"><bdi class="secno">I.1 </bdi>Normative references</a></li><li class="tocline"><a class="tocxref" href="#informative-references"><bdi class="secno">I.2 </bdi>Informative references</a></li></ol></li></ol></nav>
 
     <section id="introduction"><div class="header-wrapper"><h2 id="x1-introduction"><bdi class="secno">1. </bdi>Introduction</h2><a class="self-link" href="#introduction" aria-label="Permalink for Section 1."></a></div>
       
@@ -1004,8 +1012,8 @@ WHERE {
         
         <p>
           During <a href="#rule-set-evaluation">rule set evaluation</a> it may be
-          necessary to pattern match only on the original <a data-link-type="dfn|abstract-op" href="#dfn-base-graph" class="internalDFN" id="ref-for-dfn-base-graph-3">base graph</a>,
-          not on any inferred triples.
+          necessary to pattern match only on the original <a data-link-type="dfn|abstract-op" href="#dfn-base-graph" class="internalDFN" id="ref-for-dfn-base-graph-3">base graph</a>, the
+          ground facts, not on any inferred triples.
         </p>
         <p>
           An example of this is setting a default value.
@@ -1021,22 +1029,22 @@ WHERE {
           <pre class="block ex-rules" aria-busy="false"><code class="hljs">RULE  { ?x :distanceKilometers ?kilometers }
 WHERE {
     ?x :distanceMiles ?miles .
-    NOT DATA { ?x :distanceKilometers ?km }
+    NOT GROUND { ?x :distanceKilometers ?km }
     SET ( ?kilometers := xsd:integer(?miles * 1.60934))
 }</code></pre>
           <pre class="block ex-inferred" aria-busy="false"><code class="hljs">:B :distanceKilometers 16 .</code></pre>
         </aside>
         <p>
-          Using <code>NOT DATA</code> allows other parts of the rule body to match inferred triples.
+          Using <code>NOT GROUND</code> allows other parts of the rule body to match inferred triples.
           It is also possible to perform all <a data-link-type="dfn|abstract-op" href="#dfn-rule-body" class="internalDFN" id="ref-for-dfn-rule-body-2">rule body</a> matching against the <a data-link-type="dfn|abstract-op" href="#dfn-base-graph" class="internalDFN" id="ref-for-dfn-base-graph-4">base graph</a> by
-          using <code>WHERE DATA</code>.
+          using <code>WHERE GROUND</code>.
           Such rules then only rely on matching from the base graph.
         </p>
         <aside class="example" id="example-base-data-with-where"><div class="marker">
     <a class="self-link" href="#example-base-data-with-where">Example<bdi> 11</bdi></a><span class="example-title">: Base Data with WHERE</span>
   </div>
           <pre class="block ex-rules" aria-busy="false"><code class="hljs">RULE  { ?x :distanceKilometers ?kilometers }
-WHERE DATA {
+WHERE GROUND {
     ?x :distanceMiles ?miles .
     NOT { ?x :distanceKilometers ?km }
     SET ( ?kilometers := xsd:integer(?miles * 1.60934))
@@ -1194,8 +1202,8 @@ WHERE DATA {
             It has a <dfn id="dfn-negation-element-body" tabindex="0" aria-haspopup="dialog" data-dfn-type="dfn">negation element body</dfn>
             composed of a sequence of <a data-link-type="dfn|abstract-op" href="#dfn-triple-pattern-element" class="internalDFN" id="ref-for-dfn-triple-pattern-element-2">triple pattern elements</a> and
             <a data-link-type="dfn|abstract-op" href="#dfn-filter-element" class="internalDFN" id="ref-for-dfn-filter-element-2">filter elements</a>.
-            A <a data-link-type="dfn|abstract-op" href="#dfn-negation-element" class="internalDFN" id="ref-for-dfn-negation-element-3">negation element</a> has <a href="#negation.evaldata">a flag</a>,
-            <code>.evaldata</code>,
+            A <a data-link-type="dfn|abstract-op" href="#dfn-negation-element" class="internalDFN" id="ref-for-dfn-negation-element-3">negation element</a> has <a href="#negation.evalground">a flag</a>,
+            <code>.evalground</code>,
             to indicate which graph to use for matching
             the <a data-link-type="dfn|abstract-op" href="#dfn-negation-element-body" class="internalDFN" id="ref-for-dfn-negation-element-body-1">negation element body</a>.
           </dd>
@@ -1275,7 +1283,7 @@ WHERE DATA {
           <dd>
             A <a data-link-type="dfn|abstract-op" href="#dfn-rule" class="internalDFN" id="ref-for-dfn-rule-4">rule</a> contains a <a data-link-type="dfn|abstract-op" href="#dfn-rule-head" class="internalDFN" id="ref-for-dfn-rule-head-8">rule head</a> (often just "head"),
             a <a data-link-type="dfn|abstract-op" href="#dfn-rule-body" class="internalDFN" id="ref-for-dfn-rule-body-5">rule body</a> (often just "body"),
-            and <a href="#rule.evaldata">a flag</a> <code>.evaldata</code>
+            and <a href="#rule.evalground">a flag</a> <code>.evalground</code>
             to indicate which
             graph to use for matching <a data-link-type="dfn|abstract-op" href="#dfn-triple-pattern" class="internalDFN" id="ref-for-dfn-triple-pattern-6">triple patterns</a> in the body.
             A rule can be given a URI or a blank node to help identify it.
@@ -1425,7 +1433,7 @@ WHERE DATA {
               <td>The <a data-link-type="dfn|abstract-op" href="#dfn-rule-element" class="internalDFN" id="ref-for-dfn-rule-element-10">rule elements</a> of the <a data-link-type="dfn|abstract-op" href="#dfn-rule" class="internalDFN" id="ref-for-dfn-rule-7">rule</a>.</td>
             </tr>
             <tr>
-              <td><code id="rule.evaldata">rule.evaldata</code></td>
+              <td><code id="rule.evalground">rule.evalground</code></td>
               <td>A boolean flag; if <i>false</i>, the <a data-link-type="dfn|abstract-op" href="#dfn-rule-body" class="internalDFN" id="ref-for-dfn-rule-body-9">rule body</a> is matched
                 against the <a data-link-type="dfn|abstract-op" href="#dfn-base-graph" class="internalDFN" id="ref-for-dfn-base-graph-17">base graph</a>.
               </td>
@@ -1454,7 +1462,7 @@ WHERE DATA {
               </td>
             </tr>
             <tr>
-              <td><code id="negation.evaldata">negation.evaldata</code></td>
+              <td><code id="negation.evalground">negation.evalground</code></td>
               <td>A boolean flag; if <i>false</i>, the <code>negation.inner</code> is matched
                 against the <a data-link-type="dfn|abstract-op" href="#dfn-base-graph" class="internalDFN" id="ref-for-dfn-base-graph-18">base graph</a>.</td>
             </tr>
@@ -1684,7 +1692,30 @@ WHERE DATA {
           </p>
         </section>
 
-        <section id="well-formed-rules"><div class="header-wrapper"><h4 id="x4-2-3-well-formed-rules"><bdi class="secno">4.2.3 </bdi>Well-formed Rules</h4><a class="self-link" href="#well-formed-rules" aria-label="Permalink for Section 4.2.3"></a></div>
+        <section id="in-use-blank-nodes"><div class="header-wrapper"><h4 id="x4-2-3-in-use-blank-nodes"><bdi class="secno">4.2.3 </bdi>In-use Blank Nodes</h4><a class="self-link" href="#in-use-blank-nodes" aria-label="Permalink for Section 4.2.3"></a></div>
+          
+          <div class="issue atrisk" id="issue-container-number-1445"><div class="issue-title marker" id="h-issue"><a href="https://github.com/w3c/data-shapes/issues/1445"><span class="issue-number">(Feature at Risk) Issue 1445</span></a><span class="issue-label">: SRL: "inUse" well-formedness for blank nodes in the rule body <a class="respec-gh-label" href="https://github.com/w3c/data-shapes/issues/?q=is%3Aissue+is%3Aopen+label%3A%22SPARQL-RL%22" style="background-color: rgb(48, 98, 22); color: rgb(255, 255, 255);" aria-label="GitHub label: SPARQL-RL">SPARQL-RL</a></span></div><div class="atrisk">
+            <p>
+              Blank nodes are treated as a variables in a rule body. When blank
+              nodes are given explicit labels (that is, written as <code>_:...</code>), 
+              they may appear in any place in rule body element 
+              which uses triple patterns.
+              Usage of blank nodes should align with expectations from SPARQL Query.
+            </p>
+            <p>
+              In SPARQL Query, there is a parser rule forbidding reuse of labels
+              across basic graph pattern (BGP) boundaries. This is related to the
+              entailment extension point. The effect in SPARQL Query is that a blank
+              node identifier cannot occur in more than one basic graph pattern.
+            </p>
+            <p>
+              SPARQL-RL does not have basic graph patterns as such, but adjacent
+              triple patterns have a similar effect.
+            </p>
+          </div></div>
+        </section>
+
+        <section id="well-formed-rules"><div class="header-wrapper"><h4 id="x4-2-4-well-formed-rules"><bdi class="secno">4.2.4 </bdi>Well-formed Rules</h4><a class="self-link" href="#well-formed-rules" aria-label="Permalink for Section 4.2.4"></a></div>
           
           <p>
             A sequence of <a data-link-type="dfn|abstract-op" href="#dfn-rule-element" class="internalDFN" id="ref-for-dfn-rule-element-14">rule elements</a>, <var>S</var>,
@@ -1810,7 +1841,7 @@ WHERE DATA {
           which can then cause <code>R1</code> to be reevaluated with the new triples from <code>R2</code>.
         </p>
         <p>
-          A rule with flag <code>.evaldata</code> set to <code>false</code> matches using the
+          A rule with flag <code>.evalground</code> set to <code>false</code> matches using the
           <a data-link-type="dfn|abstract-op" href="#dfn-base-graph" class="internalDFN" id="ref-for-dfn-base-graph-19">base graph</a> and the rule has no dependencies.
         </p>
         <p>
@@ -1869,9 +1900,9 @@ RULE { ?x :status :criticallyExposed } WHERE { ?x :exposedTo ?v }</code></pre>
             <p>
               Rule <code>R1</code> <dfn data-lt="depends-on-rule" data-lt-nodefault="" id="dfn-depends-on-rule" tabindex="0" aria-haspopup="dialog" data-dfn-type="dfn">depends on</dfn>
               rule <code>R2</code> if
-              <code>R1.evaldata</code> is <code>true</code> and any <a data-link-type="dfn|abstract-op" href="#dfn-triple-pattern" class="internalDFN" id="ref-for-dfn-triple-pattern-12">triple pattern</a> in the body of <code>R1</code>,
+              <code>R1.evalground</code> is <code>true</code> and any <a data-link-type="dfn|abstract-op" href="#dfn-triple-pattern" class="internalDFN" id="ref-for-dfn-triple-pattern-12">triple pattern</a> in the body of <code>R1</code>,
               whether as a <a data-link-type="dfn|abstract-op" href="#dfn-triple-pattern-element" class="internalDFN" id="ref-for-dfn-triple-pattern-element-11">triple pattern element</a>, inside a
-              <a data-link-type="dfn|abstract-op" href="#dfn-negation-element" class="internalDFN" id="ref-for-dfn-negation-element-11">negation element</a> <code>neg</code> where <code>neg.evaldata</code> is <code>true</code>,
+              <a data-link-type="dfn|abstract-op" href="#dfn-negation-element" class="internalDFN" id="ref-for-dfn-negation-element-11">negation element</a> <code>neg</code> where <code>neg.evalground</code> is <code>true</code>,
               or inside a <a data-link-type="dfn|abstract-op" href="#dfn-group-pattern" class="internalDFN" id="ref-for-dfn-group-pattern-13">group pattern</a>,
               <a href="#dfn-depends-pattern-template" id="ref-for-dfn-depends-pattern-template-1">depends on a triple template</a>
               in the head of <code>R2</code>.
@@ -1885,7 +1916,7 @@ RULE { ?x :status :criticallyExposed } WHERE { ?x :exposedTo ?v }</code></pre>
             </p>
             <ul>
               <li>A <a data-link-type="dfn|abstract-op" href="#dfn-triple-pattern" class="internalDFN" id="ref-for-dfn-triple-pattern-13">triple pattern</a> occurring inside a <a data-link-type="dfn|abstract-op" href="#dfn-negation-element" class="internalDFN" id="ref-for-dfn-negation-element-12">negation element</a> of
-                <code>R1</code> where the <a data-link-type="dfn|abstract-op" href="#dfn-negation-element" class="internalDFN" id="ref-for-dfn-negation-element-13">negation element</a> flag <code>.evaldata</code> is <code>true</code>
+                <code>R1</code> where the <a data-link-type="dfn|abstract-op" href="#dfn-negation-element" class="internalDFN" id="ref-for-dfn-negation-element-13">negation element</a> flag <code>.evalground</code> is <code>true</code>
                 matches a <a data-link-type="dfn|abstract-op" href="#dfn-triple-template" class="internalDFN" id="ref-for-dfn-triple-template-14">triple template</a> in the <a data-link-type="dfn|abstract-op" href="#dfn-rule-head" class="internalDFN" id="ref-for-dfn-rule-head-15">rule head</a> of <code>R2</code>.
               </li>
               
@@ -1997,7 +2028,7 @@ define buildDependencyGraph(ruleSet):
     foreach rule R1 in ruleSet.rules:
         let bodyDependencies = {}
 
-        if R1.evaldata then:
+        if R1.evalground then:
             # Classify each triple pattern TP in the rule as requiring
             # "open" or "closed" depending on whether it is in a
             # negation element or a group pattern, or not.
@@ -2008,7 +2039,7 @@ define buildDependencyGraph(ruleSet):
                 else if RBE is a filter element:
                     # Do nothing
                 else if RBE is a negation element:
-                    if RBE.evaldata then:
+                    if RBE.evalground then:
                         foreach triple pattern TP in RBE.inner:
                             let item be a pair (TP, "closed")
                             add item to bodyDependencies
@@ -2773,7 +2804,7 @@ define evalRuleElements(B, SEQ, G, GD):
             SEQ1 = {}
             foreach solution <var>μ</var> in SEQ:
                 S = sequence{ <var>μ</var> }
-                if N.evaldata:
+                if N.evalground:
                     NEG = evalRuleElements(N.inner, S, G, GD)
                 else:
                     NEG = evalRuleElements(N.inner, S, GD, GD)
@@ -2862,7 +2893,7 @@ define evalRule(R, G, GD):
     # Solution sequence of one solution that does not map any variables.
     let SEQ0 be the solution sequence { <var>μ<sub>0</sub></var> }
 
-    if R.evaldata:
+    if R.evalground:
         let SEQ = evalRuleElements(B, SEQ0, G, GD)
     else:
         let SEQ = evalRuleElements(B, SEQ0, GD, GD)
@@ -3781,7 +3812,7 @@ _:n3      :concerns :frontend .             # new (R5)
         <td><code>[11]</code></td>
         <td><code><span class="doc-ref" id="rRule">Rule</span></code></td>
         <td>::=</td>
-        <td><code class="gRuleBody"><span class="token">'RULE'</span> <a href="#riri">iri</a>? <a href="#rHeadTemplate">HeadTemplate</a> <span class="token">'WHERE'</span> <span class="token">'DATA'</span>? <a href="#rBodyPattern">BodyPattern</a></code></td>
+        <td><code class="gRuleBody"><span class="token">'RULE'</span> <a href="#riri">iri</a>? <a href="#rHeadTemplate">HeadTemplate</a> <span class="token">'WHERE'</span> <span class="token">'GROUND'</span>? <a href="#rBodyPattern">BodyPattern</a></code></td>
       </tr>
 
       <tr style="vertical-align: baseline">
@@ -3830,7 +3861,7 @@ _:n3      :concerns :frontend .             # new (R5)
         <td><code>[18]</code></td>
         <td><code><span class="doc-ref" id="rNegation">Negation</span></code></td>
         <td>::=</td>
-        <td><code class="gRuleBody"><span class="token">'NOT'</span> <span class="token">'DATA'</span>? <span class="token">'{'</span> <a href="#rNegationPattern">NegationPattern</a> <span class="token">'}'</span></code></td>
+        <td><code class="gRuleBody"><span class="token">'NOT'</span> <span class="token">'GROUND'</span>? <span class="token">'{'</span> <a href="#rNegationPattern">NegationPattern</a> <span class="token">'}'</span></code></td>
       </tr>
 
       <tr style="vertical-align: baseline">
@@ -4896,7 +4927,7 @@ _:n3      :concerns :frontend .             # new (R5)
 
     <section id="translate-srl-sparql" class="appendix"><div class="header-wrapper"><h2 id="a-translation-of-sparql-rl-to-sparql"><bdi class="secno">A. </bdi>Translation of SPARQL-RL to SPARQL</h2><a class="self-link" href="#translate-srl-sparql" aria-label="Permalink for Appendix A."></a></div>
       
-      <div class="issue" id="issue-container-number-1303"><div class="issue-title marker" id="h-issue"><a href="https://github.com/w3c/data-shapes/issues/1303"><span class="issue-number">Issue 1303</span></a><span class="issue-label">: SRL: Provide an algorithm to show a translation of SRL to SPARQL Query <a class="respec-gh-label" href="https://github.com/w3c/data-shapes/issues/?q=is%3Aissue+is%3Aopen+label%3A%22SPARQL-RL%22" style="background-color: rgb(48, 98, 22); color: rgb(255, 255, 255);" aria-label="GitHub label: SPARQL-RL">SPARQL-RL</a></span></div><div class="">
+      <div class="issue" id="issue-container-number-1303"><div class="issue-title marker" id="h-issue-0"><a href="https://github.com/w3c/data-shapes/issues/1303"><span class="issue-number">Issue 1303</span></a><span class="issue-label">: SRL: Provide an algorithm to show a translation of SRL to SPARQL Query <a class="respec-gh-label" href="https://github.com/w3c/data-shapes/issues/?q=is%3Aissue+is%3Aopen+label%3A%22SPARQL-RL%22" style="background-color: rgb(48, 98, 22); color: rgb(255, 255, 255);" aria-label="GitHub label: SPARQL-RL">SPARQL-RL</a></span></div><div class="">
         <p>
           Provide an algorithm to show a translation of SPARQL-RL to SPARQL Query.
         </p>
@@ -4997,7 +5028,7 @@ result is imports(RS)</pre>
             The syntax of SPARQL-RL is expressed over code points in Unicode
             [<cite><a class="bibref" data-link-type="biblio" href="#bib-unicode" title="The Unicode Standard">UNICODE</a></cite>]. The encoding is always UTF-8 [<cite><a class="bibref" data-link-type="biblio" href="#bib-rfc3629" title="UTF-8, a transformation format of ISO 10646">RFC3629</a></cite>].</dd>
           <dd>Unicode code points may also be expressed using an \uXXXX (U+0 to
-            U+FFFF) or \UXXXXXXXX syntax (for U+10000 onward)
+            U+FFFF) or \UXXXXXXXX syntax (for code points up to U+10FFFF)
             where X is a hexadecimal digit [0-9A-Fa-f],
             excluding U+D800 to U+DFFF,
             the <a href="https://www.w3.org/TR/i18n-glossary/#dfn-surrogate" id="ref-for-index-term-surrogate-code-points-3">surrogate code points</a>.
@@ -5264,11 +5295,11 @@ result is imports(RS)</pre>
       <a class="index-term" href="#dfn-version-label">version label</a> 
     <span class="print-only">§7.1</span></li><li>
       <a class="index-term" href="#dfn-well-formed-rule">well-formed rule</a> 
-    <span class="print-only">§4.2.3</span></li><li>
+    <span class="print-only">§4.2.4</span></li><li>
       <a class="index-term" href="#dfn-well-formed-rule-set">well-formed rule set</a> 
-    <span class="print-only">§4.2.3</span></li><li>
+    <span class="print-only">§4.2.4</span></li><li>
       <a class="index-term" href="#dfn-well-formed-sequence">well-formed sequence</a> 
-    <span class="print-only">§4.2.3</span></li><li>
+    <span class="print-only">§4.2.4</span></li><li>
       <a class="index-term" href="#dfn-well-formedness">Well-formedness</a> 
     <span class="print-only">§4.2</span></li>
   </ul>
@@ -5375,7 +5406,7 @@ result is imports(RS)</pre>
 
     <section class="appendix" id="issue-summary"><div class="header-wrapper"><h2 id="h-issue-summary"><bdi class="secno">H. </bdi>Issue summary</h2><a class="self-link" href="#issue-summary" aria-label="Permalink for Appendix H."></a></div>
       
-    <ul><li><a href="#issue-container-number-1303">Issue 1303</a><span style="text-transform: none">: SRL: Provide an algorithm to show a translation of SRL to SPARQL Query</span></li></ul></section>
+    <ul><li><a href="#issue-container-number-1445">Issue 1445</a><span style="text-transform: none">: SRL: "inUse" well-formedness for blank nodes in the rule body</span></li><li><a href="#issue-container-number-1303">Issue 1303</a><span style="text-transform: none">: SRL: Provide an algorithm to show a translation of SRL to SPARQL Query</span></li></ul></section>
   
 
 <section id="references" class="appendix"><div class="header-wrapper"><h2 id="i-references"><bdi class="secno">I. </bdi>References</h2><a class="self-link" href="#references" aria-label="Permalink for Appendix I."></a></div><section id="normative-references"><div class="header-wrapper"><h3 id="i-1-normative-references"><bdi class="secno">I.1 </bdi>Normative references</h3><a class="self-link" href="#normative-references" aria-label="Permalink for Appendix I.1"></a></div>
@@ -5385,7 +5416,7 @@ result is imports(RS)</pre>
     </dd><dt id="bib-i18n-glossary">[I18N-GLOSSARY]</dt><dd>
       <a href="https://www.w3.org/TR/i18n-glossary/"><cite>Internationalization Glossary</cite></a>. Richard Ishida; Addison Phillips.  W3C. 17 October 2024. W3C Working Group Note. URL: <a href="https://www.w3.org/TR/i18n-glossary/">https://www.w3.org/TR/i18n-glossary/</a>
     </dd><dt id="bib-rdf12-concepts">[RDF12-CONCEPTS]</dt><dd>
-      <a href="https://www.w3.org/TR/rdf12-concepts/"><cite>RDF 1.2 Concepts and Abstract Data Model</cite></a>. Gregg Kellogg; Olaf Hartig; Pierre-Antoine Champin; Andy Seaborne.  W3C. 11 November 2026. CRD. URL: <a href="https://www.w3.org/TR/rdf12-concepts/">https://www.w3.org/TR/rdf12-concepts/</a>
+      <a href="https://www.w3.org/TR/rdf12-concepts/"><cite>RDF 1.2 Concepts and Abstract Data Model</cite></a>. Gregg Kellogg; Olaf Hartig; Pierre-Antoine Champin; Andy Seaborne.  W3C. 16 November 2026. CRD. URL: <a href="https://www.w3.org/TR/rdf12-concepts/">https://www.w3.org/TR/rdf12-concepts/</a>
     </dd><dt id="bib-rdf12-turtle">[RDF12-TURTLE]</dt><dd>
       <a href="https://www.w3.org/TR/rdf12-turtle/"><cite>RDF 1.2 Turtle</cite></a>. Gregg Kellogg; Andy Seaborne; Dominik Tomaszuk.  W3C. 11 November 2026. W3C Working Draft. URL: <a href="https://www.w3.org/TR/rdf12-turtle/">https://www.w3.org/TR/rdf12-turtle/</a>
     </dd><dt id="bib-rfc2119">[RFC2119]</dt><dd>
@@ -5401,7 +5432,7 @@ result is imports(RS)</pre>
     </dd><dt id="bib-rfc8174">[RFC8174]</dt><dd>
       <a href="https://www.rfc-editor.org/info/rfc8174/"><cite>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</cite></a>. B. Leiba.  IETF. May 2017. Best Current Practice. URL: <a href="https://www.rfc-editor.org/info/rfc8174/">https://www.rfc-editor.org/info/rfc8174/</a>
     </dd><dt id="bib-sparql12-query">[SPARQL12-QUERY]</dt><dd>
-      <a href="https://www.w3.org/TR/sparql12-query/"><cite>SPARQL 1.2 Query Language</cite></a>. Olaf Hartig; Andy Seaborne; Ruben Taelman; Gregory Williams; Thomas Pellissier Tanon.  W3C. 1 November 2026. W3C Working Draft. URL: <a href="https://www.w3.org/TR/sparql12-query/">https://www.w3.org/TR/sparql12-query/</a>
+      <a href="https://www.w3.org/TR/sparql12-query/"><cite>SPARQL 1.2 Query Language</cite></a>. Olaf Hartig; Andy Seaborne; Ruben Taelman; Gregory Williams; Thomas Pellissier Tanon.  W3C. 19 November 2026. W3C Working Draft. URL: <a href="https://www.w3.org/TR/sparql12-query/">https://www.w3.org/TR/sparql12-query/</a>
     </dd><dt id="bib-unicode">[UNICODE]</dt><dd>
       <a href="https://www.unicode.org/versions/latest/"><cite>The Unicode Standard</cite></a>.  Unicode Consortium. URL: <a href="https://www.unicode.org/versions/latest/">https://www.unicode.org/versions/latest/</a>
     </dd></dl>
@@ -5412,7 +5443,7 @@ result is imports(RS)</pre>
     </dd></dl>
   </section></section><p role="navigation" id="back-to-top">
     <a href="#title"><abbr title="Back to Top">↑</abbr></a>
-  </p><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-conforming-sparql-rl-document" aria-label="Links in this document to definition: conforming SPARQL-RL document">
+  </p><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-conforming-sparql-rl-document" aria-label="Details for definition: conforming SPARQL-RL document">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-conforming-sparql-rl-document" aria-label="Permalink for definition: conforming SPARQL-RL document. Activate to close this dialog.">Permalink</a>
@@ -5420,10 +5451,10 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
       <li>Not referenced in this document.</li>
-    </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-expression" aria-label="Links in this document to definition: Expression">
+    </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-expression" aria-label="Details for definition: Expression">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-expression" aria-label="Permalink for definition: Expression. Activate to close this dialog.">Permalink</a>
@@ -5431,12 +5462,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-expression-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-expression-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-expression-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-expression-4" title="Reference 4">(4)</a> <a href="#ref-for-dfn-expression-5" title="Reference 5">(5)</a> <a href="#ref-for-dfn-expression-6" title="Reference 6">(6)</a> <a href="#ref-for-dfn-expression-7" title="Reference 7">(7)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-data-block" aria-label="Links in this document to definition: Data block">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-data-block" aria-label="Details for definition: Data block">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-data-block" aria-label="Permalink for definition: Data block. Activate to close this dialog.">Permalink</a>
@@ -5444,12 +5475,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-data-block-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-data-block-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-data-block-3" title="Reference 3">(3)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-triple-pattern" aria-label="Links in this document to definition: Triple pattern">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-triple-pattern" aria-label="Details for definition: Triple pattern">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-triple-pattern" aria-label="Permalink for definition: Triple pattern. Activate to close this dialog.">Permalink</a>
@@ -5457,7 +5488,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-triple-pattern-1" title="§ 3.1 Triple Patterns">§ 3.1 Triple Patterns</a> 
     </li><li>
@@ -5471,8 +5502,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-triple-pattern-22" title="§ 6.5 Evaluation of a Rule">§ 6.5 Evaluation of a Rule</a> <a href="#ref-for-dfn-triple-pattern-23" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-triple-template" aria-label="Links in this document to definition: Triple template">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-triple-template" aria-label="Details for definition: Triple template">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-triple-template" aria-label="Permalink for definition: Triple template. Activate to close this dialog.">Permalink</a>
@@ -5480,11 +5511,11 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-triple-template-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-triple-template-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-triple-template-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-triple-template-4" title="Reference 4">(4)</a> <a href="#ref-for-dfn-triple-template-5" title="Reference 5">(5)</a> <a href="#ref-for-dfn-triple-template-6" title="Reference 6">(6)</a> <a href="#ref-for-dfn-triple-template-7" title="Reference 7">(7)</a> 
     </li><li>
-      <a href="#ref-for-dfn-triple-template-8" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-triple-template-8" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-triple-template-9" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> <a href="#ref-for-dfn-triple-template-10" title="Reference 2">(2)</a> <a href="#ref-for-dfn-triple-template-11" title="Reference 3">(3)</a> <a href="#ref-for-dfn-triple-template-12" title="Reference 4">(4)</a> <a href="#ref-for-dfn-triple-template-13" title="Reference 5">(5)</a> <a href="#ref-for-dfn-triple-template-14" title="Reference 6">(6)</a> <a href="#ref-for-dfn-triple-template-15" title="Reference 7">(7)</a> <a href="#ref-for-dfn-triple-template-16" title="Reference 8">(8)</a> <a href="#ref-for-dfn-triple-template-17" title="Reference 9">(9)</a> 
     </li><li>
@@ -5492,8 +5523,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-triple-template-19" title="§ 6.1 Evaluation Definitions">§ 6.1 Evaluation Definitions</a> <a href="#ref-for-dfn-triple-template-20" title="Reference 2">(2)</a> <a href="#ref-for-dfn-triple-template-21" title="Reference 3">(3)</a> <a href="#ref-for-dfn-triple-template-22" title="Reference 4">(4)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-triple-pattern-element" aria-label="Links in this document to definition: Triple pattern element">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-triple-pattern-element" aria-label="Details for definition: Triple pattern element">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-triple-pattern-element" aria-label="Permalink for definition: Triple pattern element. Activate to close this dialog.">Permalink</a>
@@ -5501,13 +5532,13 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-triple-pattern-element-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-triple-pattern-element-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-triple-pattern-element-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-triple-pattern-element-4" title="Reference 4">(4)</a> <a href="#ref-for-dfn-triple-pattern-element-5" title="Reference 5">(5)</a> 
     </li><li>
       <a href="#ref-for-dfn-triple-pattern-element-6" title="§ 4.2.1 In-scope Variables">§ 4.2.1 In-scope Variables</a> <a href="#ref-for-dfn-triple-pattern-element-7" title="Reference 2">(2)</a> 
     </li><li>
-      <a href="#ref-for-dfn-triple-pattern-element-8" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> <a href="#ref-for-dfn-triple-pattern-element-9" title="Reference 2">(2)</a> 
+      <a href="#ref-for-dfn-triple-pattern-element-8" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> <a href="#ref-for-dfn-triple-pattern-element-9" title="Reference 2">(2)</a> 
     </li><li>
       <a href="#ref-for-dfn-triple-pattern-element-10" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> <a href="#ref-for-dfn-triple-pattern-element-11" title="Reference 2">(2)</a> 
     </li><li>
@@ -5515,8 +5546,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-triple-pattern-element-13" title="§ 6.7.1 Determining the Dependencies">§ 6.7.1 Determining the Dependencies</a> <a href="#ref-for-dfn-triple-pattern-element-14" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-filter-element" aria-label="Links in this document to definition: Filter element">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-filter-element" aria-label="Details for definition: Filter element">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-filter-element" aria-label="Permalink for definition: Filter element. Activate to close this dialog.">Permalink</a>
@@ -5524,20 +5555,20 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-filter-element-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-filter-element-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-filter-element-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-filter-element-4" title="Reference 4">(4)</a> <a href="#ref-for-dfn-filter-element-5" title="Reference 5">(5)</a> <a href="#ref-for-dfn-filter-element-6" title="Reference 6">(6)</a> 
     </li><li>
       <a href="#ref-for-dfn-filter-element-7" title="§ 4.2 Well-formedness Conditions">§ 4.2 Well-formedness Conditions</a> 
     </li><li>
-      <a href="#ref-for-dfn-filter-element-8" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> <a href="#ref-for-dfn-filter-element-9" title="Reference 2">(2)</a> 
+      <a href="#ref-for-dfn-filter-element-8" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> <a href="#ref-for-dfn-filter-element-9" title="Reference 2">(2)</a> 
     </li><li>
       <a href="#ref-for-dfn-filter-element-10" title="§ 5. Relationship between SPARQL-RL and SPARQL">§ 5. Relationship between SPARQL-RL and SPARQL</a> 
     </li><li>
       <a href="#ref-for-dfn-filter-element-11" title="§ 6.3 Evaluation of an Expression">§ 6.3 Evaluation of an Expression</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-negation-element" aria-label="Links in this document to definition: Negation element">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-negation-element" aria-label="Details for definition: Negation element">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-negation-element" aria-label="Permalink for definition: Negation element. Activate to close this dialog.">Permalink</a>
@@ -5545,7 +5576,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-negation-element-1" title="§ 3.10 Evaluating a Rule Set">§ 3.10 Evaluating a Rule Set</a> 
     </li><li>
@@ -5553,7 +5584,7 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-negation-element-7" title="§ 4.2.2 In-use Variables">§ 4.2.2 In-use Variables</a> 
     </li><li>
-      <a href="#ref-for-dfn-negation-element-8" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-negation-element-8" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-negation-element-9" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> <a href="#ref-for-dfn-negation-element-10" title="Reference 2">(2)</a> <a href="#ref-for-dfn-negation-element-11" title="Reference 3">(3)</a> <a href="#ref-for-dfn-negation-element-12" title="Reference 4">(4)</a> <a href="#ref-for-dfn-negation-element-13" title="Reference 5">(5)</a> 
     </li><li>
@@ -5561,8 +5592,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-negation-element-15" title="§ 6.7.1 Determining the Dependencies">§ 6.7.1 Determining the Dependencies</a> <a href="#ref-for-dfn-negation-element-16" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-negation-element-body" aria-label="Links in this document to definition: negation element body">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-negation-element-body" aria-label="Details for definition: negation element body">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-negation-element-body" aria-label="Permalink for definition: negation element body. Activate to close this dialog.">Permalink</a>
@@ -5570,7 +5601,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-negation-element-body-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-negation-element-body-2" title="Reference 2">(2)</a> 
     </li><li>
@@ -5578,10 +5609,10 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-negation-element-body-6" title="§ 4.2.2 In-use Variables">§ 4.2.2 In-use Variables</a> 
     </li><li>
-      <a href="#ref-for-dfn-negation-element-body-7" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-negation-element-body-7" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-assignment-element" aria-label="Links in this document to definition: Assignment element">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-assignment-element" aria-label="Details for definition: Assignment element">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-assignment-element" aria-label="Permalink for definition: Assignment element. Activate to close this dialog.">Permalink</a>
@@ -5589,7 +5620,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-assignment-element-1" title="§ 3.5 Assignment and Creating RDF Terms">§ 3.5 Assignment and Creating RDF Terms</a> <a href="#ref-for-dfn-assignment-element-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-assignment-element-3" title="Reference 3">(3)</a> 
     </li><li>
@@ -5597,14 +5628,14 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-assignment-element-10" title="§ 4.2.1 In-scope Variables">§ 4.2.1 In-scope Variables</a> 
     </li><li>
-      <a href="#ref-for-dfn-assignment-element-11" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-assignment-element-11" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-assignment-element-12" title="§ 5. Relationship between SPARQL-RL and SPARQL">§ 5. Relationship between SPARQL-RL and SPARQL</a> 
     </li><li>
       <a href="#ref-for-dfn-assignment-element-13" title="§ 6.3 Evaluation of an Expression">§ 6.3 Evaluation of an Expression</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-assignment-variable" aria-label="Links in this document to definition: assignment variable">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-assignment-variable" aria-label="Details for definition: assignment variable">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-assignment-variable" aria-label="Permalink for definition: assignment variable. Activate to close this dialog.">Permalink</a>
@@ -5612,7 +5643,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-assignment-variable-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> 
     </li><li>
@@ -5620,12 +5651,12 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-assignment-variable-3" title="§ 4.2.1 In-scope Variables">§ 4.2.1 In-scope Variables</a> 
     </li><li>
-      <a href="#ref-for-dfn-assignment-variable-4" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-assignment-variable-4" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-assignment-variable-5" title="§ 5. Relationship between SPARQL-RL and SPARQL">§ 5. Relationship between SPARQL-RL and SPARQL</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-assignment-expression" aria-label="Links in this document to definition: assignment expression">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-assignment-expression" aria-label="Details for definition: assignment expression">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-assignment-expression" aria-label="Permalink for definition: assignment expression. Activate to close this dialog.">Permalink</a>
@@ -5633,16 +5664,16 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-assignment-expression-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> 
     </li><li>
       <a href="#ref-for-dfn-assignment-expression-2" title="§ 4.2 Well-formedness Conditions">§ 4.2 Well-formedness Conditions</a> 
     </li><li>
-      <a href="#ref-for-dfn-assignment-expression-3" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-assignment-expression-3" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-aggregation-assignment" aria-label="Links in this document to definition: Aggregation assignment">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-aggregation-assignment" aria-label="Details for definition: Aggregation assignment">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-aggregation-assignment" aria-label="Permalink for definition: Aggregation assignment. Activate to close this dialog.">Permalink</a>
@@ -5650,14 +5681,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-aggregation-assignment-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-aggregation-assignment-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-aggregation-assignment-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-aggregation-assignment-4" title="Reference 4">(4)</a> <a href="#ref-for-dfn-aggregation-assignment-5" title="Reference 5">(5)</a> 
     </li><li>
-      <a href="#ref-for-dfn-aggregation-assignment-6" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-aggregation-assignment-6" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-aggregation-variable" aria-label="Links in this document to definition: aggregation variable">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-aggregation-variable" aria-label="Details for definition: aggregation variable">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-aggregation-variable" aria-label="Permalink for definition: aggregation variable. Activate to close this dialog.">Permalink</a>
@@ -5665,7 +5696,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-aggregation-variable-1" title="§ 3.6 Grouping and Aggregation">§ 3.6 Grouping and Aggregation</a> <a href="#ref-for-dfn-aggregation-variable-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-aggregation-variable-3" title="Reference 3">(3)</a> 
     </li><li>
@@ -5675,10 +5706,10 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-aggregation-variable-6" title="§ 4.2.1 In-scope Variables">§ 4.2.1 In-scope Variables</a> 
     </li><li>
-      <a href="#ref-for-dfn-aggregation-variable-7" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> <a href="#ref-for-dfn-aggregation-variable-8" title="Reference 2">(2)</a> 
+      <a href="#ref-for-dfn-aggregation-variable-7" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> <a href="#ref-for-dfn-aggregation-variable-8" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-aggregation-function" aria-label="Links in this document to definition: aggregation function">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-aggregation-function" aria-label="Details for definition: aggregation function">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-aggregation-function" aria-label="Permalink for definition: aggregation function. Activate to close this dialog.">Permalink</a>
@@ -5686,14 +5717,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-aggregation-function-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-aggregation-function-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-aggregation-function-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-aggregation-function-4" title="Reference 4">(4)</a> <a href="#ref-for-dfn-aggregation-function-5" title="Reference 5">(5)</a> <a href="#ref-for-dfn-aggregation-function-6" title="Reference 6">(6)</a> 
     </li><li>
       <a href="#ref-for-dfn-aggregation-function-7" title="§ 6.4 Evaluation of an Aggregate Function">§ 6.4 Evaluation of an Aggregate Function</a> <a href="#ref-for-dfn-aggregation-function-8" title="Reference 2">(2)</a> <a href="#ref-for-dfn-aggregation-function-9" title="Reference 3">(3)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-aggregation-argument" aria-label="Links in this document to definition: aggregation argument">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-aggregation-argument" aria-label="Details for definition: aggregation argument">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-aggregation-argument" aria-label="Permalink for definition: aggregation argument. Activate to close this dialog.">Permalink</a>
@@ -5701,16 +5732,16 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-aggregation-argument-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-aggregation-argument-2" title="Reference 2">(2)</a> 
     </li><li>
-      <a href="#ref-for-dfn-aggregation-argument-3" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-aggregation-argument-3" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-aggregation-argument-4" title="§ 6.4 Evaluation of an Aggregate Function">§ 6.4 Evaluation of an Aggregate Function</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-distinct-flag" aria-label="Links in this document to definition: distinct flag">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-distinct-flag" aria-label="Details for definition: distinct flag">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-distinct-flag" aria-label="Permalink for definition: distinct flag. Activate to close this dialog.">Permalink</a>
@@ -5718,14 +5749,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-distinct-flag-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-distinct-flag-2" title="Reference 2">(2)</a> 
     </li><li>
       <a href="#ref-for-dfn-distinct-flag-3" title="§ 6.4 Evaluation of an Aggregate Function">§ 6.4 Evaluation of an Aggregate Function</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-group-element" aria-label="Links in this document to definition: Group element">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-group-element" aria-label="Details for definition: Group element">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-group-element" aria-label="Permalink for definition: Group element. Activate to close this dialog.">Permalink</a>
@@ -5733,7 +5764,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-group-element-1" title="§ 3.6 Grouping and Aggregation">§ 3.6 Grouping and Aggregation</a> <a href="#ref-for-dfn-group-element-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-group-element-3" title="Reference 3">(3)</a> 
     </li><li>
@@ -5745,12 +5776,12 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-group-element-14" title="§ 4.2.2 In-use Variables">§ 4.2.2 In-use Variables</a> 
     </li><li>
-      <a href="#ref-for-dfn-group-element-15" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-group-element-15" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-group-element-16" title="§ 4.4 Stratification">§ 4.4 Stratification</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-group-keys" aria-label="Links in this document to definition: group keys">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-group-keys" aria-label="Details for definition: group keys">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-group-keys" aria-label="Permalink for definition: group keys. Activate to close this dialog.">Permalink</a>
@@ -5758,7 +5789,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-group-keys-1" title="§ 3.6 Grouping and Aggregation">§ 3.6 Grouping and Aggregation</a> <a href="#ref-for-dfn-group-keys-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-group-keys-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-group-keys-4" title="Reference 4">(4)</a> <a href="#ref-for-dfn-group-keys-5" title="Reference 5">(5)</a> 
     </li><li>
@@ -5766,10 +5797,10 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-group-keys-7" title="§ 4.2 Well-formedness Conditions">§ 4.2 Well-formedness Conditions</a> 
     </li><li>
-      <a href="#ref-for-dfn-group-keys-8" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-group-keys-8" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-group-pattern" aria-label="Links in this document to definition: group pattern">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-group-pattern" aria-label="Details for definition: group pattern">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-group-pattern" aria-label="Permalink for definition: group pattern. Activate to close this dialog.">Permalink</a>
@@ -5777,7 +5808,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-group-pattern-1" title="§ 3.6 Grouping and Aggregation">§ 3.6 Grouping and Aggregation</a> <a href="#ref-for-dfn-group-pattern-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-group-pattern-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-group-pattern-4" title="Reference 4">(4)</a> 
     </li><li>
@@ -5785,12 +5816,12 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-group-pattern-7" title="§ 4.2 Well-formedness Conditions">§ 4.2 Well-formedness Conditions</a> <a href="#ref-for-dfn-group-pattern-8" title="Reference 2">(2)</a> <a href="#ref-for-dfn-group-pattern-9" title="Reference 3">(3)</a> <a href="#ref-for-dfn-group-pattern-10" title="Reference 4">(4)</a> 
     </li><li>
-      <a href="#ref-for-dfn-group-pattern-11" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-group-pattern-11" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-group-pattern-12" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> <a href="#ref-for-dfn-group-pattern-13" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-element" aria-label="Links in this document to definition: Rule element">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-element" aria-label="Details for definition: Rule element">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-rule-element" aria-label="Permalink for definition: Rule element. Activate to close this dialog.">Permalink</a>
@@ -5798,7 +5829,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-rule-element-1" title="§ 3.6 Grouping and Aggregation">§ 3.6 Grouping and Aggregation</a> 
     </li><li>
@@ -5806,10 +5837,10 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-rule-element-11" title="§ 4.2 Well-formedness Conditions">§ 4.2 Well-formedness Conditions</a> <a href="#ref-for-dfn-rule-element-12" title="Reference 2">(2)</a> <a href="#ref-for-dfn-rule-element-13" title="Reference 3">(3)</a> 
     </li><li>
-      <a href="#ref-for-dfn-rule-element-14" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> <a href="#ref-for-dfn-rule-element-15" title="Reference 2">(2)</a> <a href="#ref-for-dfn-rule-element-16" title="Reference 3">(3)</a> <a href="#ref-for-dfn-rule-element-17" title="Reference 4">(4)</a> 
+      <a href="#ref-for-dfn-rule-element-14" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> <a href="#ref-for-dfn-rule-element-15" title="Reference 2">(2)</a> <a href="#ref-for-dfn-rule-element-16" title="Reference 3">(3)</a> <a href="#ref-for-dfn-rule-element-17" title="Reference 4">(4)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-head" aria-label="Links in this document to definition: Rule head">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-head" aria-label="Details for definition: Rule head">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-rule-head" aria-label="Permalink for definition: Rule head. Activate to close this dialog.">Permalink</a>
@@ -5817,7 +5848,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-rule-head-1" title="§ 3. SPARQL-RL Overview">§ 3. SPARQL-RL Overview</a> 
     </li><li>
@@ -5829,7 +5860,7 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-rule-head-13" title="§ 4.2 Well-formedness Conditions">§ 4.2 Well-formedness Conditions</a> 
     </li><li>
-      <a href="#ref-for-dfn-rule-head-14" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-rule-head-14" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-rule-head-15" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> 
     </li><li>
@@ -5837,8 +5868,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-rule-head-17" title="§ 6.5 Evaluation of a Rule">§ 6.5 Evaluation of a Rule</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-body" aria-label="Links in this document to definition: Rule body">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-body" aria-label="Details for definition: Rule body">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-rule-body" aria-label="Permalink for definition: Rule body. Activate to close this dialog.">Permalink</a>
@@ -5846,7 +5877,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-rule-body-1" title="§ 3. SPARQL-RL Overview">§ 3. SPARQL-RL Overview</a> 
     </li><li>
@@ -5856,14 +5887,14 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-rule-body-10" title="§ 4.2 Well-formedness Conditions">§ 4.2 Well-formedness Conditions</a> <a href="#ref-for-dfn-rule-body-11" title="Reference 2">(2)</a> 
     </li><li>
-      <a href="#ref-for-dfn-rule-body-12" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-rule-body-12" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-rule-body-13" title="§ 5. Relationship between SPARQL-RL and SPARQL">§ 5. Relationship between SPARQL-RL and SPARQL</a> 
     </li><li>
       <a href="#ref-for-dfn-rule-body-14" title="§ 6.5 Evaluation of a Rule">§ 6.5 Evaluation of a Rule</a> <a href="#ref-for-dfn-rule-body-15" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-imports" aria-label="Links in this document to definition: Rule set imports">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-imports" aria-label="Details for definition: Rule set imports">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-rule-imports" aria-label="Permalink for definition: Rule set imports. Activate to close this dialog.">Permalink</a>
@@ -5871,14 +5902,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-rule-imports-1" title="§ 3.7 Importing Rule Sets">§ 3.7 Importing Rule Sets</a> 
     </li><li>
       <a href="#ref-for-dfn-rule-imports-2" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-rule-imports-3" title="Reference 2">(2)</a> <a href="#ref-for-dfn-rule-imports-4" title="Reference 3">(3)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule" aria-label="Links in this document to definition: Rule">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule" aria-label="Details for definition: Rule">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-rule" aria-label="Permalink for definition: Rule. Activate to close this dialog.">Permalink</a>
@@ -5886,13 +5917,13 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-rule-1" title="§ 3. SPARQL-RL Overview">§ 3. SPARQL-RL Overview</a> 
     </li><li>
       <a href="#ref-for-dfn-rule-2" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-rule-3" title="Reference 2">(2)</a> <a href="#ref-for-dfn-rule-4" title="Reference 3">(3)</a> <a href="#ref-for-dfn-rule-5" title="Reference 4">(4)</a> <a href="#ref-for-dfn-rule-6" title="Reference 5">(5)</a> <a href="#ref-for-dfn-rule-7" title="Reference 6">(6)</a> 
     </li><li>
-      <a href="#ref-for-dfn-rule-8" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-rule-8" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-rule-9" title="§ 4.3.1 Dependency Graph">§ 4.3.1 Dependency Graph</a> 
     </li><li>
@@ -5900,8 +5931,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-rule-12" title="§ 6.5 Evaluation of a Rule">§ 6.5 Evaluation of a Rule</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-run-once-rule" aria-label="Links in this document to definition: Run-once rule">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-run-once-rule" aria-label="Details for definition: Run-once rule">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-run-once-rule" aria-label="Permalink for definition: Run-once rule. Activate to close this dialog.">Permalink</a>
@@ -5909,7 +5940,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-run-once-rule-1" title="§ 3.5 Assignment and Creating RDF Terms">§ 3.5 Assignment and Creating RDF Terms</a> <a href="#ref-for-dfn-run-once-rule-2" title="Reference 2">(2)</a> 
     </li><li>
@@ -5933,8 +5964,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-run-once-rule-17" title="§ 6.7.3 Evaluating the Strata">§ 6.7.3 Evaluating the Strata</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-general-rule" aria-label="Links in this document to definition: General rule">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-general-rule" aria-label="Details for definition: General rule">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-general-rule" aria-label="Permalink for definition: General rule. Activate to close this dialog.">Permalink</a>
@@ -5942,7 +5973,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-general-rule-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> 
     </li><li>
@@ -5950,8 +5981,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-general-rule-3" title="§ 6.7.2 Calculating the Stratification">§ 6.7.2 Calculating the Stratification</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-set" aria-label="Links in this document to definition: Rule set">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-set" aria-label="Details for definition: Rule set">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-rule-set" aria-label="Permalink for definition: Rule set. Activate to close this dialog.">Permalink</a>
@@ -5959,7 +5990,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-rule-set-1" title="§ 3. SPARQL-RL Overview">§ 3. SPARQL-RL Overview</a> 
     </li><li>
@@ -5973,7 +6004,7 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-rule-set-17" title="§ 4.2 Well-formedness Conditions">§ 4.2 Well-formedness Conditions</a> 
     </li><li>
-      <a href="#ref-for-dfn-rule-set-18" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-rule-set-18" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-rule-set-19" title="§ 4.3.1 Dependency Graph">§ 4.3.1 Dependency Graph</a> 
     </li><li>
@@ -5991,8 +6022,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-rule-set-36" title="§ D. Security Considerations">§ D. Security Considerations</a> <a href="#ref-for-dfn-rule-set-37" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-resolved-rule-set" aria-label="Links in this document to definition: resolved rule set">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-resolved-rule-set" aria-label="Details for definition: resolved rule set">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-resolved-rule-set" aria-label="Permalink for definition: resolved rule set. Activate to close this dialog.">Permalink</a>
@@ -6000,14 +6031,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-resolved-rule-set-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> 
     </li><li>
       <a href="#ref-for-dfn-resolved-rule-set-2" title="§ 4.5 Processing Imports">§ 4.5 Processing Imports</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-base-graph" aria-label="Links in this document to definition: Base graph">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-base-graph" aria-label="Details for definition: Base graph">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-base-graph" aria-label="Permalink for definition: Base graph. Activate to close this dialog.">Permalink</a>
@@ -6015,7 +6046,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-base-graph-1" title="§ 3. SPARQL-RL Overview">§ 3. SPARQL-RL Overview</a> 
     </li><li>
@@ -6039,8 +6070,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-base-graph-25" title="§ 6.5 Evaluation of a Rule">§ 6.5 Evaluation of a Rule</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-inference-graph" aria-label="Links in this document to definition: Inference graph">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-inference-graph" aria-label="Details for definition: Inference graph">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-inference-graph" aria-label="Permalink for definition: Inference graph. Activate to close this dialog.">Permalink</a>
@@ -6048,7 +6079,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-inference-graph-1" title="§ 3. SPARQL-RL Overview">§ 3. SPARQL-RL Overview</a> 
     </li><li>
@@ -6060,8 +6091,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-inference-graph-8" title="§ 6.7.3 Evaluating the Strata">§ 6.7.3 Evaluating the Strata</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-set-evaluation" aria-label="Links in this document to definition: Rule set evaluation">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-set-evaluation" aria-label="Details for definition: Rule set evaluation">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-rule-set-evaluation" aria-label="Permalink for definition: Rule set evaluation. Activate to close this dialog.">Permalink</a>
@@ -6069,12 +6100,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-rule-set-evaluation-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-rule-set-evaluation-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-rule-set-evaluation-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-rule-set-evaluation-4" title="Reference 4">(4)</a> <a href="#ref-for-dfn-rule-set-evaluation-5" title="Reference 5">(5)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-evaluation" aria-label="Links in this document to definition: rule evaluation">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-evaluation" aria-label="Details for definition: rule evaluation">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-rule-evaluation" aria-label="Permalink for definition: rule evaluation. Activate to close this dialog.">Permalink</a>
@@ -6082,10 +6113,10 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
       <li>Not referenced in this document.</li>
-    </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-infer" aria-label="Links in this document to definition: Infer">
+    </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-infer" aria-label="Details for definition: Infer">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-infer" aria-label="Permalink for definition: Infer. Activate to close this dialog.">Permalink</a>
@@ -6093,12 +6124,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-infer-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-infer-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-infer-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-infer-4" title="Reference 4">(4)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-query" aria-label="Links in this document to definition: Query">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-query" aria-label="Details for definition: Query">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-query" aria-label="Permalink for definition: Query. Activate to close this dialog.">Permalink</a>
@@ -6106,12 +6137,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-query-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-dfn-query-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-query-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-query-4" title="Reference 4">(4)</a> <a href="#ref-for-dfn-query-5" title="Reference 5">(5)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-sparql-rl-processor" aria-label="Links in this document to definition: SPARQL-RL processor">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-sparql-rl-processor" aria-label="Details for definition: SPARQL-RL processor">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-sparql-rl-processor" aria-label="Permalink for definition: SPARQL-RL processor. Activate to close this dialog.">Permalink</a>
@@ -6119,7 +6150,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-sparql-rl-processor-1" title="§ 2. Conformance">§ 2. Conformance</a> 
     </li><li>
@@ -6129,8 +6160,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-sparql-rl-processor-4" title="§ 4.5 Processing Imports">§ 4.5 Processing Imports</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-well-formedness" aria-label="Links in this document to definition: Well-formedness">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-well-formedness" aria-label="Details for definition: Well-formedness">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-well-formedness" aria-label="Permalink for definition: Well-formedness. Activate to close this dialog.">Permalink</a>
@@ -6138,10 +6169,10 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
       <li>Not referenced in this document.</li>
-    </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-well-formed-sequence" aria-label="Links in this document to definition: well-formed sequence">
+    </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-well-formed-sequence" aria-label="Details for definition: well-formed sequence">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-well-formed-sequence" aria-label="Permalink for definition: well-formed sequence. Activate to close this dialog.">Permalink</a>
@@ -6149,12 +6180,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
-      <a href="#ref-for-dfn-well-formed-sequence-1" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> <a href="#ref-for-dfn-well-formed-sequence-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-well-formed-sequence-3" title="Reference 3">(3)</a> 
+      <a href="#ref-for-dfn-well-formed-sequence-1" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> <a href="#ref-for-dfn-well-formed-sequence-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-well-formed-sequence-3" title="Reference 3">(3)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-well-formed-rule" aria-label="Links in this document to definition: well-formed rule">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-well-formed-rule" aria-label="Details for definition: well-formed rule">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-well-formed-rule" aria-label="Permalink for definition: well-formed rule. Activate to close this dialog.">Permalink</a>
@@ -6162,20 +6193,20 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-well-formed-rule-1" title="§ 3.10 Evaluating a Rule Set">§ 3.10 Evaluating a Rule Set</a> 
     </li><li>
       <a href="#ref-for-dfn-well-formed-rule-2" title="§ 4.2 Well-formedness Conditions">§ 4.2 Well-formedness Conditions</a> 
     </li><li>
-      <a href="#ref-for-dfn-well-formed-rule-3" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> 
+      <a href="#ref-for-dfn-well-formed-rule-3" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> 
     </li><li>
       <a href="#ref-for-dfn-well-formed-rule-4" title="§ 5. Relationship between SPARQL-RL and SPARQL">§ 5. Relationship between SPARQL-RL and SPARQL</a> 
     </li><li>
       <a href="#ref-for-dfn-well-formed-rule-5" title="§ 6.2 Preparation for Evaluation">§ 6.2 Preparation for Evaluation</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-well-formed-rule-set" aria-label="Links in this document to definition: well-formed rule set">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-well-formed-rule-set" aria-label="Details for definition: well-formed rule set">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-well-formed-rule-set" aria-label="Permalink for definition: well-formed rule set. Activate to close this dialog.">Permalink</a>
@@ -6183,10 +6214,10 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
       <li>Not referenced in this document.</li>
-    </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-triple-pattern-match" aria-label="Links in this document to definition: Triple pattern matching">
+    </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-triple-pattern-match" aria-label="Details for definition: Triple pattern matching">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-triple-pattern-match" aria-label="Permalink for definition: Triple pattern matching. Activate to close this dialog.">Permalink</a>
@@ -6194,12 +6225,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-triple-pattern-match-1" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-triple-pattern-dependency" aria-label="Links in this document to definition: Triple pattern dependency">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-triple-pattern-dependency" aria-label="Details for definition: Triple pattern dependency">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-triple-pattern-dependency" aria-label="Permalink for definition: Triple pattern dependency. Activate to close this dialog.">Permalink</a>
@@ -6207,10 +6238,10 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
       <li>Not referenced in this document.</li>
-    </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-depends-pattern-template" aria-label="Links in this document to definition: depends on">
+    </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-depends-pattern-template" aria-label="Details for definition: depends on">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-depends-pattern-template" aria-label="Permalink for definition: depends on. Activate to close this dialog.">Permalink</a>
@@ -6218,12 +6249,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-depends-pattern-template-1" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-dependency" aria-label="Links in this document to definition: Rule dependency">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-dependency" aria-label="Details for definition: Rule dependency">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-rule-dependency" aria-label="Permalink for definition: Rule dependency. Activate to close this dialog.">Permalink</a>
@@ -6231,12 +6262,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-rule-dependency-1" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> <a href="#ref-for-dfn-rule-dependency-2" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-depends-on-rule" aria-label="Links in this document to definition: depends on">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-depends-on-rule" aria-label="Details for definition: depends on">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-depends-on-rule" aria-label="Permalink for definition: depends on. Activate to close this dialog.">Permalink</a>
@@ -6244,12 +6275,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-depends-on-rule-1" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-closed-dependency" aria-label="Links in this document to definition: Closed dependency">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-closed-dependency" aria-label="Details for definition: Closed dependency">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-closed-dependency" aria-label="Permalink for definition: Closed dependency. Activate to close this dialog.">Permalink</a>
@@ -6257,7 +6288,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-closed-dependency-1" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> <a href="#ref-for-dfn-closed-dependency-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-closed-dependency-3" title="Reference 3">(3)</a> 
     </li><li>
@@ -6265,8 +6296,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-closed-dependency-6" title="§ 4.4.1 Stratification Condition">§ 4.4.1 Stratification Condition</a> <a href="#ref-for-dfn-closed-dependency-7" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-open-dependency" aria-label="Links in this document to definition: Open dependency">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-open-dependency" aria-label="Details for definition: Open dependency">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-open-dependency" aria-label="Permalink for definition: Open dependency. Activate to close this dialog.">Permalink</a>
@@ -6274,14 +6305,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-open-dependency-1" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> <a href="#ref-for-dfn-open-dependency-2" title="Reference 2">(2)</a> 
     </li><li>
       <a href="#ref-for-dfn-open-dependency-3" title="§ 4.3.1 Dependency Graph">§ 4.3.1 Dependency Graph</a> <a href="#ref-for-dfn-open-dependency-4" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-generate" aria-label="Links in this document to definition: generate">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-generate" aria-label="Details for definition: generate">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-generate" aria-label="Permalink for definition: generate. Activate to close this dialog.">Permalink</a>
@@ -6289,12 +6320,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-generate-1" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-matches" aria-label="Links in this document to definition: matches">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-matches" aria-label="Details for definition: matches">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-matches" aria-label="Permalink for definition: matches. Activate to close this dialog.">Permalink</a>
@@ -6302,12 +6333,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-matches-1" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-dependency-graph" aria-label="Links in this document to definition: Dependency graph">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-dependency-graph" aria-label="Details for definition: Dependency graph">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-dependency-graph" aria-label="Permalink for definition: Dependency graph. Activate to close this dialog.">Permalink</a>
@@ -6315,7 +6346,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-dependency-graph-1" title="§ 3.10 Evaluating a Rule Set">§ 3.10 Evaluating a Rule Set</a> 
     </li><li>
@@ -6331,8 +6362,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-dependency-graph-11" title="§ 6.7.1 Determining the Dependencies">§ 6.7.1 Determining the Dependencies</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-transitive-rule-dependency" aria-label="Links in this document to definition: Transitive rule dependency">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-transitive-rule-dependency" aria-label="Details for definition: Transitive rule dependency">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-transitive-rule-dependency" aria-label="Permalink for definition: Transitive rule dependency. Activate to close this dialog.">Permalink</a>
@@ -6340,14 +6371,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-transitive-rule-dependency-1" title="§ 4.3.1 Dependency Graph">§ 4.3.1 Dependency Graph</a> 
     </li><li>
       <a href="#ref-for-dfn-transitive-rule-dependency-2" title="§ 6.7.1 Determining the Dependencies">§ 6.7.1 Determining the Dependencies</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-recursive-rule-dependency" aria-label="Links in this document to definition: Recursive rule dependency">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-recursive-rule-dependency" aria-label="Details for definition: Recursive rule dependency">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-recursive-rule-dependency" aria-label="Permalink for definition: Recursive rule dependency. Activate to close this dialog.">Permalink</a>
@@ -6355,14 +6386,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-recursive-rule-dependency-1" title="§ 4.3.1 Dependency Graph">§ 4.3.1 Dependency Graph</a> 
     </li><li>
       <a href="#ref-for-dfn-recursive-rule-dependency-2" title="§ 4.4.1 Stratification Condition">§ 4.4.1 Stratification Condition</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-stratification-layer" aria-label="Links in this document to definition: Stratification layer">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-stratification-layer" aria-label="Details for definition: Stratification layer">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-stratification-layer" aria-label="Permalink for definition: Stratification layer. Activate to close this dialog.">Permalink</a>
@@ -6370,7 +6401,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-stratification-layer-1" title="§ 3.10 Evaluating a Rule Set">§ 3.10 Evaluating a Rule Set</a> 
     </li><li>
@@ -6378,8 +6409,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-stratification-layer-12" title="§ 6.6 Evaluation of a Rule Set">§ 6.6 Evaluation of a Rule Set</a> <a href="#ref-for-dfn-stratification-layer-13" title="Reference 2">(2)</a> <a href="#ref-for-dfn-stratification-layer-14" title="Reference 3">(3)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-stratification" aria-label="Links in this document to definition: Stratification">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-stratification" aria-label="Details for definition: Stratification">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-stratification" aria-label="Permalink for definition: Stratification. Activate to close this dialog.">Permalink</a>
@@ -6387,7 +6418,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-stratification-1" title="§ 3.4 Negation">§ 3.4 Negation</a> 
     </li><li>
@@ -6401,8 +6432,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-stratification-15" title="§ 6.6 Evaluation of a Rule Set">§ 6.6 Evaluation of a Rule Set</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-stratum-number" aria-label="Links in this document to definition: stratum number">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-stratum-number" aria-label="Details for definition: stratum number">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-stratum-number" aria-label="Permalink for definition: stratum number. Activate to close this dialog.">Permalink</a>
@@ -6410,12 +6441,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-stratum-number-1" title="§ 4.4 Stratification">§ 4.4 Stratification</a> <a href="#ref-for-dfn-stratum-number-2" title="Reference 2">(2)</a> <a href="#ref-for-dfn-stratum-number-3" title="Reference 3">(3)</a> <a href="#ref-for-dfn-stratum-number-4" title="Reference 4">(4)</a> <a href="#ref-for-dfn-stratum-number-5" title="Reference 5">(5)</a> <a href="#ref-for-dfn-stratum-number-6" title="Reference 6">(6)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-stratification-condition" aria-label="Links in this document to definition: Stratification condition">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-stratification-condition" aria-label="Details for definition: Stratification condition">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-stratification-condition" aria-label="Permalink for definition: Stratification condition. Activate to close this dialog.">Permalink</a>
@@ -6423,7 +6454,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-stratification-condition-1" title="§ 4.4.1 Stratification Condition">§ 4.4.1 Stratification Condition</a> <a href="#ref-for-dfn-stratification-condition-2" title="Reference 2">(2)</a> 
     </li><li>
@@ -6431,8 +6462,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-stratification-condition-4" title="§ 6.7.1 Determining the Dependencies">§ 6.7.1 Determining the Dependencies</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-substitution" aria-label="Links in this document to definition: Substitution function">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-substitution" aria-label="Details for definition: Substitution function">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-substitution" aria-label="Permalink for definition: Substitution function. Activate to close this dialog.">Permalink</a>
@@ -6440,12 +6471,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-substitution-1" title="§ 6.1 Evaluation Definitions">§ 6.1 Evaluation Definitions</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-replaceblanknodes" aria-label="Links in this document to definition: Template instance function">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-replaceblanknodes" aria-label="Details for definition: Template instance function">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-replaceblanknodes" aria-label="Permalink for definition: Template instance function. Activate to close this dialog.">Permalink</a>
@@ -6453,12 +6484,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-replaceblanknodes-1" title="§ 6.1 Evaluation Definitions">§ 6.1 Evaluation Definitions</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-evaluation-graph" aria-label="Links in this document to definition: Evaluation graph">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-evaluation-graph" aria-label="Details for definition: Evaluation graph">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-evaluation-graph" aria-label="Permalink for definition: Evaluation graph. Activate to close this dialog.">Permalink</a>
@@ -6466,12 +6497,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-evaluation-graph-1" title="§ 6.1 Evaluation Definitions">§ 6.1 Evaluation Definitions</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-graph-match" aria-label="Links in this document to definition: Graph match">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-graph-match" aria-label="Details for definition: Graph match">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-graph-match" aria-label="Permalink for definition: Graph match. Activate to close this dialog.">Permalink</a>
@@ -6479,12 +6510,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-graph-match-1" title="§ 6.1 Evaluation Definitions">§ 6.1 Evaluation Definitions</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-compatible" aria-label="Links in this document to definition: Solution compatible">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-compatible" aria-label="Details for definition: Solution compatible">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-compatible" aria-label="Permalink for definition: Solution compatible. Activate to close this dialog.">Permalink</a>
@@ -6492,12 +6523,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-compatible-1" title="§ 6.1 Evaluation Definitions">§ 6.1 Evaluation Definitions</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-solution-sequence" aria-label="Links in this document to definition: Solution sequence">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-solution-sequence" aria-label="Details for definition: Solution sequence">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-solution-sequence" aria-label="Permalink for definition: Solution sequence. Activate to close this dialog.">Permalink</a>
@@ -6505,7 +6536,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-solution-sequence-1" title="§ 3.6 Grouping and Aggregation">§ 3.6 Grouping and Aggregation</a> 
     </li><li>
@@ -6517,8 +6548,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-solution-sequence-6" title="§ 6.5 Evaluation of a Rule">§ 6.5 Evaluation of a Rule</a> <a href="#ref-for-dfn-solution-sequence-7" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-merge" aria-label="Links in this document to definition: Solution merge">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-merge" aria-label="Details for definition: Solution merge">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-merge" aria-label="Permalink for definition: Solution merge. Activate to close this dialog.">Permalink</a>
@@ -6526,12 +6557,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-merge-1" title="§ 6.1 Evaluation Definitions">§ 6.1 Evaluation Definitions</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-bnodes-as-variables" aria-label="Links in this document to definition: Treating blank nodes as variables">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-bnodes-as-variables" aria-label="Details for definition: Treating blank nodes as variables">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-bnodes-as-variables" aria-label="Permalink for definition: Treating blank nodes as variables. Activate to close this dialog.">Permalink</a>
@@ -6539,14 +6570,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-bnodes-as-variables-1" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> 
     </li><li>
       <a href="#ref-for-dfn-bnodes-as-variables-2" title="§ 6.5 Evaluation of a Rule">§ 6.5 Evaluation of a Rule</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-sparql-rl-document" aria-label="Links in this document to definition: SPARQL-RL document">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-sparql-rl-document" aria-label="Details for definition: SPARQL-RL document">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-sparql-rl-document" aria-label="Permalink for definition: SPARQL-RL document. Activate to close this dialog.">Permalink</a>
@@ -6554,7 +6585,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-sparql-rl-document-1" title="§ 2. Conformance">§ 2. Conformance</a> 
     </li><li>
@@ -6566,8 +6597,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-dfn-sparql-rl-document-5" title="§ D. Security Considerations">§ D. Security Considerations</a> <a href="#ref-for-dfn-sparql-rl-document-6" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-version-label" aria-label="Links in this document to definition: version label">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-version-label" aria-label="Details for definition: version label">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-version-label" aria-label="Permalink for definition: version label. Activate to close this dialog.">Permalink</a>
@@ -6575,12 +6606,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-version-label-1" title="§ 7.1 Version Announcement">§ 7.1 Version Announcement</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-numeric-escape-sequence" aria-label="Links in this document to definition: numeric escape sequence">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-numeric-escape-sequence" aria-label="Details for definition: numeric escape sequence">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-numeric-escape-sequence" aria-label="Permalink for definition: numeric escape sequence. Activate to close this dialog.">Permalink</a>
@@ -6588,12 +6619,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-numeric-escape-sequence-1" title="§ 7.5 Escape Sequences">§ 7.5 Escape Sequences</a> <a href="#ref-for-dfn-numeric-escape-sequence-2" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-string-escape-sequence" aria-label="Links in this document to definition: string escape sequence">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-string-escape-sequence" aria-label="Details for definition: string escape sequence">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-string-escape-sequence" aria-label="Permalink for definition: string escape sequence. Activate to close this dialog.">Permalink</a>
@@ -6601,12 +6632,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-string-escape-sequence-1" title="§ 7.5 Escape Sequences">§ 7.5 Escape Sequences</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-reserved-character-escape-sequence" aria-label="Links in this document to definition: reserved character escape sequence">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-reserved-character-escape-sequence" aria-label="Details for definition: reserved character escape sequence">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-reserved-character-escape-sequence" aria-label="Permalink for definition: reserved character escape sequence. Activate to close this dialog.">Permalink</a>
@@ -6614,12 +6645,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-dfn-reserved-character-escape-sequence-1" title="§ 7.5 Escape Sequences">§ 7.5 Escape Sequences</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-set-merge" aria-label="Links in this document to definition: rule set merge">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-dfn-rule-set-merge" aria-label="Details for definition: rule set merge">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="#dfn-rule-set-merge" aria-label="Permalink for definition: rule set merge. Activate to close this dialog.">Permalink</a>
@@ -6627,10 +6658,10 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
       <li>Not referenced in this document.</li>
-    </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-surrogate-code-points" aria-label="Links in this document to definition: surrogate code points">
+    </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-surrogate-code-points" aria-label="Details for definition: surrogate code points">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/i18n-glossary/#dfn-surrogate" aria-label="Permalink for definition: surrogate code points. Activate to close this dialog.">Permalink</a>
@@ -6638,7 +6669,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-surrogate-code-points-1" title="§ 7. SPARQL-RL Grammar">§ 7. SPARQL-RL Grammar</a> 
     </li><li>
@@ -6646,8 +6677,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-index-term-surrogate-code-points-3" title="§ C. Internet Media Type and File Extension">§ C. Internet Media Type and File Extension</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-unicode-code-point" aria-label="Links in this document to definition: Unicode code point">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-unicode-code-point" aria-label="Details for definition: Unicode code point">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/i18n-glossary/#dfn-code-point" aria-label="Permalink for definition: Unicode code point. Activate to close this dialog.">Permalink</a>
@@ -6655,12 +6686,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-unicode-code-point-1" title="§ 7.5 Escape Sequences">§ 7.5 Escape Sequences</a> <a href="#ref-for-index-term-unicode-code-point-2" title="Reference 2">(2)</a> <a href="#ref-for-index-term-unicode-code-point-3" title="Reference 3">(3)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-unicode-scalar-values" aria-label="Links in this document to definition: Unicode scalar values">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-unicode-scalar-values" aria-label="Details for definition: Unicode scalar values">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/i18n-glossary/#dfn-scalar-value" aria-label="Permalink for definition: Unicode scalar values. Activate to close this dialog.">Permalink</a>
@@ -6668,12 +6699,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-unicode-scalar-values-1" title="§ 7. SPARQL-RL Grammar">§ 7. SPARQL-RL Grammar</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-blank-node" aria-label="Links in this document to definition: blank node">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-blank-node" aria-label="Details for definition: blank node">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-concepts/#dfn-blank-node" aria-label="Permalink for definition: blank node. Activate to close this dialog.">Permalink</a>
@@ -6681,14 +6712,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-blank-node-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-index-term-blank-node-2" title="Reference 2">(2)</a> 
     </li><li>
       <a href="#ref-for-index-term-blank-node-3" title="§ 6.1 Evaluation Definitions">§ 6.1 Evaluation Definitions</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-equals" aria-label="Links in this document to definition: equals">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-equals" aria-label="Details for definition: equals">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-concepts/#dfn-triple-equality" aria-label="Permalink for definition: equals. Activate to close this dialog.">Permalink</a>
@@ -6696,12 +6727,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-equals-1" title="§ 4.3 Rule Dependency">§ 4.3 Rule Dependency</a> <a href="#ref-for-index-term-equals-2" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-graph-isomorphic" aria-label="Links in this document to definition: graph isomorphic">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-graph-isomorphic" aria-label="Details for definition: graph isomorphic">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-concepts/#graph-isomorphism" aria-label="Permalink for definition: graph isomorphic. Activate to close this dialog.">Permalink</a>
@@ -6709,12 +6740,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-graph-isomorphic-1" title="§ 5. Relationship between SPARQL-RL and SPARQL">§ 5. Relationship between SPARQL-RL and SPARQL</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-iri" aria-label="Links in this document to definition: IRI">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-iri" aria-label="Details for definition: IRI">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-concepts/#dfn-iri" aria-label="Permalink for definition: IRI. Activate to close this dialog.">Permalink</a>
@@ -6722,12 +6753,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-iri-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-index-term-iri-2" title="Reference 2">(2)</a> <a href="#ref-for-index-term-iri-3" title="Reference 3">(3)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-data" aria-label="Links in this document to definition: RDF data">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-data" aria-label="Details for definition: RDF data">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-concepts/#security" aria-label="Permalink for definition: RDF data. Activate to close this dialog.">Permalink</a>
@@ -6735,12 +6766,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-rdf-data-1" title="§ D. Security Considerations">§ D. Security Considerations</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-graph" aria-label="Links in this document to definition: RDF graph">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-graph" aria-label="Details for definition: RDF graph">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-concepts/#dfn-rdf-graph" aria-label="Permalink for definition: RDF graph. Activate to close this dialog.">Permalink</a>
@@ -6748,14 +6779,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-rdf-graph-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-index-term-rdf-graph-2" title="Reference 2">(2)</a> <a href="#ref-for-index-term-rdf-graph-3" title="Reference 3">(3)</a> 
     </li><li>
       <a href="#ref-for-index-term-rdf-graph-4" title="§ 6.1 Evaluation Definitions">§ 6.1 Evaluation Definitions</a> <a href="#ref-for-index-term-rdf-graph-5" title="Reference 2">(2)</a> <a href="#ref-for-index-term-rdf-graph-6" title="Reference 3">(3)</a> <a href="#ref-for-index-term-rdf-graph-7" title="Reference 4">(4)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-string" aria-label="Links in this document to definition: RDF string">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-string" aria-label="Details for definition: RDF string">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-concepts/#dfn-rdf-string" aria-label="Permalink for definition: RDF string. Activate to close this dialog.">Permalink</a>
@@ -6763,14 +6794,14 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-rdf-string-1" title="§ 2. Conformance">§ 2. Conformance</a> 
     </li><li>
       <a href="#ref-for-index-term-rdf-string-2" title="§ 7. SPARQL-RL Grammar">§ 7. SPARQL-RL Grammar</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-term" aria-label="Links in this document to definition: RDF term">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-term" aria-label="Details for definition: RDF term">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-concepts/#dfn-rdf-term" aria-label="Permalink for definition: RDF term. Activate to close this dialog.">Permalink</a>
@@ -6778,7 +6809,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-rdf-term-1" title="§ 3.5 Assignment and Creating RDF Terms">§ 3.5 Assignment and Creating RDF Terms</a> 
     </li><li>
@@ -6790,8 +6821,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-index-term-rdf-term-14" title="§ 7.5 Escape Sequences">§ 7.5 Escape Sequences</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-triples" aria-label="Links in this document to definition: RDF triples">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-triples" aria-label="Details for definition: RDF triples">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-concepts/#dfn-rdf-triple" aria-label="Permalink for definition: RDF triples. Activate to close this dialog.">Permalink</a>
@@ -6799,7 +6830,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-rdf-triples-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> <a href="#ref-for-index-term-rdf-triples-2" title="Reference 2">(2)</a> 
     </li><li>
@@ -6807,8 +6838,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-index-term-rdf-triples-4" title="§ 6.1 Evaluation Definitions">§ 6.1 Evaluation Definitions</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-relative-iri-references" aria-label="Links in this document to definition: Relative IRI references">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-relative-iri-references" aria-label="Details for definition: Relative IRI references">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-concepts/#dfn-relative-iri" aria-label="Permalink for definition: Relative IRI references. Activate to close this dialog.">Permalink</a>
@@ -6816,12 +6847,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-relative-iri-references-1" title="§ 7.4 IRI References">§ 7.4 IRI References</a> <a href="#ref-for-index-term-relative-iri-references-2" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-triple-term" aria-label="Links in this document to definition: triple term">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-triple-term" aria-label="Details for definition: triple term">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-concepts/#dfn-triple-term" aria-label="Permalink for definition: triple term. Activate to close this dialog.">Permalink</a>
@@ -6829,7 +6860,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-triple-term-1" title="§ 3.1 Triple Patterns">§ 3.1 Triple Patterns</a> 
     </li><li>
@@ -6841,8 +6872,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-index-term-triple-term-10" title="§ 6.5 Evaluation of a Rule">§ 6.5 Evaluation of a Rule</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-merge" aria-label="Links in this document to definition: RDF merge">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-merge" aria-label="Details for definition: RDF merge">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-semantics/#dfn-rdf-graph-merge" aria-label="Permalink for definition: RDF merge. Activate to close this dialog.">Permalink</a>
@@ -6850,12 +6881,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-rdf-merge-1" title="§ B. Example Imports Algorithm">§ B. Example Imports Algorithm</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-turtle" aria-label="Links in this document to definition: RDF Turtle">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-rdf-turtle" aria-label="Details for definition: RDF Turtle">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/rdf12-turtle/#security" aria-label="Permalink for definition: RDF Turtle. Activate to close this dialog.">Permalink</a>
@@ -6863,12 +6894,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-rdf-turtle-1" title="§ D. Security Considerations">§ D. Security Considerations</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-5-1-3-base-uri-from-the-retrieval-uri" aria-label="Links in this document to definition: 5.1.3, Base &quot;URI from the Retrieval URI&quot;">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-5-1-3-base-uri-from-the-retrieval-uri" aria-label="Details for definition: 5.1.3, Base &quot;URI from the Retrieval URI&quot;">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.rfc-editor.org/info/rfc3986/#section-5.1.3" aria-label="Permalink for definition: 5.1.3, Base &quot;URI from the Retrieval URI&quot;. Activate to close this dialog.">Permalink</a>
@@ -6876,12 +6907,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-5-1-3-base-uri-from-the-retrieval-uri-1" title="§ 7.4 IRI References">§ 7.4 IRI References</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-section-5-1-1-base-uri-embedded-in-content" aria-label="Links in this document to definition: section 5.1.1, &quot;Base URI Embedded in Content&quot;">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-section-5-1-1-base-uri-embedded-in-content" aria-label="Details for definition: section 5.1.1, &quot;Base URI Embedded in Content&quot;">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.rfc-editor.org/info/rfc3986/#section-5.1.1" aria-label="Permalink for definition: section 5.1.1, &quot;Base URI Embedded in Content&quot;. Activate to close this dialog.">Permalink</a>
@@ -6889,12 +6920,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-section-5-1-1-base-uri-embedded-in-content-1" title="§ 7.4 IRI References">§ 7.4 IRI References</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-section-5-1-2-base-uri-from-the-encapsulating-entity" aria-label="Links in this document to definition: section 5.1.2, &quot;Base URI from the Encapsulating Entity&quot;">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-section-5-1-2-base-uri-from-the-encapsulating-entity" aria-label="Details for definition: section 5.1.2, &quot;Base URI from the Encapsulating Entity&quot;">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.rfc-editor.org/info/rfc3986/#section-5.1.2" aria-label="Permalink for definition: section 5.1.2, &quot;Base URI from the Encapsulating Entity&quot;. Activate to close this dialog.">Permalink</a>
@@ -6902,12 +6933,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-section-5-1-2-base-uri-from-the-encapsulating-entity-1" title="§ 7.4 IRI References">§ 7.4 IRI References</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-section-5-1-4-default-base-uri" aria-label="Links in this document to definition: section 5.1.4, &quot;Default Base URI&quot;">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-section-5-1-4-default-base-uri" aria-label="Details for definition: section 5.1.4, &quot;Default Base URI&quot;">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.rfc-editor.org/info/rfc3986/#section-5.1.4" aria-label="Permalink for definition: section 5.1.4, &quot;Default Base URI&quot;. Activate to close this dialog.">Permalink</a>
@@ -6915,12 +6946,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-section-5-1-4-default-base-uri-1" title="§ 7.4 IRI References">§ 7.4 IRI References</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-effective-boolean-value" aria-label="Links in this document to definition: Effective boolean value">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-effective-boolean-value" aria-label="Details for definition: Effective boolean value">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#ebv" aria-label="Permalink for definition: Effective boolean value. Activate to close this dialog.">Permalink</a>
@@ -6928,12 +6959,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-effective-boolean-value-1" title="§ 6.1 Evaluation Definitions">§ 6.1 Evaluation Definitions</a> <a href="#ref-for-index-term-effective-boolean-value-2" title="Reference 2">(2)</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-filter-operation-of-sparql" aria-label="Links in this document to definition: FILTER operation of SPARQL">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-filter-operation-of-sparql" aria-label="Details for definition: FILTER operation of SPARQL">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#termConstraint" aria-label="Permalink for definition: FILTER operation of SPARQL. Activate to close this dialog.">Permalink</a>
@@ -6941,12 +6972,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-filter-operation-of-sparql-1" title="§ 3.3 Filtering">§ 3.3 Filtering</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-solution-mapping" aria-label="Links in this document to definition: solution mapping">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-solution-mapping" aria-label="Details for definition: solution mapping">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#defn_sparqlSolutionMapping" aria-label="Permalink for definition: solution mapping. Activate to close this dialog.">Permalink</a>
@@ -6954,7 +6985,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-solution-mapping-1" title="§ 3.6 Grouping and Aggregation">§ 3.6 Grouping and Aggregation</a> 
     </li><li>
@@ -6970,8 +7001,8 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-index-term-solution-mapping-15" title="§ 6.5 Evaluation of a Rule">§ 6.5 Evaluation of a Rule</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-aggregation" aria-label="Links in this document to definition: SPARQL Aggregation">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-aggregation" aria-label="Details for definition: SPARQL Aggregation">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#defn_algAggregation" aria-label="Permalink for definition: SPARQL Aggregation. Activate to close this dialog.">Permalink</a>
@@ -6979,12 +7010,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-sparql-aggregation-1" title="§ 6.4 Evaluation of an Aggregate Function">§ 6.4 Evaluation of an Aggregate Function</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-count" aria-label="Links in this document to definition: SPARQL Count">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-count" aria-label="Details for definition: SPARQL Count">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#defn_aggCount" aria-label="Permalink for definition: SPARQL Count. Activate to close this dialog.">Permalink</a>
@@ -6992,12 +7023,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-sparql-count-1" title="§ 6.4 Evaluation of an Aggregate Function">§ 6.4 Evaluation of an Aggregate Function</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-expressions" aria-label="Links in this document to definition: SPARQL expressions">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-expressions" aria-label="Details for definition: SPARQL expressions">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#expressions" aria-label="Permalink for definition: SPARQL expressions. Activate to close this dialog.">Permalink</a>
@@ -7005,12 +7036,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-sparql-expressions-1" title="§ 4.1 Elements of the Abstract Syntax">§ 4.1 Elements of the Abstract Syntax</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-graph-pattern-matching" aria-label="Links in this document to definition: SPARQL graph pattern matching">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-graph-pattern-matching" aria-label="Details for definition: SPARQL graph pattern matching">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#BGPsparql" aria-label="Permalink for definition: SPARQL graph pattern matching. Activate to close this dialog.">Permalink</a>
@@ -7018,12 +7049,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-sparql-graph-pattern-matching-1" title="§ 6.5 Evaluation of a Rule">§ 6.5 Evaluation of a Rule</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-max" aria-label="Links in this document to definition: SPARQL Max">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-max" aria-label="Details for definition: SPARQL Max">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#defn_aggMax" aria-label="Permalink for definition: SPARQL Max. Activate to close this dialog.">Permalink</a>
@@ -7031,12 +7062,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-sparql-max-1" title="§ 6.4 Evaluation of an Aggregate Function">§ 6.4 Evaluation of an Aggregate Function</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-min" aria-label="Links in this document to definition: SPARQL Min">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-min" aria-label="Details for definition: SPARQL Min">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#defn_aggMin" aria-label="Permalink for definition: SPARQL Min. Activate to close this dialog.">Permalink</a>
@@ -7044,12 +7075,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-sparql-min-1" title="§ 6.4 Evaluation of an Aggregate Function">§ 6.4 Evaluation of an Aggregate Function</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-set-function" aria-label="Links in this document to definition: SPARQL set function">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-set-function" aria-label="Details for definition: SPARQL set function">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#setFunctions" aria-label="Permalink for definition: SPARQL set function. Activate to close this dialog.">Permalink</a>
@@ -7057,12 +7088,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-sparql-set-function-1" title="§ 6.4 Evaluation of an Aggregate Function">§ 6.4 Evaluation of an Aggregate Function</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-sum" aria-label="Links in this document to definition: SPARQL Sum">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-sparql-sum" aria-label="Details for definition: SPARQL Sum">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#defn_aggSum" aria-label="Permalink for definition: SPARQL Sum. Activate to close this dialog.">Permalink</a>
@@ -7070,12 +7101,12 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-sparql-sum-1" title="§ 6.4 Evaluation of an Aggregate Function">§ 6.4 Evaluation of an Aggregate Function</a> 
     </li>
-  </ul>
-    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-variables" aria-label="Links in this document to definition: variables">
+  </ul> 
+    </div><div class="dfn-panel" hidden="" role="dialog" aria-modal="true" id="dfn-panel-for-index-term-variables" aria-label="Details for definition: variables">
       <span class="caret"></span>
       <div>
         <a class="self-link" href="https://www.w3.org/TR/sparql12-query/#defn_QueryVariable" aria-label="Permalink for definition: variables. Activate to close this dialog.">Permalink</a>
@@ -7083,7 +7114,7 @@ result is imports(RS)</pre>
         
       </div>
       <p><b>Referenced in:</b></p>
-      <ul>
+      <ul class="dfn-panel-refs">
     <li>
       <a href="#ref-for-index-term-variables-1" title="§ 3.5 Assignment and Creating RDF Terms">§ 3.5 Assignment and Creating RDF Terms</a> 
     </li><li>
@@ -7091,9 +7122,9 @@ result is imports(RS)</pre>
     </li><li>
       <a href="#ref-for-index-term-variables-16" title="§ 4.2 Well-formedness Conditions">§ 4.2 Well-formedness Conditions</a> <a href="#ref-for-index-term-variables-17" title="Reference 2">(2)</a> <a href="#ref-for-index-term-variables-18" title="Reference 3">(3)</a> <a href="#ref-for-index-term-variables-19" title="Reference 4">(4)</a> 
     </li><li>
-      <a href="#ref-for-index-term-variables-20" title="§ 4.2.3 Well-formed Rules">§ 4.2.3 Well-formed Rules</a> <a href="#ref-for-index-term-variables-21" title="Reference 2">(2)</a> <a href="#ref-for-index-term-variables-22" title="Reference 3">(3)</a> 
+      <a href="#ref-for-index-term-variables-20" title="§ 4.2.4 Well-formed Rules">§ 4.2.4 Well-formed Rules</a> <a href="#ref-for-index-term-variables-21" title="Reference 2">(2)</a> <a href="#ref-for-index-term-variables-22" title="Reference 3">(3)</a> 
     </li>
-  </ul>
+  </ul> 
     </div><script id="respec-highlight-vars">(() => {
 // @ts-check
 
@@ -7223,6 +7254,7 @@ function setupPanel() {
   const listener = panelListener();
   document.body.addEventListener("keydown", listener);
   document.body.addEventListener("click", listener);
+  setupCopyButtons();
 }
 
 function panelListener() {
@@ -7313,6 +7345,10 @@ function deriveAction(event) {
     return hitALink ? "none" : "show";
   }
   if (target.closest(".dfn-panel")) {
+    // Copy buttons keep the panel open regardless of docked state.
+    if (target.closest(".dfn-panel-copy-btn")) {
+      return "none";
+    }
     if (hitALink) {
       return target.classList.contains("self-link") ? "hide" : "dock";
     }
@@ -7378,16 +7414,18 @@ function displayPanel(dfn, panel, { x, y }) {
  * @returns
  */
 function trapFocus(panel, dfn) {
-  /** @type NodeListOf<HTMLAnchorElement> elements */
-  const anchors = panel.querySelectorAll("a[href]");
+  /** @type NodeListOf<HTMLElement> */
+  const focusableElements = panel.querySelectorAll(
+    "a[href], button:not([disabled])"
+  );
   // No need to trap focus
-  if (!anchors.length) return;
+  if (!focusableElements.length) return;
 
   // Move focus to first anchor element
-  const first = anchors.item(0);
+  const first = focusableElements.item(0);
   first.focus();
 
-  const trapListener = createTrapListener(anchors, panel, dfn);
+  const trapListener = createTrapListener(focusableElements, panel, dfn);
   panel.addEventListener("keydown", trapListener);
 
   // Hiding the panel releases the trap
@@ -7404,14 +7442,13 @@ function trapFocus(panel, dfn) {
 
 /**
  *
- * @param {NodeListOf<HTMLAnchorElement>} anchors
+ * @param {NodeListOf<HTMLElement>} focusableElements
  * @param {HTMLElement} panel
  * @param {HTMLElement} dfn
  * @returns
  */
-function createTrapListener(anchors, panel, dfn) {
-  const lastIndex = anchors.length - 1;
-  let currentIndex = 0;
+function createTrapListener(focusableElements, panel, dfn) {
+  const lastIndex = focusableElements.length - 1;
   /**
    * @param {KeyboardEvent} event
    */
@@ -7420,19 +7457,27 @@ function createTrapListener(anchors, panel, dfn) {
       // Hitting "Tab" traps us in a nice loop around elements.
       case "Tab": {
         event.preventDefault();
-        currentIndex += event.shiftKey ? -1 : +1;
-        if (currentIndex < 0) {
-          currentIndex = lastIndex;
-        } else if (currentIndex > lastIndex) {
-          currentIndex = 0;
+        let index = [...focusableElements].indexOf(
+          /** @type {HTMLElement} */ (document.activeElement)
+        );
+        index += event.shiftKey ? -1 : +1;
+        if (index < 0) {
+          index = lastIndex;
+        } else if (index > lastIndex) {
+          index = 0;
         }
-        anchors.item(currentIndex).focus();
+        focusableElements.item(index).focus();
         break;
       }
 
       // Hitting "Enter" on an anchor releases the trap.
       case "Enter":
-        hidePanel(panel);
+        if (
+          event.target instanceof HTMLElement &&
+          event.target.closest("a[href]")
+        ) {
+          hidePanel(panel);
+        }
         break;
 
       // Hitting "Escape" returns focus to dfn.
@@ -7449,5 +7494,21 @@ function hidePanel(panel) {
   if (!panel) return;
   panel.hidden = true;
   panel.classList.remove("docked");
+}
+
+function setupCopyButtons() {
+  document.body.addEventListener("click", event => {
+    // The icon is an SVG, which is an Element but not an HTMLElement.
+    const target = event.target;
+    const btn =
+      target instanceof Element && target.closest(".dfn-panel-copy-btn");
+    if (!btn) return;
+    const text = btn.querySelector("code")?.textContent;
+    if (!text) return;
+    navigator.clipboard?.writeText(text).then(
+      () => btn.ariaNotify?.("Copied"),
+      () => {}
+    );
+  });
 }
 })()</script><script src="https://www.w3.org/scripts/TR/2021/fixup.js"></script></body></html>
