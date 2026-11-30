@@ -17,12 +17,12 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 
 | # | Finding | Fix | State |
 |---|---|---|---|
-| 1 | F-29 | README and the `check` ROUND warning stop saying rdflib rounds halves away from zero | |
-| 2 | F-6 | `srul:inGraph` in the two examples; a test runs every example on its own data | |
-| 3 | F-2 | indent the generic INSERT only outside multi-line literals; every other text byte-identical | |
-| 4 | F-3 | `check_text` skips single-quoted and long strings, so `filterText` cannot close its FILTER | |
-| 5 | F-5 | numbers compared by datatype and value; `aggregation` and `bindExpression/roundHalfAwayFromZero` re-worked by hand (both engines give `xsd:decimal`, measured 2026-11-30) | |
-| 6 | F-4 | refuse `--script` on a forEach set without `--item` | |
+| 1 | F-29 | README and the `check` ROUND warning stop saying rdflib rounds halves away from zero | done (`9a5b3b4` spec, `38cb0a8`): ROUND measured on all three backends, all follow the spec |
+| 2 | F-6 | `srul:inGraph` in the two examples; a test runs every example on its own data | done (`1831ff5`, `14efdb1`): VOC-5.23; six examples carry data, all now derive; worked results on every backend |
+| 3 | F-2 | indent the generic INSERT only outside multi-line literals; every other text byte-identical | done (`5d9cf2c`, `411527e`): EMIT-2.19, `emit.indent_sparql`; failed before on in-store oxigraph and Fuseki; 3708 texts byte-identical |
+| 4 | F-3 | `check_text` skips single-quoted and long strings, so `filterText` cannot close its FILTER | done (`623fd55`, `d2064f9`): RB-3.17, 3.18, RB-6.136 (an unclosed quote); 3708 texts and refusals unchanged |
+| 5 | F-5 | numbers compared by datatype and value; `aggregation` and `bindExpression/roundHalfAwayFromZero` re-worked by hand (both engines give `xsd:decimal`, measured 2026-11-30) | done (`66d89af`, `d591fcf`): CONF-3.3; two references re-worked by hand; rdflib's `-ROUND(x)` as `xsd:integer` a `[known_failures]` entry |
+| 6 | F-4 | refuse `--script` on a forEach set without `--item` | done (`e9edcbe`, next commit): CLI-1.16; `RuleBase.script({})` unchanged |
 | 7 | F-1 | a class read through a variable meets a class written as a constant, both ways; measure order changes first | |
 | 8 | F-16 | later-feeds-earlier edges allowed inside a `ToFixpoint` set; F-31 looked at, not fixed | |
 

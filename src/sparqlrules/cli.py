@@ -77,6 +77,9 @@ def main(argv=None):
                 raise RuleError("--item binds a srul:forEach item, and the srl target has none")
             rb = rs.rulebase() if args.target is None else rs.rulebase(target=args.target)
             item = dict(kv.split("=", 1) for kv in args.item)
+            if args.script and not item and rb.for_each is not None:      # CLI-1.16 (F-4)
+                raise RuleError("--script on a srul:forEach rule set needs --item: without one, the script "
+                                "would process every item at once, not one at a time in order")
             if args.script:
                 from datetime import datetime
                 now = datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now else None
