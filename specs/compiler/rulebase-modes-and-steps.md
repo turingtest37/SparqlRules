@@ -148,7 +148,10 @@ repeated.
 - **RB-4.20** [since v0.1.0] `sort_items(rows)`:
   - each key's values must be of one Python type (the type name of `toPython()`), except that
     `int`, `Decimal` and `float` may mix; otherwise RB-6.96;
-  - rows are sorted ascending by the tuple of key values (`toPython()`);
+  - rows are sorted ascending by the tuple of key values (`toPython()`); [changed vNEXT, Q-19] a value
+    that is a triple term is its own key, of the kind `TripleTerm`, and sorts as TT-1.13 orders triple
+    terms (it has no `toPython()`: such an item, possible since TT-1, made `Runner.items()` raise
+    `AttributeError`);
   - two adjacent rows with equal tuples raise RB-6.97.
 
   `items(g)` runs `item_query()` on an rdflib graph or dataset with `initNs=self.ns` and

@@ -128,13 +128,24 @@ therefore checked against expected text written by hand, not by running it (SRL-
     negative conditions and `<name>` is the variable's name without `?`.
   - Why: after a `NOT`, its local variables are *in use*, and no later element may use them (SRL
     §4.2.2). Two conditions sharing a local name would otherwise make the rule ill-formed.
+  - After a `GROUP` (SRL-1.9), *the rest of the rule* is what is in scope there: the group keys, the
+    aggregation variables, and what the bindings and mints after the group bind. A matched variable that
+    is not a key is *in use* after the group (SRL §4.2.2), so an outer negative condition that reads it
+    reads it as a local, and it is renamed too. That is also what the SPARQL text means: there the
+    condition follows the aggregation's subquery, which does not project the variable (EMIT-1.17). Found
+    by the review of 2026-11-30 (Q-19): `?c ex:flag ?x . ?x ex:limit ?amount`, with `?amount` summed,
+    was written with `?amount` unrenamed, which §4.2.3 forbids.
+  - The datatype FILTERs inside a `NOT` are those EMIT writes in its `NOT EXISTS` (EMIT-1.10's local
+    datatype tests), whatever the names.
   - The new name is used everywhere in that condition: its triples and the FILTERs inside its `NOT`.
   - Names starting `?__` are the compiler's already (RB-6 refuses them as declared variables), so a
     renamed variable cannot collide with one.
 - **SRL-1.9** [since vNEXT] **Aggregation.** A rule with `srul:hasAggregation` puts one group element
   first in its body, then the rule's bindings, filters, mints and outer negative conditions (SRL-1.7) in
   planned order.
-  - *Planned order* after the group: the keys and the aggregation variables are bound; the `SET` of
+  - *Planned order* after the group: the keys and the aggregation variables are bound; an outer negative
+    condition waits for the variables it shares with them and with the bindings and mints (SRL-1.8); the
+    `SET` of
     each AVG comes first, in aggregation order. Then each binding, filter, mint and outer negative
     condition, in that order of kinds, is placed as soon as everything it reads is bound, the first ready
     one first (EMIT-1.10's rule, with no triples left to join). The SPARQL text lists them in a fixed order

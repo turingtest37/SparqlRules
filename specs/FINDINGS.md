@@ -83,7 +83,9 @@ Listed in the specs' "Suspected bugs" sections; in short:
 - **Triple terms** (TT-): **F-33** (**fixed in vNEXT**, Q-16: the text now announces `VERSION "1.2"`), under `sparql11` a `srul:forEach` item whose value is a triple term
   (bound from the data) is written into `compile`'s and the script's VALUES row as `<<( … )>>` with no
   `VERSION` line, which is not SPARQL 1.1; the runner's results are right on oxigraph and rdflib (measured
-  2026-11-29). TT-1 suspected bug 1.
+  2026-11-29). TT-1 suspected bug 1. Two more, found by the review of 2026-11-30 and **fixed in vNEXT**: a
+  triple-term `srul:orderBy` key crashed `sort_items` (TT-1 bug 2), and on rdflib an aggregating rule given a
+  triple-term item failed with a parser error, now refused (TGT-1-E3, TT-1 bug 3).
 
 ## Documentation that disagrees with the code
 

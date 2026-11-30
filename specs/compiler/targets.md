@@ -57,7 +57,9 @@ compile-only for now, because no SPARQL-RL engine is available to run it.
     `script(item)`. **Under `sparql11` too**: such a text starts with `VERSION "1.2"`, the one
     `VERSION` line that target writes, since its VALUES row is not SPARQL 1.1 (F-33; the developer's
     choice, Q-16). A text that takes the item as bindings rather than writing it (the rdflib backend,
-    RUN-2) has no triple term and is unchanged.
+    RUN-2) has no triple term and is unchanged. [changed vNEXT, Q-19: the rdflib backend writes the item
+    into the text for an aggregating rule (RUN-2), and rdflib parses no SPARQL 1.2, so such an item is
+    refused there (TGT-1-E3) instead of failing with a parser error.]
   - Otherwise `<label>` is `1.2-basic`.
 
   The label says the least the text needs. SPARQL 1.2 defines `"1.2-basic"` as 1.2 without triple terms,
@@ -141,6 +143,7 @@ The runner's refusals (`RuleError`, raised by `Runner.__init__`):
 |---|---|---|
 | TGT-1-E1 [since vNEXT] | `rb.target == "srl"` | `the srl target writes SPARQL-RL, which this runner cannot run; build the rule base with target sparql11 or sparql12` |
 | TGT-1-E2 [since vNEXT] | `rb.target == "sparql12"` and the backend is rdflib (by name or instance) | `the rdflib backend reads SPARQL 1.1 only; run target sparql12 on oxigraph or fuseki` |
+| TGT-1-E3 [since vNEXT] | the rdflib backend would have a rule's text hold a `srul:forEach` item whose value is a triple term (an aggregating rule, RUN-2); raised by `Runner.run` when that rule is applied with that item | `{label}: the item binds {var} to a triple term, which the rdflib backend cannot read in a query; run it on oxigraph or fuseki` |
 
 The command line's refusals are in CLI-1 (CLI-1.25). No warnings.
 

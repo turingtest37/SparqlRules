@@ -103,7 +103,7 @@ On 2026-11-14, after the agent reported Phase 0 with the defaults its specs took
 
 That decided: SRL-1.16 (an iteration limit is compiled with a comment, not refused); TGT-1.6 (`VERSION
 "1.2-basic"` without a triple term, `"1.2"` with one); TGT-1.2 (`srl` takes only the `generic` dialect);
-and no `gistr:Function` members for the SPARQL 1.2 built-ins for now. TT-1.9 stays open until the Phase 3
+and no `srul:Function` members for the SPARQL 1.2 built-ins for now. TT-1.9 stays open until the Phase 3
 spike. Phase 1 is the target setting (TGT-1.1 to 1.5, APP-3.18, CLI-1.25, CLI-1.26, CONF-3.16).
 
 ## Q-8. 2026-11-14, publish under turingtest37, with namespaces of their own

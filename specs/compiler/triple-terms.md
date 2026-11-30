@@ -340,3 +340,9 @@ source, accepted or flagged by confidence, a derivation recorded with a minted r
    (oxigraph reads the 1.2 syntax; rdflib takes the row as bindings, not text), so results are right
    there; a SPARQL 1.1 store given the text would reject it. Refusing would change what runs today
    (R-7); the developer chose to announce `VERSION "1.2"` for such an item (Q-16). Low (F-33).
+2. **Fixed in vNEXT** (review, 2026-11-30, Q-19). **RB-4.20 — a `srul:orderBy` key bound to a triple term
+   crashed `sort_items`** with `AttributeError: 'TripleTerm' object has no attribute 'toPython'`, on oxigraph
+   and rdflib. It now sorts as TT-1.13 orders triple terms. Low.
+3. **Fixed in vNEXT** (review, 2026-11-30, Q-19). **TGT-1.6 — on rdflib, an aggregating rule given a
+   triple-term item** raised pyparsing's `ParseException: … found 'VERSION'`, since the item is written into
+   that rule's text (RUN-2) and rdflib reads no SPARQL 1.2. It is now refused with TGT-1-E3. Low.
