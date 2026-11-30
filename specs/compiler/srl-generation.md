@@ -102,8 +102,8 @@ therefore checked against expected text written by hand, not by running it (SRL-
     - A variable that takes a pattern's identifier (EMIT-1.22, `Rule.pattern_ids`) is bound at the start
       by an assignment, `SET ( ?x := "id" )`, one per variable, sorted by name (inside the `GROUP` of an
       aggregation, where EMIT-1.22 puts its `VALUES`). A triple pattern after it that uses the variable
-      joins with that value: the variable is in scope and not in use (SRL §4.2.3). Proposed by the agent,
-      2026-11-30, for the developer to confirm (R-19): the assignment makes the rule run-once (SRL-1.10).
+      joins with that value: the variable is in scope and not in use (SRL §4.2.3). Proposed by the agent and
+      accepted by the developer, 2026-11-30 (Q-19): the assignment makes the rule run-once (SRL-1.10).
       Pattern identifiers came with VOC-1.22 (Q-10), after these requirements were written.
 - **SRL-1.7** [since vNEXT] **Elements.** Each EMIT element maps to a SPARQL-RL element. The expression
   texts are those EMIT writes: `expr.py` for trees, `mint_expr`, `datatype_test`.
@@ -177,8 +177,8 @@ therefore checked against expected text written by hand, not by running it (SRL-
     §3.5, §4.1).
   - **Which rules:** the check is made over the steps that no other reason of SRL-1.11 refuses. A
     refused step has no SPARQL-RL rule, so it has no dependencies to check; its own reasons are listed.
-    Once they are fixed, the order check may find more. Proposed by the agent, 2026-11-30, for the
-    developer to confirm (R-19).
+    Once they are fixed, the order check may find more. Proposed by the agent and accepted by the
+    developer, 2026-11-30 (Q-19).
   - **What is accepted,** with `pos` the position in `steps`:
     - R1 ≠ R2: `pos(R2) < pos(R1)`, else RB-6.133;
     - R1 = R2 and the edge closed: refused (RB-6.134). SPARQL-RL defines no outcome for a cycle through

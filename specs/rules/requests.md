@@ -276,6 +276,14 @@ for the developer to confirm (R-19): a pattern's identifier is a `SET` (SRL-1.6)
 covers only the steps no other reason refuses (SRL-1.10). Q-17 is the number of a request recorded on
 `feature/studio-api`, not on this branch.
 
+## Q-19. 2026-11-30, the Phase 4 defaults, and Phase 5
+
+> Ok for the defaults. Go for Phase 5.
+
+Accepted: SRL-1.6 (a pattern's identifier is a `SET`) and SRL-1.10 (the order check covers the steps no
+other reason refuses). Phase 5 of Q-7: the skills and documentation (R-11), the sparql-engines skill (R-12),
+and the reviewer (R-10) over the whole branch.
+
 ## Q-20. 2026-11-30, the review's recommendations into the work plan
 
 > Make sure these recommendations become part of the work plan for SparqlRules.
@@ -317,4 +325,5 @@ developer's Phase 5 request; it was renumbered Q-20 before the merge, and `devel
 | Q-15 | R-7, R-19, R-20 | TT-1.9 (changed: decided), TT-1.12, TT-1.13; the SparqlPatterns definitions of `spat:SparqlPattern` and `spat:LiteralVariable` |
 | Q-16 | R-1, R-3, R-7, R-11 | TGT-1.6 (changed); F-33; `examples/triple-terms/`; `documentation/triple-terms.md`; `tests/test_triple_terms.py`, `tests/test_examples.py` |
 | Q-18 | R-1, R-3, R-7, R-19 | SRL-1.6, 1.7, 1.8, 1.9, 1.10 (amended before release); TGT-1.10 to 1.12; CONF-2.14; CONF-3.18; RB-6.122, RB-6.123, RB-6.125 to 6.135; `src/sparqlrules/srl.py`; `tests/test_srl.py` |
+| Q-19 | R-10, R-11, R-12, R-19 | SRL-1.6, SRL-1.10 (decided); `documentation/sparql-rl.md`; `skills/`; the review of `feature/sparql12-targets` |
 | Q-20 | R-1, R-19, R-20 | `specs/BACKLOG.md` (B-5 to B-12) |

@@ -46,7 +46,7 @@ conformance 143 PASS on oxigraph (both targets) and rdflib; verify.py passes; th
 hand-worked results on oxigraph and Fuseki.
 
 Next: Phase 5 (skills, the reviewer, R-10, R-11). The usage skill already has the `srl` section (R-11).
-Open for the developer (R-19, Q-18): SRL-1.6's `SET` for a pattern's identifier and SRL-1.10's scope.
+Decided by the developer, 2026-11-30 (Q-19): SRL-1.6's `SET` for a pattern's identifier and SRL-1.10's scope, as proposed.
 
 Verified facts (2026-11-13; also in the sparql-engines skill):
 - pyoxigraph 0.5.12 parses TriG 1.2 and runs `VERSION`, the 1.2 built-ins and triple-term patterns and
