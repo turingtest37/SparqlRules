@@ -192,3 +192,9 @@ Runner(rb, be)                                # or Runner(rb, "oxigraph")
    decimal on oxigraph and a 28-digit one on rdflib. Severity: low.
 4. **BE-1.6 — fuseki tuning is unreachable by name**. `make_backend` cannot set `timeout`/`batch`,
    and a manifest's `backend = "fuseki:…"` therefore always gets 600 s and 500. Severity: low.
+5. **F-35 — rdflib decodes `\u` escapes in a constant's literal.** A pattern constant whose value holds a
+   backslash followed by `u0022` is written `"x\\u0022y"` (`Literal.n3()`); rdflib decodes the escape
+   before parsing (SPARQL 1.1 §19.2) and reads `x"y`, oxigraph 0.5.12 reads it as written. So on rdflib
+   such a constant matches or writes another string. No way out of the string was found (the decoded
+   quote stays escaped). Measured 2026-11-30, found by the review of `fix/high-findings` (Q-27); not
+   fixed. Severity: low.

@@ -106,7 +106,9 @@ Retrofit of branch `feature/agent-dev-rules` (package version 0.1.0, nothing rel
     `sparqlrules: --script on a srul:forEach rule set needs --item: without one, the script would
     process every item at once, not one at a time in order`, checked after the rule base is built
     and before anything is written. (`RuleBase.script({})` keeps EMIT-2.12's behaviour: the
-    item variables stay unbound.)
+    item variables stay unbound.) [changed vNEXT: F-16] A rule base whose `srul:ToFixpoint` set holds
+    a cascade (RB-5.8) is refused too (exit 2), with EMIT-2.12's message: only the runner's repeated
+    pass computes it.
   - else, with at least one `--item`: one SPARQL Update request of every **pattern rule**
     (`rb.rules`, so archiving steps are left out and no Construct graph is cleared) compiled
     for that item, with no execution-order header.
@@ -256,6 +258,7 @@ All `sparqlrules: ...` lines go to stderr; the exit code is 2.
 | `sparqlrules: unknown target '<t>': use one of sparql11, sparql12, srl` | error, 2 | `compile` with a bad `target` setting or `--target` (CLI-1.25) |
 | `sparqlrules: --script writes SPARQL Update, and the srl target has none` | error, 2 | CLI-1.25 |
 | `sparqlrules: --script on a srul:forEach rule set needs --item: without one, the script would process every item at once, not one at a time in order` | error, 2 | CLI-1.16 (F-4) |
+| `sparqlrules: <set>: holds a cascade (a later rule feeds an earlier one), which only repeating the whole pass until nothing changes computes; a script cannot, so run it with the runner` | error, 2 | `--script` on a set holding a cascade (CLI-1.16, EMIT-2.12, F-16) |
 | `sparqlrules: --item binds a srul:forEach item, and the srl target has none` | error, 2 | CLI-1.25 |
 | `sparqlrules: <set>: cannot be compiled to SPARQL-RL:` and its reasons | error, 2 | `compile` under `srl` (RB-6.122) |
 | `sparqlrules: --backend has no meaning for the srl target, which is not run` | error, 2 | CLI-1.26 |

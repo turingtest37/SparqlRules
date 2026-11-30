@@ -184,6 +184,9 @@ backslash, not a Python or JSON escape): rdflib 7.6.0 decodes the `\u` escapes b
 pyoxigraph 0.5.12 and Fuseki 5.6.0 read them as characters inside the string and return nothing, without
 an error. A `srul:bindText` or `srul:filterText` with `\u` or `\U` is therefore refused (RB-6.138).
 Writing such a probe from a tool call: the call's JSON decodes `\u0022` first; build it with `chr(92)`.
+rdflib does the same inside a constant's literal: a value holding a backslash and `u0022`, written by
+`Literal.n3()` as `"x\\u0022y"`, reads back as `x"y` on rdflib, as written on oxigraph (F-35, measured
+2026-11-30, not fixed).
 
 ## Pitfalls found
 

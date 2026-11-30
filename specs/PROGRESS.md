@@ -38,6 +38,12 @@ compiled the three applications that pin this repository on both branches: none 
 order. pytest with Fuseki 1628 passed, 1 xfailed; conformance 145 PASS (oxigraph, Fuseki generic and jena,
 srl), rdflib 144 PASS 1 XFAIL; orders, edges, refusals and 3708 texts unchanged.
 
+**Re-review (R-10), 2026-11-30:** findings 1 to 9 fixed; CHANGES REQUESTED for R-11 only: the two new
+refusals (RB-6.137, `--script` on a cascade) were in neither usage skill nor the CLI spec. Fixed in the
+next commit, with RB-5.8's refusal order across cascades and F-35 recorded (rdflib decodes `\u` inside a
+constant's literal, measured; pre-existing, not fixed). Left as non-blocking: RB-6.138 also refuses an
+escaped backslash before `u` (conservative).
+
 ## Handoff, 2026-11-30: the SPARQL 1.2 work (done, merged)
 
 Besides the Phase 4 and 5 work recorded below, a Claude session on claude.ai linked to this Mac (not

@@ -80,6 +80,10 @@ use the same properties in different graphs do not depend on each other.
     negative conditions, or what it deletes meeting any key the other reads. Otherwise RB-6.137 is
     raised for the first such pair, in `dependency_edges()` order.
 
+  The check runs in two rounds: first every edge, in `dependency_edges()` order, for RB-6.91; then each
+  accepted cascade, in that same order, for RB-6.137. So an RB-6.91 refusal anywhere in the set comes
+  before any RB-6.137.
+
   Why: the set repeats its whole ordered pass until a pass changes nothing (RUN-1.10), so a rule that
   runs before the rule feeding it sees that rule's additions on the next pass, and the fixpoint is the one
   the other order would reach. That is what the `srul:strategy` scope note promises ("a later rule feeds
