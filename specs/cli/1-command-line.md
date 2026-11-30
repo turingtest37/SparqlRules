@@ -237,6 +237,7 @@ The usage lines and option wrapping are argparse's and depend on the terminal wi
 |---|---|---|
 | yes | yes, or the rule base has no forEach set | `rb.script(item, unroll, now)` |
 | yes | no, and the rule base has a forEach set | refused, exit 2 (CLI-1.16) |
+| yes | any, and the rule base's `srul:ToFixpoint` set holds a cascade (RB-5.8) | refused, exit 2 (CLI-1.16, EMIT-2.12) |
 | no | yes | `rb.request([rb.compile(r, item, prologue=False) for r in rb.rules])` |
 | no | no | `rb.listing()` |
 

@@ -44,6 +44,11 @@ next commit, with RB-5.8's refusal order across cascades and F-35 recorded (rdfl
 constant's literal, measured; pre-existing, not fixed). Left as non-blocking: RB-6.138 also refuses an
 escaped backslash before `u` (conservative).
 
+**Third pass (R-10), 2026-11-30: APPROVE** (`18ad7a5`): every quoted message checked against the code;
+its one nit, the CLI output table's row for a cascade set, fixed. Ready to merge on the developer's word
+(R-8). Open for the developer (R-19): F-1's new refusal of a rule base without a rule set as cyclic
+(RB-6.95, RB-5.5).
+
 ## Handoff, 2026-11-30: the SPARQL 1.2 work (done, merged)
 
 Besides the Phase 4 and 5 work recorded below, a Claude session on claude.ai linked to this Mac (not
