@@ -39,10 +39,12 @@ untracked; leave it.
    Then update SRL-1.1, the listing header of SRL-1.3, the draft date in TGT-1, the 14 `expected.srl`
    files whose header names the draft, and `src/` (16 lines on this branch name "12 November 2026"), and
    run `sparqlrules conformance --target srl` and pytest.
-   **In progress (Q-22), Claude Code, 2026-11-30.** Compared: `DATA` became `GROUND`; a new §4.2.3 on blank
-   nodes in a body (issue 1445, at risk); well-formedness is §4.2.4. None changes a text `srl` writes:
-   only the header date and the section numbers. The developer: follow every WD. Specs amended (SRL-1.1,
-   SRL-1.3, TGT-1); code, `expected.srl`, guide and skills next.
+   **Done (Q-22), Claude Code, 2026-11-30** (`bd8dd1c` specs, `fe26449` code). Compared: `DATA` became
+   `GROUND`; a new §4.2.3 on blank nodes in a body (issue 1445, at risk); well-formedness is §4.2.4. None
+   changes a text `srl` writes: only the header date and the section numbers. The developer: follow every
+   WD. The 12 November copy is kept as `docs/w3c-sparql12-rl-20261112.html`. Only 2 lines in `src/` named
+   the draft, not 16. pytest 1066 passed, 9 skipped; conformance 145 PASS under `srl`, `sparql11`,
+   `sparql12` (oxigraph; rdflib `sparql11`); verify.py passes.
 2. **Check the `srl` output on an independent engine** (spike first, R-12). Reported implementations,
    neither installed nor measured here: Eyeleng, JavaScript, https://github.com/eyereasoner/eyeleng; and
    a Lean 4 one in factoidal-core, https://github.com/danbri/factoidal-core/pull/163, which reports 239 of
@@ -51,8 +53,16 @@ untracked; leave it.
    compiles (25 at Phase 4), evaluate it on the case's input, add the inference graph, and compare with
    `expected.trig` through the shared comparison (R-3). Correct the sparql-engines skill's "no SPARQL-RL
    engine is known" (2026-11-13) with what was measured.
+   **Waiting for the developer (2026-11-30).** Read on GitHub, not run: Eyeleng 2.0.12 (`9f93a33`, MIT,
+   Jos De Roo) is a standalone Node CLI (`node eyeleng.js --data input.ttl rules.srl`), tracking the WD of
+   5 November; its README says new work moves to eyemind (`eyemind rules.srl data.ttl`). The factoidal-core
+   PR 163 (Lean 4, merged 2026-10-28) follows the editor's draft. Cloned into the session's scratchpad
+   only; running downloaded code needs the developer's word, and which engine is theirs to choose (R-19).
 3. **Leftovers from the Phase 5 review:** the dialect message under `srl` for an unknown dialect;
    `srl.compile(assume=)`; F-34 (Low).
+   Reproduced 2026-11-30: with `target="srl", dialect="foo"`, RB-6.4 runs before RB-6.121 and its message
+   offers `jena` and `allegrograph`, which `srl` refuses. A message change is visible to applications
+   (R-19). F-34 belongs to rule sets (RB-4), not to SPARQL 1.2, so it fits B-6's branch better.
 4. **Rebase onto `develop` `0a1b024`**, keeping a backup branch first as before. One conflict is
    expected, checked with `git merge-tree` on 2026-11-30: `specs/rules/requests.md`, where both sides
    add requests. Keep every request in number order (this branch's Q-15 to Q-19 and Q-21, `develop`'s
