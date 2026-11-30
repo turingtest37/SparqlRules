@@ -305,8 +305,7 @@ whose `spikes/eyeleng_conformance.py` reruns it.
 
 **For later (Q-24):** Eyeleng is not in the conformance suite yet. When it is taken up, as a backend or a
 test reference (Eyeleng or its successor eyemind): `bindExpression/multiply-zero` needs a
-`[known_failures]` entry for its decimals, and its typing of whole results as `xsd:integer` shows only once
-F-5 is fixed. Neither is reported to Eyeleng yet (the developer, Q-24).
+`[known_failures]` entry for its decimals, and its typing of whole results as `xsd:integer` now fails cases too, since F-5 is fixed. Neither is reported to Eyeleng yet (the developer, Q-24).
 
 **Decisions (R-19):** which engine; whether it is only a test reference or becomes a backend that runs
 `srl` rule bases for users. ~~Whether `srl` tracks each new draft~~: each Working Draft (Q-22).

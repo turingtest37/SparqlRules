@@ -111,7 +111,7 @@ which the review put before any outreach.
   **For later (Q-24):** not in the suite yet. When it is taken up: Eyeleng (or its successor eyemind) as
   a `--target srl` run on an engine, through `spikes/eyeleng_conformance.py` turned into a backend or
   reference (SRL-1.14's new requirement). Its decimal arithmetic would then need a `[known_failures]` entry for
-  `bindExpression/multiply-zero`, and its `xsd:integer` typing shows only once F-5 is fixed. Not reported
+  `bindExpression/multiply-zero`, and its `xsd:integer` typing now fails cases too, since F-5 is fixed. Not reported
   to Eyeleng yet (the developer, Q-24): floating-point `xsd:decimal`, whole results typed `xsd:integer`.
   After the rebase, copy this note into B-5 of `specs/BACKLOG.md`.
 - ~~Whether `srl` follows every Working Draft or only Candidate Recommendations.~~ Every WD (Q-22).

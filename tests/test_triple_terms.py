@@ -235,7 +235,7 @@ def test_a_history_records_triple_terms(tmp_path):
 
 def test_the_comparison_looks_inside_triple_terms_without_numeric_tolerance():
     """TT-1.10: triple terms that differ only inside differ; a number inside one is compared as a term,
-    where a top-level number is compared by value (CONF-3.3)."""
+    where a top-level number is compared by datatype and value (CONF-3.3)."""
     a, p = URIRef(EX + "a"), URIRef(EX + "p")
     XSD = "http://www.w3.org/2001/XMLSchema#"
     one_int, one_dec = Literal("1", datatype=URIRef(XSD + "integer")), Literal("1.0", datatype=URIRef(XSD + "decimal"))
@@ -246,7 +246,8 @@ def test_the_comparison_looks_inside_triple_terms_without_numeric_tolerance():
             d.add((a, p, o))
         return d
 
-    assert quads(ds(one_int)) == quads(ds(one_dec))                       # top level: by value
+    assert quads(ds(one_dec)) == quads(ds(Literal("1.00", datatype=URIRef(XSD + "decimal"))))   # by value
+    assert quads(ds(one_int)) != quads(ds(one_dec))                       # ... within its datatype
     assert quads(ds(TripleTerm(a, p, one_int))) != quads(ds(TripleTerm(a, p, one_dec)))
     assert quads(ds(TripleTerm(a, p, TripleTerm(a, p, a)))) != quads(ds(TripleTerm(a, p, TripleTerm(a, p, p))))
     assert quads(ds(TripleTerm(a, p, one_int))) == quads(ds(TripleTerm(a, p, Literal(1))))

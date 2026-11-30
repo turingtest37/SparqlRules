@@ -3,3 +3,6 @@ features = ["assert", "bindExpression", "fn/roundHalfAwayFromZero"]
 
 [srl]
 compiles = true
+
+[known_failures]
+rdflib = "rdflib 7.6.0 types -ROUND(x) as xsd:integer although ROUND(x) is xsd:decimal (SPARQL: decimal), so -2.5 and -1.6 round to -3 and -2 as integers; measured 2026-11-30, oxigraph and Fuseki give xsd:decimal (F-5, CONF-3.3)"

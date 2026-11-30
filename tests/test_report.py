@@ -80,3 +80,24 @@ def test_write_report_writes_sorted_json_and_markdown(tmp_path):
     assert "| rdflib | generic | sparql11 | FAIL | 1 |" in md
     assert "| b/x | rdflib | generic | sparql11 | expected.trig | FAIL | 1 | 0 | missing a \\| b |" in md
 
+
+
+def test_numbers_compare_by_datatype_and_value():
+    """CONF-3.3 (F-5): a number equals another of its datatype and value, in any lexical form, and
+    never one of another datatype."""
+    from rdflib import Dataset, Literal, URIRef
+    from rdflib.namespace import XSD
+    from sparqlrules.conformance import quads
+    s, p = URIRef("urn:s"), URIRef("urn:p")
+
+    def q(lexical, dt):
+        d = Dataset()
+        d.add((s, p, Literal(lexical, datatype=dt)))
+        return quads(d)
+
+    assert q("2.50", XSD.decimal) == q("2.5", XSD.decimal)
+    assert q("9.0E0", XSD.double) == q("9e0", XSD.double)
+    assert q("01", XSD.integer) == q("1", XSD.integer)
+    assert q("9", XSD.integer) != q("9.0", XSD.decimal)
+    assert q("9.0", XSD.decimal) != q("9.0E0", XSD.double)
+    assert q("1", XSD.int) != q("1", XSD.integer)

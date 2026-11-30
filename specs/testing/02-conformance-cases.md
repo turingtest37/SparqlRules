@@ -41,7 +41,8 @@ it; the `sparqlrules` compiler runs it on every backend.
   Any other key is ignored without a message (see CONF-2.B1).
 - **CONF-2.4** `[since v0.1.0]` `[known_failures]` keys are backend names exactly as passed to
   `run_case` (`oxigraph`, `rdflib`, `fuseki`). The dialect is not part of the key. Keys that name
-  no backend are ignored. As of 2026-10-29 **no case has a `[known_failures]` table**.
+  no backend are ignored. As of 2026-10-29 **no case has a `[known_failures]` table**. Since 2026-11-30 (F-5, CONF-3.3) one has:
+  `bindExpression/roundHalfAwayFromZero` on `rdflib`, which types `-ROUND(x)` as `xsd:integer`.
 - **CONF-2.5** `[since v0.1.0]` The feature names (`conformance.FEATURES`) are exactly:
   `assert`, `rewrite`, `bindText`, `bindExpression`, `filterText`, `filterExpression`,
   `aggregation`, `mint/iriTemplate`, `mint/isMintedBy`, `mint/read`, `mint/graph`, `nac`,

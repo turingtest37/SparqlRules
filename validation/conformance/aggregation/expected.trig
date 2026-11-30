@@ -7,5 +7,7 @@ d:o2 ex:customer d:c1 ; ex:amount 20 .
 d:o3 ex:customer d:c1 ; ex:amount 30 .
 d:o4 ex:customer d:c2 ; ex:amount 5 .
 d:o5 ex:customer d:c2 ; ex:amount 5 .
-d:c1 ex:total 60 ; ex:orders 3 ; ex:smallest 10 ; ex:largest 30 ; ex:mean 20 .
-d:c2 ex:total 10 ; ex:orders 2 ; ex:smallest 5 ; ex:largest 5 ; ex:mean 5 .
+# The mean is AVG = Sum(M) / Count(M) (SPARQL 1.1 §18.5.1.4), and integer / integer is an xsd:decimal (§17.3),
+# as the rule declares; the other four are integers. (Re-worked 2026-11-30 for CONF-3.3, F-5: written 20 and 5 before.)
+d:c1 ex:total 60 ; ex:orders 3 ; ex:smallest 10 ; ex:largest 30 ; ex:mean 20.0 .
+d:c2 ex:total 10 ; ex:orders 2 ; ex:smallest 5 ; ex:largest 5 ; ex:mean 5.0 .

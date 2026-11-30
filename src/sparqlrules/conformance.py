@@ -3,7 +3,8 @@
 Each case is a directory with rules.trig, input.trig, case.toml, and either expected.trig (the
 whole dataset after the rules have run) or, in case.toml, expect_error (text the refusal must
 contain). A case passes when the result equals expected.trig triple for triple, in every graph,
-with numbers compared by value: stores may write 2.50 as 2.5. A case an engine is known to get
+with numbers compared by datatype and value: stores may write 2.50 as 2.5, but a decimal is never
+an integer (CONF-3.3). A case an engine is known to get
 wrong is listed under [known_failures] with the reason, and reported as XFAIL; if it passes,
 XPASS says the entry can go.
 
@@ -56,7 +57,7 @@ def quads(ds: Dataset) -> set:
         g = c.identifier if hasattr(c, "identifier") else c
         g = None if g in (None, dflt) else g
         if isinstance(o, Literal) and o.datatype is not None and str(o.datatype).endswith(NUMERIC):
-            o = ("number", o.toPython())
+            o = ("number", str(o.datatype), o.toPython())      # CONF-3.3: datatype and value
         out.add((s, p, o, g))
     return out
 
@@ -241,7 +242,7 @@ def write_report(rows: list, directory) -> Path:
 
 def _show(q) -> str:
     s, p, o, g = q
-    o = o[1] if isinstance(o, tuple) else o.n3() if hasattr(o, "n3") else o
+    o = f"{o[2]}^^<{o[1]}>" if isinstance(o, tuple) else o.n3() if hasattr(o, "n3") else o
     return f"{s.n3()} {p.n3()} {o}" + (f" in {g.n3()}" if g is not None else "")
 
 

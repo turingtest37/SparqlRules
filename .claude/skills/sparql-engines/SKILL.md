@@ -166,6 +166,16 @@ well-formedness and stratification. The script is `spikes/eyeleng_conformance.py
 On Fuseki/TDB2 (README, measured by the developer earlier): one request per rule for 200 forEach items took
 30 s, batched 0.5 s; 100,000 drugs: 18.6 s generic dialect, 4.1 s jena plain INSERT, 65 s SELECT-and-apply.
 
+### Result datatypes (measured 2026-11-30, F-5)
+
+With the conformance comparison checking datatypes (CONF-3.3), every case gives the SPARQL datatype on
+pyoxigraph 0.5.12 and Fuseki 5.6.0 (generic and jena), and on rdflib 7.6.0 all but one:
+- rdflib types `-ROUND(x)` as `xsd:integer` (`STR` gives `-3`), though `ROUND(x)` and `-(2.0)` are
+  `xsd:decimal`; oxigraph and Fuseki give `xsd:decimal`. `srul:_Function_roundHalfAwayFromZero` compiles
+  to `IF(x < 0, -ROUND(-x), ROUND(x))`, so on rdflib a negative half rounds to an integer
+  (`bindExpression/roundHalfAwayFromZero`, `[known_failures] rdflib`).
+- AVG of integers is `xsd:decimal` on all three (Sum / Count, SPARQL 1.1 §18.5.1.4 and §17.3).
+
 ## Pitfalls found
 
 - **Text re-indentation changes literals.** The generic INSERT re-indents its WHERE body with
