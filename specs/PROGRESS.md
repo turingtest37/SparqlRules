@@ -46,8 +46,8 @@ escaped backslash before `u` (conservative).
 
 **Third pass (R-10), 2026-11-30: APPROVE** (`18ad7a5`): every quoted message checked against the code;
 its one nit, the CLI output table's row for a cascade set, fixed. Ready to merge on the developer's word
-(R-8). Open for the developer (R-19): F-1's new refusal of a rule base without a rule set as cyclic
-(RB-6.95, RB-5.5).
+(R-8). F-1's new refusal of a rule base without a rule set as cyclic (RB-6.95, RB-5.5): accepted for now (Q-28).
+**Merged into `develop` 2026-11-30 (Q-28)**, by fast-forward, locally: nothing pushed (R-9).
 
 ## Handoff, 2026-11-30: the SPARQL 1.2 work (done, merged)
 

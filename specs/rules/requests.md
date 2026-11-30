@@ -374,6 +374,15 @@ one (D4). The errors: no server was listening on port 3331; CLAUDE.md gave the t
 saying a scratch server must run, and the Fuseki usage section started one on port 3030. With an in-memory
 Fuseki 5.6.0 on 3331, `develop` gave 1538 passed.
 
+## Q-28. 2026-11-30, merge B-6; the cycle refusal
+
+> Do the merge and accept, for now, the cycle refusal. What's left after those?
+
+`fix/high-findings` (B-6, reviewed: APPROVE) fast-forwarded into `develop`, locally (R-9: no push asked).
+Accepted "for now": a rule base with no rule set whose rules feed each other through classes is refused as
+cyclic (RB-6.95, RB-5.5) since F-1; its rules need a `srul:ToFixpoint` set. The alternative offered, a
+warning while running as before, may be revisited.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -406,3 +415,4 @@ Fuseki 5.6.0 on 3331, `develop` gave 1538 passed.
 | Q-25 | R-8, R-13 | `specs/PROGRESS.md` (rebase, gh); `specs/BACKLOG.md` (B-5 progress) |
 | Q-26 | R-8, R-10, R-19 | `specs/BACKLOG.md` (B-5 merged, B-13); the merge of `feature/sparql12-targets` |
 | Q-27 | R-3, R-7, R-19 | B-6 (F-1 to F-6, F-16, F-29) on `fix/high-findings`; `CLAUDE.md`, `specs/runtime/fuseki-backend.md` (starting the test server) |
+| Q-28 | R-8, R-19 | RB-5.5 (the cycle refusal, accepted for now); the merge of `fix/high-findings` |

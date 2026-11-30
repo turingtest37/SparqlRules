@@ -14,7 +14,7 @@ of the W3C rules drafts of November 2026.
 | B-3 | Preview what a rule would change, without running it | backlog | SparqlRules |
 | B-4 | The scope of taking back a recorded change (rollback, revert) | **in progress** on `feature/revert` (Q-6): RUN-4.18 to 4.22 | SparqlRules |
 | B-5 | SPARQL 1.2 RL: re-pin to the latest draft, finish the targets, check the `srl` output on an independent engine | **merged** into `develop` 2026-11-30 (Q-26), in both repositories; left for later: an engine in the suite (Q-24) | SparqlRules, SparqlPatterns |
-| B-6 | Fix the High findings before the rules are offered to anyone outside | backlog, **priority** | SparqlRules |
+| B-6 | Fix the High findings before the rules are offered to anyone outside | **merged** into `develop` 2026-11-30 (Q-27, Q-28): F-1 to F-6, F-16, F-29 fixed; F-35 found | SparqlRules |
 | B-7 | Say where the Datalog fragment ends | backlog | SparqlRules, SparqlPatterns (README) |
 | B-8 | Expression functions: align with SHACL 1.2 node expressions; named functions | backlog | SparqlRules |
 | B-9 | Take part in the W3C Data Shapes WG's issues 1202 and 1303 | backlog; nothing is posted unless the developer asks (R-9) | none (W3C's GitHub) |

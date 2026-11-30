@@ -53,7 +53,8 @@ use the same properties in different graphs do not depend on each other.
   order that runs the reader first is refused like any other (RB-5.8, the developer's D3, Q-27). A rule
   base with no rule set can also become cyclic and be refused (RB-6.95), when the edge closes a real
   cycle: `?t a ?c . ?c rdfs:subClassOf ?d` → `?t a ?d` beside `?t a ex:Person` → `?t a ex:Agent`. Such
-  rules need a `srul:ToFixpoint` set, where the cycle is a cascade (RB-5.8). None of the examples, the
+  rules need a `srul:ToFixpoint` set, where the cycle is a cascade (RB-5.8). Accepted by the developer
+  "for now", 2026-11-30 (Q-28); running such a rule base with a warning instead stays possible. None of the examples, the
   suite, lab-safety, or the three applications that pin this repository changed (checked 2026-11-30).
 - **RB-5.6** [since v0.1.0] `dependency_edges()` is every ordered pair `(a, b)` of distinct
   rules in `self.rules` with `_feeds(a, b)`. It iterates `a` in rule order, then `b`. A rule
