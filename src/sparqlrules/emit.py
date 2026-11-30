@@ -22,7 +22,6 @@ SELECT (select()) and apply the solutions itself.
 from __future__ import annotations
 
 import re
-import textwrap
 from dataclasses import dataclass
 
 from rdflib import Literal
@@ -33,6 +32,50 @@ from .expr import RuleError
 from .ns import AGGREGATES, SRUL
 
 SLOT = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
+IRI_REF = re.compile(r'<[^<>"{}|^`\\\s]*>')
+
+
+def _long_string_at_end(line: str, inside: str | None) -> str | None:
+    """The long-string delimiter (three double or three single quotes) still open at the end of a line of
+    SPARQL, given the one open at its start, else None. Short strings, IRIs and # comments are skipped,
+    so a quote in them opens nothing."""
+    i, n = 0, len(line)
+    while i < n:
+        c = line[i]
+        if inside:
+            if c == "\\":
+                i += 2
+            elif line.startswith(inside, i):
+                run = len(line[i:]) - len(line[i:].lstrip(inside[0]))
+                i, inside = i + run, None          # a run of 4 or 5 quotes ends with the string's own
+            else:
+                i += 1
+        elif c == "#":
+            break
+        elif c == "<":
+            m = IRI_REF.match(line, i)
+            i = m.end() if m else i + 1
+        elif c in "\"'":
+            if line.startswith(c * 3, i):
+                inside, i = c * 3, i + 3
+            else:                                  # a short string ends on its own line
+                i += 1
+                while i < n and line[i] != c:
+                    i += 2 if line[i] == "\\" else 1
+                i += 1
+        else:
+            i += 1
+    return inside
+
+
+def indent_sparql(text: str, prefix: str) -> str:
+    """textwrap.indent for SPARQL text, except that a line which begins inside a long string is left as
+    it is, so the string means the same (EMIT-2.19, F-2)."""
+    out, inside = [], None
+    for line in text.split("\n"):
+        out.append(line if inside or not line.strip() else prefix + line)
+        inside = _long_string_at_end(line, inside)
+    return "\n".join(out)
 
 
 # -- the planned elements of a WHERE body (SRL-1.6): what the planner places, before it is text --
@@ -520,7 +563,7 @@ class Emitter:
         if len(triples) == 1:
             tmpl = self._wrap(scope, [self.triple_text(triples[0])], "  ")
             proj = sorted({self.term(x) for x in rdfio.atoms(triples[0]) if self.is_var(x)} | set(graph_var))
-            body = textwrap.indent("\n".join(lines), "  ")
+            body = indent_sparql("\n".join(lines), "  ")
             return (f"INSERT {{\n{tmpl}\n}}\nWHERE {{\n"
                     f"  {{ SELECT DISTINCT {' '.join(proj) or '*'}\n    WHERE {{\n{body}\n    }} }}\n"
                     f"  # not already there\n  FILTER NOT EXISTS {{\n{self._wrap(scope, [self.triple_text(triples[0])], '    ')}\n  }}\n}}")
@@ -533,7 +576,7 @@ class Emitter:
             for k in range(n - 2, -1, -1):
                 expr = f"IF(?__t = {k + 1}, {terms[k]}, {expr})"
             pick.append(f"    BIND({expr} AS {name})")
-        body = textwrap.indent("\n".join(lines + [f"    VALUES ?__t {{ {' '.join(str(k + 1) for k in range(n))} }}"]
+        body = indent_sparql("\n".join(lines + [f"    VALUES ?__t {{ {' '.join(str(k + 1) for k in range(n))} }}"]
                                          + pick), "  ")
         proj = " ".join(graph_var + ["?__s", "?__p", "?__o"])
         spo = ["?__s ?__p ?__o ."]
@@ -563,7 +606,7 @@ class Emitter:
             templates.append(self._wrap(scope, spo, "  "))
             guards.append(f"  FILTER(!BOUND({names[0]}) || NOT EXISTS {{\n{self._wrap(scope, spo, '    ')}\n  }})")
             first += len(triples)
-        body = textwrap.indent("\n".join(lines + [f"    VALUES ?__t {{ {' '.join(str(k + 1) for k in range(n))} }}"]
+        body = indent_sparql("\n".join(lines + [f"    VALUES ?__t {{ {' '.join(str(k + 1) for k in range(n))} }}"]
                                          + picks), "  ")
         proj = " ".join(sorted(graph_vars) + cols)
         return (f"INSERT {{\n" + "\n".join(templates) + "\n}\nWHERE {\n"

@@ -172,7 +172,9 @@ On Fuseki/TDB2 (README, measured by the developer earlier): one request per rule
   `textwrap.indent`, which also indents lines inside a multi-line `"""…"""` literal: the update then
   matches or writes a different string than the SELECT path (EMIT-2.4; reproduced 2026-10-29: a match on
   `"""line one\nline two"""` adds the triple through the runner, nothing through the compiled update on oxigraph). Never re-indent SPARQL
-  text that can contain literals.
+  text that can contain literals with `textwrap`; use `emit.indent_sparql`, which leaves a line that
+  begins inside a long string alone (F-2, EMIT-2.19; fixed 2026-11-30, measured on in-store oxigraph and
+  Fuseki 5.6.0, generic dialect).
 - **Blank nodes cannot be written into query text.** A blank-node item in a VALUES row is a syntax error
   on both local engines (RUN-2.3); Fuseki writes every item that way.
 - **The default graph.** An unscoped pattern matches the default graph only; on Fuseki that needs

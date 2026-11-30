@@ -268,3 +268,118 @@ def test_the_runner_guards_a_construct_output_only_where_a_graph_could_reach_it(
     w, r = rb.rules
     assert not rb.guarded(w)
     assert rb.guarded(r) == guarded
+
+
+#  EMIT-2.19 (F-2): a constant with a line break, matched and written, in R of one triple, of two
+#  triples, and of two graphs; and a filter text holding a long string. Kept at column 0: rules()
+#  dedents, and the literals' second lines must stay as they are.
+MULTILINE = HEAD + '''
+v:n a spat:SparqlVariable , spat:LiteralVariable ; spat:variableText "?n" ;
+    spat:requiresDatatype xsd:string .
+:Flag a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :Flag_L ; srul:hasConstructPattern {construct} {extra}.
+:Flag_L a spat:SparqlPattern .
+:Flag_L {{ {match} }}
+:Flag_R1 a spat:SparqlPattern {r1_graph}.
+:Flag_R1 {{ v:t ex:flag ex:Yes . }}
+:Flag_R2 a spat:SparqlPattern {r2_graph}.
+:Flag_R2 {{ v:t ex:copy """line one
+line two""" . }}
+'''
+LINES = Literal("line one\nline two")
+EXF = "https://example.org/t/"
+SHAPES = {
+    "one triple": dict(construct=":Flag_R1", r1_graph="", r2_graph="", extra="",
+                       match='v:t ex:note """line one\nline two""" .'),
+    "two triples": dict(construct=":Flag_R12", r1_graph="", r2_graph="", extra="",
+                        match='v:t ex:note """line one\nline two""" .'),
+    "two graphs": dict(construct=":Flag_R1 , :Flag_R2", r1_graph="; srul:inGraph ex:ga ",
+                       r2_graph="; srul:inGraph ex:gb ", extra="", match='v:t ex:note """line one\nline two""" .'),
+    "filter text": dict(construct=":Flag_R1", r1_graph="", r2_graph="", match='v:t ex:note "?n"^^spat:var .',
+                        extra=';\n    srul:hasFilterCondition [ a srul:FilterCondition ; srul:filterText \'\'\'?n = """line one\nline two"""\'\'\' ] '),
+}
+TWO_TRIPLES = '''
+:Flag_R12 a spat:SparqlPattern .
+:Flag_R12 { v:t ex:flag ex:Yes . v:t ex:copy """line one
+line two""" . }
+'''
+
+
+def _multiline_rules(tmp_path, shape, **kw):
+    text = MULTILINE.format(**SHAPES[shape]) + (TWO_TRIPLES if shape == "two triples" else "")
+    p = tmp_path / "rules.trig"
+    p.write_text(text)
+    return RuleBase([p], output_prefixes=["rdf", "ex"], **kw)
+
+
+def _multiline_expected(shape):
+    a = URIRef(EXF + "a")
+    flag, copy = (a, URIRef(EXF + "flag"), URIRef(EXF + "Yes")), (a, URIRef(EXF + "copy"), LINES)
+    if shape == "two graphs":
+        return {flag + (URIRef(EXF + "ga"),), copy + (URIRef(EXF + "gb"),)}
+    return {flag + (None,)} | ({copy + (None,)} if shape == "two triples" else set())
+
+
+def _derived(run):
+    ds = run.backend.dataset()
+    dflt = ds.default_context.identifier if hasattr(ds, "default_context") else None
+    out = set()
+    for s, p, o, c in ds.quads():
+        g = getattr(c, "identifier", c)
+        if str(p) in (EXF + "flag", EXF + "copy"):
+            out.add((s, p, o, None if g in (None, dflt) or str(g).startswith("urn:x-rdflib") else g))
+    return out
+
+
+MULTILINE_DATA = '''@prefix ex: <https://example.org/t/> .
+ex:a ex:note """line one
+line two""" .
+ex:b ex:note "line one" .
+'''
+
+
+def _run_multiline(tmp_path, shape, backend):
+    run = Runner(_multiline_rules(tmp_path, shape), backend)
+    run.load(MULTILINE_DATA)
+    run.run()
+    return _derived(run)
+
+
+@pytest.mark.parametrize("shape", list(SHAPES))
+def test_a_multiline_literal_means_the_same_in_the_update(tmp_path, shape):
+    """EMIT-2.19 (F-2): the generic update, run in the store, reads and writes a literal with a line
+    break as the query the runner sends does."""
+    from sparqlrules.backends.oxigraph import OxigraphBackend
+    assert _run_multiline(tmp_path, shape, OxigraphBackend(updates_in_store=True)) == _multiline_expected(shape)
+
+
+@pytest.mark.parametrize("shape", list(SHAPES))
+@pytest.mark.parametrize("backend", runnable())
+def test_a_multiline_literal_on_every_backend(tmp_path, shape, backend):
+    """EMIT-2.19 (F-2): the same on each backend; Fuseki runs the compiled update (BE-3)."""
+    assert _run_multiline(tmp_path, shape, backend) == _multiline_expected(shape)
+
+
+@pytest.mark.parametrize("shape", list(SHAPES))
+def test_the_update_writes_a_long_string_unindented(tmp_path, shape):
+    """EMIT-2.19 (F-2): the second line of the long string is written as it is, in every generic form."""
+    rb = _multiline_rules(tmp_path, shape)
+    text = rb.compile(rb.rules[0])
+    assert '\nline two"""' in text and '\n  line two"""' not in text
+
+
+@pytest.mark.parametrize("text, want", [
+    ('?a ?b "x" .\n?c ?d ?e .', '  ?a ?b "x" .\n  ?c ?d ?e .'),                     # no long string
+    ('?a ?b """one\ntwo""" .\n?c ?d ?e .', '  ?a ?b """one\ntwo""" .\n  ?c ?d ?e .'),
+    ("FILTER(?n = '''one\n  two''')\n?c ?d ?e .", "  FILTER(?n = '''one\n  two''')\n  ?c ?d ?e ."),
+    ('?a ?b """say "hi""""\n?c ?d ?e .', '  ?a ?b """say "hi""""\n  ?c ?d ?e .'),       # a run of four
+    ('?a <http://x/it\'s#"""> ?b .\n?c ?d ?e .', '  ?a <http://x/it\'s#"""> ?b .\n  ?c ?d ?e .'),
+    ('?a ?b "\\"""" .\n?c ?d ?e .', '  ?a ?b "\\"""" .\n  ?c ?d ?e .'),             # escaped, then a short ""
+    ('# a """ in a comment\n?c ?d ?e .', '  # a """ in a comment\n  ?c ?d ?e .'),
+    ('FILTER(?x < 3 && ?y = """a\nb""")\n?c ?d ?e .', '  FILTER(?x < 3 && ?y = """a\nb""")\n  ?c ?d ?e .'),
+    ('?a ?b "x" .\n\n?c ?d ?e .', '  ?a ?b "x" .\n\n  ?c ?d ?e .'),                 # blank lines as textwrap
+])
+def test_indent_sparql_leaves_long_strings_alone(text, want):
+    """EMIT-2.19 (F-2): only a line that begins inside a long string is left unindented."""
+    from sparqlrules.emit import indent_sparql
+    assert indent_sparql(text, "  ") == want

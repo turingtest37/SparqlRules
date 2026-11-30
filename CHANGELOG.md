@@ -188,5 +188,9 @@ before this file was started (2026-10-28) are not listed; the published history 
   their own data, which sits in a named graph their patterns did not name. Their patterns now name it
   with `srul:inGraph`; `tests/test_examples.py` runs each example that carries data on its own file, and
   checks the two worked results on every backend (VOC-5.23).
+- F-2: the generic dialect's INSERT indented the continuation lines of a long string (`"""…"""`, `'''…'''`)
+  with the rest of its body, so on Fuseki, in a store running the updates, in `--script` and in the
+  listing, a rule matched or wrote a different literal than through the runner's query. Such lines are now
+  left as they are (EMIT-2.19); every compiled text without a multi-line string is unchanged.
 
-Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; a `target` setting; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only; F-29, a C: a note's text; F-6, a C: examples only)
+Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; a `target` setting; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only; F-29, a C: a note's text; F-6, a C: examples only; F-2, a B: results on Fuseki and in-store updates change for multi-line literals)
