@@ -4,7 +4,8 @@ Work the developer has asked for that is not started, with what is known about i
 becomes requirements (R-1, R-2), with IDs in the spec it belongs to, when work on it starts.
 Decisions marked **(R-19)** are the developer's. Request Q-4 (`rules/requests.md`) put these
 here, on 2026-11-05, while an application (a temporal knowledge graph) moved onto
-SparqlRules and found what it could not yet do.
+SparqlRules and found what it could not yet do. Request Q-20 added B-5 to B-12 on 2026-11-30, from a review
+of the W3C rules drafts of November 2026.
 
 | ID | Item | State | Repositories |
 |---|---|---|---|
@@ -12,6 +13,14 @@ SparqlRules and found what it could not yet do.
 | B-2 | Validity dates on a rule set | **planned, decisions made**: ready to start | SparqlRules |
 | B-3 | Preview what a rule would change, without running it | backlog | SparqlRules |
 | B-4 | The scope of taking back a recorded change (rollback, revert) | **in progress** on `feature/revert` (Q-6): RUN-4.18 to 4.22 | SparqlRules |
+| B-5 | SPARQL 1.2 RL: re-pin to the latest draft, finish the targets, check the `srl` output on an independent engine | **next**: Phases 4 and 5 done, compile-only and reviewed, on `feature/sparql12-targets` (Q-18, Q-19); not merged | SparqlRules, SparqlPatterns (`feature/sparql12-targets` in both) |
+| B-6 | Fix the High findings before the rules are offered to anyone outside | backlog, **priority** | SparqlRules |
+| B-7 | Say where the Datalog fragment ends | backlog | SparqlRules, SparqlPatterns (README) |
+| B-8 | Expression functions: align with SHACL 1.2 node expressions; named functions | backlog | SparqlRules |
+| B-9 | Take part in the W3C Data Shapes WG's issues 1202 and 1303 | backlog; nothing is posted unless the developer asks (R-9) | none (W3C's GitHub) |
+| B-10 | An output in SHACL 1.2 Inference Rules | backlog, a spike first | SparqlRules |
+| B-11 | State the closed world and the numeric model in the vocabulary | backlog | SparqlRules, SparqlPatterns |
+| B-12 | Harder legacy programs as test cases | backlog | SparqlRules, applications |
 
 ---
 
@@ -238,3 +247,183 @@ retracted claim. So:
   support was reverted stays until something removes it.
 - Option 4 stays rejected. Erasure demanded by data governance (personal data) is a different
   operation, outside the reasoning history, and is not part of B-4.
+
+---
+
+## Items B-5 to B-12: the review of November 2026
+
+**The developer's words (2026-11-30, Q-20):** "Make sure these recommendations become part of the work
+plan for SparqlRules."
+
+The recommendations come from a review the developer commissioned on 2026-11-29, which compared these
+rules with Datalog, SPARQL 1.2 RL, SHACL 1.2 Inference Rules, SPIN and SWRL against the W3C drafts of
+November 2026: SPARQL 1.2 Query (Working Draft, 19 November), SPARQL 1.2 RL (26 November; it was "SHACL
+1.2 Rules" until 12 November) and SHACL 1.2 Inference Rules (23 November). Its finding, in one line: the
+W3C now has a rules language with written stratified semantics and no RDF form (SPARQL-RL) and one with an
+RDF form and hand-set layers (SHACL 1.2 Inference Rules); `srul:` rules can be both, for their assert
+fragment, once the `srl` target is shown to mean what SPARQL-RL means.
+
+Suggested order: B-5, B-6, then B-7 and B-11 (documentation), B-8, B-12, B-9 and B-10. The order is the
+developer's to change (R-19).
+
+---
+
+## B-5. SPARQL 1.2 RL: re-pin, finish, and check on an independent engine
+
+**Source:** review recommendations 1 and 2. Recommendation 2, build the `srl` target, was done the same
+night as Phase 4 of Q-7 (Q-18); this item keeps what remains.
+
+**What exists.** On `feature/sparql12-targets`: the target setting (TGT-1), `sparql12` with triple terms
+(TT-1) and `srl` (SRL-1), with the guide `documentation/sparql-rl.md` and the skills (Phase 5, reviewed:
+APPROVE, 2026-11-30). `srl` is compile-only, checked against documents written by hand and refusals in
+the conformance suite. SRL-1.1 pins the Working Draft of 12 November 2026. Since then SPARQL-RL has had drafts dated
+15 and 26 November; the 26 November draft marks issue 1445 (blank nodes in rule bodies under the in-use
+conditions) as a feature at risk. Two independent implementations are reported, neither installed or
+run here: Eyeleng, in JavaScript (github.com/eyereasoner/eyeleng), and a Lean 4 one in factoidal-core
+whose pull request 163 reports 239 of 239 W3C suite cases passing. The sparql-engines skill's "no
+SPARQL-RL engine is known" (2026-11-13) is out of date; correct it once one is measured (R-12).
+
+**Steps.**
+
+1. Copy the 26 November draft into the sparql-engines skill's `docs/` (R-12) and compare it with the
+   12 November copy. Each change that touches SRL-1 becomes a `[changed vNEXT]` requirement; then re-pin
+   SRL-1.1 and the listing header (SRL-1.3).
+2. ~~Settle the two points Q-18 left open~~: done, the developer accepted both defaults (SRL-1.6, SRL-1.10;
+   Q-19 on `feature/sparql12-targets`).
+3. Phase 5 of Q-7 is done (reviewed, APPROVE). The merge waits for the developer's word (R-8); the
+   developer asked on 2026-11-30 to keep the work on its branch for now.
+4. A spike (R-12): install one engine and measure whether it reads the `srl` output. Then a conformance
+   path: for each case whose `[srl]` table compiles, evaluate the document on the case's input with the
+   engine, add its inference graph to the input, and compare with `expected.trig` through the shared
+   comparison (R-3). Report how many agree. A disagreement is a finding, never a loosened comparison.
+
+**Decisions (R-19):** which engine; whether it is only a test reference or becomes a backend that runs
+`srl` rule bases for users; whether `srl` tracks each new draft or only Candidate Recommendations.
+
+**SparqlPatterns:** its `feature/sparql12-targets` (`6116017`, the triple-term wording of
+`spat:SparqlPattern` and `spat:LiteralVariable`) is merged together with this branch.
+
+---
+
+## B-6. Fix the High findings before the rules are offered to anyone outside
+
+**Source:** review recommendation 3. The case for rules as data rests on governance; it cannot ship
+with known High findings.
+
+**What exists.** `specs/FINDINGS.md` ranks F-1 to F-6 High, open since 2026-10-29: F-1 (a rule reading
+`?t a ?c` does not depend on one writing `?t a ex:C`, so the derived order can be wrong), F-2 (a
+multi-line literal re-indented in the generic INSERT), F-3 (`srul:filterText` can close its `FILTER(`
+and splice in SPARQL), F-4 (`--script` without `--item` processes every item at once), F-5 (the
+conformance comparison accepts a wrong numeric datatype), F-6 (two examples derive nothing from their
+own data). The review also names F-16 (a `srul:ToFixpoint` set cannot hold the cycle its scope note
+promises) and F-29 (the README says rdflib rounds halves away from zero, against measurement).
+
+**Approach.** Each fix is its own change: a strict xfail of the correct behaviour first (R-3), then the
+fix, with a changelog line. F-1, F-5 and F-16 change which rule bases are accepted, their order, or the
+reference, so they need the developer's agreement (R-7).
+
+**Decisions (R-19):** the order of the fixes; for F-16, whether `ToFixpoint` sets may hold a cycle (as
+SPARQL-RL's open dependencies allow) or the scope note is narrowed; for F-5, whether numbers keep being
+compared by value across datatypes.
+
+---
+
+## B-7. Say where the Datalog fragment ends
+
+**Source:** review recommendation 4.
+
+**What exists.** SRL-1.11 lists what the `srl` target refuses: Rewrite and Construct modes, patterns in
+named graphs, archiving rules, `srul:forEach`, `spat:oneOf` generators, `srul:bindText` and
+`srul:filterText`, an aggregation over a negative condition, and an order SPARQL-RL's dependencies
+disagree with. Inside that line a rule base means what SPARQL-RL means (SRL-1.2); outside it, `srul:` is
+a graph-transformation language described by its own specs (RB-, EMIT-, RUN-).
+
+**To do.** A page in `documentation/` and a README section that state the line, written from or checked
+against the RB-6 refusal rows so the two cannot drift, with the reason each feature falls outside.
+Possibly a `sparqlrules check` line saying, per ruleset, whether it lies inside.
+
+**Decisions (R-19):** the wording; whether `check` reports it (a change of CLI output, a B).
+
+**SparqlPatterns:** its README's "similar to Datalog and SPIN" may be updated to point here.
+
+---
+
+## B-8. Expression functions: align with SHACL 1.2 node expressions; named functions
+
+**Source:** review recommendation 5. SHACL 1.2 node expressions also write computations as RDF trees,
+so trees alone no longer set `srul:` apart, and a private function list is a cost to users.
+
+**What exists.** `srul:Function` is a closed list (`srul:_Function_add` … `srul:_Function_roundHalfAwayFromZero`);
+the developer chose on 2026-11-14 not to add the SPARQL 1.2 built-ins for now. SHACL 1.2 Inference Rules'
+examples write expressions with function IRIs such as `sparql:multiply`; the SHACL 1.2 Node Expressions
+draft itself has not been read here yet.
+
+**To do.** Copy SHACL 1.2 Node Expressions into the sparql-engines skill (R-12) and map each
+`srul:_Function_` member to its function IRI there, if one exists. Options, in increasing reach: (a) a
+`skos:exactMatch` from each member, with no change to rules (R-7); (b) accept those IRIs as
+`srul:function` values too; (c) accept node expressions as written. Separately, named user-defined
+functions: one definition of "base × rate / 100, rounded" that several rules call, inlined at compile
+time.
+
+**Decisions (R-19):** which option; the terms for a named function and its parameters.
+
+---
+
+## B-9. Take part in the W3C Data Shapes WG's issues 1202 and 1303
+
+**Source:** review recommendation 6.
+
+**The issues.** 1202, in SHACL 1.2 Inference Rules: link that document with SPARQL-RL (its draft
+suggests `sh:ruleProcessor "SRL 1.2"`). 1303, in SPARQL-RL: an algorithm to translate SPARQL-RL to
+SPARQL. SparqlRules has both directions for the shared fragment: `srul:` to SPARQL (EMIT-1, EMIT-2) and
+`srul:` to SPARQL-RL (SRL-1), so it is a worked example of rules in RDF whose meaning is SPARQL-RL's.
+
+**To do.** Draft the comments, with examples from the conformance suite, for the developer to read.
+Nothing is posted unless the developer asks for that action (R-9), and no application or customer is
+named (Q-12).
+
+---
+
+## B-10. An output in SHACL 1.2 Inference Rules
+
+**Source:** review recommendation 7: for clients who require SHACL artefacts.
+
+**Sketch.** A target writing each rule as an `sh:SPARQLRule` with `sh:construct`, `sh:layer` taken from
+the derived order and `sh:runOnce` for SPARQL-RL's run-once rules. Before any requirement: read the
+draft's evaluation of a layer, which treats "expected derived triples" in its own way at the end of each
+layer, and decide whether assert rules keep their meaning under it; Rewrite and Construct modes have no
+counterpart and would be refused, as under `srl`.
+
+**Decisions (R-19):** whether to build it at all, after the spike.
+
+---
+
+## B-11. State the closed world and the numeric model in the vocabulary
+
+**Source:** review recommendation 8.
+
+**What exists.** A negative condition is negation as failure over the store, a closed-world reading
+that OWL's open world does not share; nothing in the vocabulary says so. The README's backends table
+gives each engine's arithmetic (oxigraph 18 fraction digits, division truncated; Fuseki 24, division
+rounded; rdflib Python `Decimal`), and `srul:_Function_roundHalfAwayFromZero` compiles to an `IF` every
+backend agrees on. SPARQL 1.2 changes neither (its Appendix A lists no numeric change).
+
+**To do.** Scope notes on `srul:hasNegativeCondition` and the arithmetic `srul:Function` members; a
+requirement fixing the numeric differences per backend, with conformance cases at the edges (division,
+rounding of halves, many digits); a README paragraph on running rules beside OWL reasoning.
+
+**SparqlPatterns (R-20):** check whether `spat:SparqlPattern`'s scope note needs the closed-world
+sentence, since a pattern used as a negative condition is read that way.
+
+---
+
+## B-12. Harder legacy programs as test cases
+
+**Source:** review recommendation 9, carried over from October.
+
+**Why.** The evidence so far rests on an arithmetic-heavy program with no file handling, no stateful
+loops and generated data. `srul:forEach` and the Rewrite mode now give stateful loops somewhere to go.
+
+**To do.** Encode programs with file handling and stateful loops in applications, each with a
+differential test against the legacy program's own output, and record here what the vocabulary could
+not express. Program and customer names stay in the applications, out of this repository (Q-12).

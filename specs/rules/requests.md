@@ -205,6 +205,24 @@ F-32 (recorded at the developer's request earlier that day, "Don't fix the bug y
 detail on FINDINGS.md"): the compiled listing wrote a multi-graph Construct rule's "holds Construct
 output only" lines in hash order. The fix lists a rule's own graphs in IRI order (EMIT-2.11 item 3).
 
+## Q-20. 2026-11-30, the review's recommendations into the work plan
+
+> Make sure these recommendations become part of the work plan for SparqlRules.
+
+"These recommendations" are the nine of a review the developer commissioned on 2026-11-29, comparing
+`srul:` rules with Datalog, SPARQL 1.2 RL, SHACL 1.2 Inference Rules, SPIN and SWRL against the W3C drafts
+of November 2026. They became backlog items B-5 to B-12. The second, build the `srl` target, was done
+that night as Phase 4 of Q-7 (Q-18), so B-5 keeps what remains of it. Q-15 to Q-19 are numbers of
+requests recorded on `feature/sparql12-targets` and `feature/studio-api`, not on this branch.
+
+Then, 2026-11-30:
+
+> Merge the work plan into develop but continue the Sparql 1.2 work on the feature branch
+> feature/sparql12-targets.
+
+The work plan was first committed as Q-19, a number `feature/sparql12-targets` had already given to the
+developer's Phase 5 request; it was renumbered Q-20 before the merge, and `develop` fast-forwarded to it.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -222,3 +240,4 @@ output only" lines in hash order. The fix lists a rule's own graphs in IRI order
 | Q-13 | R-1, R-2, R-3, R-6 | CLI-2.4, CLI-2.9, CLI-2.10, CLI-2.11, CLI-2.16 (changed), CLI-2.22, CLI-2.23; VAL-5.5, VAL-5.6 (changed); F-20; `tests/test_check.py` |
 | Q-12 | R-8, R-9, R-20 | the history of both repositories (rewritten), `documentation/Notes.md` in SparqlPatterns |
 | Q-14 | R-1, R-3, R-7, R-8 | EMIT-2.11 (changed, item 3); F-32; `tests/test_multi_construct.py` |
+| Q-20 | R-1, R-19, R-20 | `specs/BACKLOG.md` (B-5 to B-12) |
