@@ -127,8 +127,9 @@ def run_negatives(rs, report: Report, vocab, vocabulary: Graph, shapes: Graph, c
 
 
 PORTABILITY = {
-    "ROUND": "uses ROUND, which rounds halves toward positive infinity per the SPARQL spec but away "
-             "from zero in rdflib; srul:_Function_roundHalfAwayFromZero means the same on every store",
+    "ROUND": "uses ROUND, which rounds halves toward positive infinity per the SPARQL spec "
+             "(ROUND(-2.5) is -2, ROUND(2.5) is 3); srul:_Function_roundHalfAwayFromZero rounds them "
+             "away from zero",          # every backend follows the spec (BE-1.12, F-29)
     "division": "divides; stores keep different numbers of decimal digits (pyoxigraph 18, truncating; "
                 "Jena 24, rounding), so a result rounded afterwards can differ between them",
 }

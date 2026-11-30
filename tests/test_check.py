@@ -175,3 +175,13 @@ def test_missing_imports_come_after_the_substitution_notes(tmp_path):
     kinds = [l.split()[0] for l in body]
     assert kinds == ["PASS", "PASS", "note", "FAIL"], body
     assert body[3].startswith(f"  FAIL  {OLD_DEFS}  ")
+
+
+def test_the_round_note_says_what_every_store_does():
+    """CLI-2.17 (F-29): the ROUND note gives the SPARQL rule, which every backend follows (BE-1.12), and
+    does not say rdflib rounds halves away from zero."""
+    note = check.PORTABILITY["ROUND"]
+    assert note == ("uses ROUND, which rounds halves toward positive infinity per the SPARQL spec "
+                    "(ROUND(-2.5) is -2, ROUND(2.5) is 3); srul:_Function_roundHalfAwayFromZero rounds them "
+                    "away from zero")
+    assert "rdflib" not in note

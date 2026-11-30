@@ -196,7 +196,7 @@ whether its working copy had uncommitted changes, and a hash of every file read;
 | | pyoxigraph | rdflib | Fuseki (Jena 5) |
 |---|---|---|---|
 | Speed | fast store; each query is parsed afresh | slow store; queries prepared once | a server; rules run in it as updates, sent in batches |
-| Arithmetic | 18 fraction digits, division truncates, `ROUND` per the SPARQL spec | Python `Decimal`; `ROUND` rounds halves away from zero, against the spec | 24 fraction digits, division rounds, `ROUND` per the SPARQL spec |
+| Arithmetic | 18 fraction digits, division truncates, `ROUND` per the SPARQL spec | Python `Decimal`, 28 significant digits; `ROUND` per the SPARQL spec | 24 fraction digits, division rounds, `ROUND` per the SPARQL spec |
 
 A ruleset chooses its backend in `sparqlrules.toml`: `oxigraph`, `rdflib`, or
 `fuseki:<dataset URL>` (`fuseki` alone reads the URL from `$SPARQLRULES_FUSEKI`).

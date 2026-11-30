@@ -180,4 +180,9 @@ before this file was started (2026-10-28) are not listed; the published history 
   file could change from one run to the next; only such rules' listings change (every example and
   conformance case compared under eight hash seeds). Results are unchanged.
 
-Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; a `target` setting; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only)
+### Fixed
+- F-29: the README and `sparqlrules check`'s ROUND note no longer say rdflib rounds halves away from zero;
+  every backend rounds them toward positive infinity, as the SPARQL spec says (CLI-2.17, BE-1.12, measured
+  on pyoxigraph, rdflib and Fuseki).
+
+Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; a `target` setting; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only; F-29, a C: a note's text)
