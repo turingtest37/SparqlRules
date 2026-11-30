@@ -53,11 +53,13 @@ def test_the_dialect_is_checked_before_the_target():
         RuleBase([RULE], dialect="x", target="y")
 
 
-def test_srl_is_not_implemented_yet():
-    """TGT-1, Implementation map: refused until its phase lands."""
-    with pytest.raises(RuleError) as e:
+def test_srl_is_implemented():
+    """TGT-1.1: srl builds a rule base SPARQL-RL can express, and refuses one it cannot (example_rule.trig
+    is a Construct rule); what it writes and refuses is tests/test_srl.py's."""
+    basic = EXAMPLES.parent / "validation" / "conformance" / "assert" / "basic" / "rules.trig"
+    assert RuleBase([basic], target="srl").listing().startswith("# SPARQL 1.2 RL")
+    with pytest.raises(RuleError, match="cannot be compiled to SPARQL-RL:\n  - Person to Employee: a Construct"):
         RuleBase([RULE], target="srl")
-    assert str(e.value) == "target 'srl' is not implemented yet: use target sparql11"
 
 
 def texts(rb) -> list:
@@ -256,3 +258,60 @@ def test_conformance_target_sparql12(tmp_path, capsys, monkeypatch):
     assert code == 0 and err == ""
     assert "== oxigraph, sparql12 target\n  PASS   assert/basic\n" in out
     assert "== rdflib, sparql12 target\n  SKIP   assert/basic  the rdflib backend reads SPARQL 1.1 only\n" in out
+
+
+def test_compile_target_srl(tmp_path, capsys):
+    """CLI-1.25: compile --target srl prints the SPARQL-RL document, or the refusal and its reasons (exit 2)."""
+    m = str(app(tmp_path))                  # example_rule.trig: a Construct rule in a named graph
+    code, out, err = run(["-C", m, "compile", "--target", "srl"], capsys)
+    assert (code, out) == (2, "")
+    assert err.startswith("sparqlrules: rules: cannot be compiled to SPARQL-RL:\n  - Person to Employee: a Construct")
+    basic = EXAMPLES.parent / "validation" / "conformance" / "assert" / "basic" / "rules.trig"
+    (tmp_path / "rules.trig").write_text(basic.read_text())
+    code, out, err = run(["-C", m, "compile", "--target", "srl"], capsys)
+    assert (code, err) == (0, "") and out == RuleBase([basic], target="srl").listing()
+
+
+def test_conformance_target_srl(tmp_path, capsys, monkeypatch):
+    """CLI-1.26, CONF-3.18: every case once, as the backend srl; --backend is refused."""
+    from sparqlrules import conformance
+    suite = Path(__file__).resolve().parent.parent / "validation" / "conformance"
+    for name in ("assert/basic", "rewrite"):
+        case = tmp_path / "conformance" / name
+        case.mkdir(parents=True)
+        for f in (suite / name).iterdir():
+            if f.is_file():
+                (case / f.name).write_bytes(f.read_bytes())
+    monkeypatch.setattr(conformance, "check_shapes", lambda suite, cases: [])
+    code, out, err = run(["conformance", str(tmp_path / "conformance"), "--target", "srl"], capsys)
+    assert code == 0 and err == ""
+    assert "== srl, srl target\n  PASS   assert/basic\n  PASS   rewrite\n" in out and "srl: 2 PASS" in out
+    code, out, err = run(["conformance", str(tmp_path / "conformance"), "--target", "srl", "--backend", "oxigraph"],
+                         capsys)
+    assert (code, out) == (2, "")
+    assert err == "sparqlrules: --backend has no meaning for the srl target, which is not run\n"
+
+
+def test_an_srl_case_is_checked_by_its_table(tmp_path):
+    """CONF-3.18: expected (compared without comments, whitespace collapsed), refuses, compiles, a missing
+    table, and a table that wins over a run-time expect_error (CONF-2.14)."""
+    from sparqlrules.conformance import run_case
+    suite = Path(__file__).resolve().parent.parent / "validation" / "conformance"
+    case = tmp_path / "conformance" / "assert" / "basic"
+    case.mkdir(parents=True)
+    for f in ("rules.trig", "input.trig", "expected.trig", "expected.srl"):
+        (case / f).write_bytes((suite / "assert" / "basic" / f).read_bytes())
+    head = 'description = "x"\nfeatures = ["assert"]\n'
+    for table, status in [('[srl]\nexpected = "expected.srl"\n', "PASS"), ("[srl]\ncompiles = true\n", "PASS"),
+                          ('[srl]\nrefuses = "Rewrite"\n', "FAIL"), ("", "FAIL"),
+                          ('expect_error = "at run time"\n[srl]\ncompiles = true\n', "PASS"),
+                          ('[srl]\ncompiles = true\nrefuses = "x"\n', "FAIL")]:
+        (case / "case.toml").write_text(head + table)
+        assert run_case(case, "srl", target="srl")[0] == status, table
+    (case / "case.toml").write_text(head + '[srl]\nexpected = "expected.srl"\n')
+    (case / "expected.srl").write_text("# a comment\n" + "\n\n".join(
+        "   ".join(line.split()) for line in (suite / "assert" / "basic" / "expected.srl").read_text().splitlines()))
+    assert run_case(case, "srl", target="srl")[0] == "PASS"
+    (case / "expected.srl").write_text((suite / "assert" / "basic" / "expected.srl").read_text().replace("?name .", "?nam ."))
+    status, detail = run_case(case, "srl", target="srl")
+    assert status == "FAIL" and "expected '?nam'" in detail and "got '?name'" in detail

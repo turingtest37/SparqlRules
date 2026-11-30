@@ -271,3 +271,9 @@ All are `RuleError`. Exact texts: RB-6.1, 6.5–6.16, 6.47–6.54, 6.62–6.64, 
 - **RB-4.B7** (low, doc) The `srul:forEach` scopeNote says a member that mentions no item
   variable "runs against the whole graph once per item -- usually a mistake". The code refuses
   it (RB-6.90).
+- **RB-4.B8** (low; F-34, found 2026-11-30) Which membership a refusal of `_members` names depends on
+  rdflib's iteration order, which changes between processes. Scenario: `examples/lab-safety/lab-safety.trig`
+  read alone (its rules are in other files) is refused with
+  `…/NightlyLabSafety_1 orders …/FlagElevatedALT, which is not a srul:Rule or a srul:ArchivingRule` in one
+  run and `…/NightlyLabSafety_2 orders …/OpenSafetyReview, …` in another (measured: three runs, two
+  messages). The refusal itself is right. Sorting the memberships first would make the message stable.

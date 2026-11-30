@@ -295,7 +295,8 @@ expect_error = "values for srul:strategy"
 | RB-6.104–6.109 | expr.py:73, 76, 80, 82, 86, 136 |
 | RB-6.120, 6.121 | rulebase.py `check_target` |
 | RB-6.124 | rulebase.py `_refuse_triple_terms` |
-| RB-6.122, 6.123, 6.125–6.135 | planned (TGT-1, SRL-1 implementation maps) |
+| RB-6.122, 6.125–6.135 | srl.py `check`, `reasons`, `step_reasons`, `order_reasons` |
+| RB-6.123 | emit.py `_sparql_only`; srl.py `compile` (an item) |
 
 ## Testing
 
@@ -306,9 +307,9 @@ Conformance cases live in `validation/conformance/<case>` and are run by
 |---|---|
 | RB-6.4 | `tests/test_compile.py::test_unknown_dialect_is_refused` |
 | RB-6.120, 6.121 | `tests/test_targets.py::test_an_unknown_target_is_refused`, `::test_srl_takes_only_the_generic_dialect` |
-| RB-6.123 | planned: `tests/test_targets.py` (TGT-1 Testing) |
+| RB-6.123 | `tests/test_srl.py::test_a_method_that_writes_sparql_is_refused`, `::test_compile_one_rule_with_and_without_the_prologue` |
 | RB-6.124 | `tests/test_rdfio.py::test_a_rule_file_with_a_triple_term_loads_and_is_refused_under_sparql11`; the `[sparql11]` table of every `tripleTerms/*` result case (CONF-2.15) |
-| RB-6.122, 6.125–6.135 | planned: `tests/test_srl.py` and the `[srl] refuses` expectations of the conformance cases (SRL-1 Testing, CONF-3.18) |
+| RB-6.122, 6.125–6.135 | `tests/test_srl.py` (each by its message; SRL-1 Testing) and the `[srl] refuses` expectations of the conformance cases (CONF-3.18) |
 | RB-6.6 | `archive/refuse-undeclared-order` |
 | RB-6.10 | `archive/refuse-template` |
 | RB-6.11 | `refuse/two-strategies` |

@@ -1,0 +1,15 @@
+# Worked by hand: Ann has neither; Bob has an open complaint; Cy an unpaid invoice; Dee's complaint
+# is closed and her invoice paid. Read as one condition sharing ?c (a single node that is an open
+# complaint against the member and an unpaid invoice billed to them), Bob and Cy would be in good
+# standing too.
+@prefix ex: <https://example.org/conformance/> .
+@prefix d:  <https://example.org/conformance/data/> .
+
+d:ann a ex:Member , ex:InGoodStanding .
+d:bob a ex:Member .
+d:c1 ex:against d:bob ; a ex:OpenComplaint .
+d:cy a ex:Member .
+d:i1 ex:billedTo d:cy ; ex:unpaid true .
+d:dee a ex:Member , ex:InGoodStanding .
+d:c2 ex:against d:dee ; a ex:ClosedComplaint .
+d:i2 ex:billedTo d:dee ; ex:unpaid false .

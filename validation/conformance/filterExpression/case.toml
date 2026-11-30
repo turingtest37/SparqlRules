@@ -1,2 +1,5 @@
 description = """A srul:filterExpression tree: limit < amount."""
 features = ["assert", "filterExpression", "fn/lessThan"]
+
+[srl]
+expected = "expected.srl"

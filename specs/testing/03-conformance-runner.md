@@ -130,9 +130,9 @@ pytest with one test per case and backend.
   runnable; the test id adds `-sparql12`.
 - **CONF-3.18** `[since vNEXT]` Under `srl` (compile-only, SRL-1.14) `backend` must be `"srl"`, and no
   store is used. Per case:
-  - with `expect_error`: building `RuleBase(..., target="srl")` must raise an error containing it:
-    PASS, else FAIL;
-  - else by the case's `[srl]` table (CONF-2.14): `expected`: PASS if `listing()` equals the file
+  - with `expect_error` and no `[srl]` table: building `RuleBase(..., target="srl")` must raise an error
+    containing it: PASS, else FAIL;
+  - else by the case's `[srl]` table (CONF-2.14), which wins over `expect_error`: `expected`: PASS if `listing()` equals the file
     after both are *normalized* (every line whose first non-blank character is `#` removed, every run of
     whitespace made one space, leading and trailing whitespace removed), else FAIL with the first
     differing token of each; `refuses`: PASS if building raises RB-6.122 containing the substring, else

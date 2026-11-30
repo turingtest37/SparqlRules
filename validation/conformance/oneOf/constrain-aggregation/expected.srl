@@ -1,0 +1,25 @@
+# Written by hand from SRL-1 (specs/compiler/srl-generation.md), not copied from the compiler.
+# SPARQL 1.2 RL (W3C Working Draft 12 November 2026), compiled from rules.
+# The result is the inference graph: the new triples only. Evaluate it on the
+# default graph of the data with the reference data added, and add it to that graph.
+# Order the rules run in under sparqlrules, which SPARQL-RL's strata agree with:
+#   1. Count each customer's euro orders
+VERSION "1.2"
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# Count each customer's euro orders
+# <https://example.org/conformance/rules/Euro>  (assert, once)
+RULE <https://example.org/conformance/rules/Euro> {
+  ?c <https://example.org/conformance/euroOrders> ?n .
+}
+WHERE {
+  GROUP BY ?c {
+    ?o a <https://example.org/conformance/Order> .
+    ?o <https://example.org/conformance/currency> ?cur .
+    FILTER(?cur IN (<https://example.org/conformance/EUR>))
+    ?o <https://example.org/conformance/customer> ?c .
+  } [ ?n := COUNT(?o) ]
+}

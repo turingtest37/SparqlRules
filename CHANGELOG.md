@@ -68,7 +68,7 @@ before this file was started (2026-10-28) are not listed; the published history 
   `sparqlrules.toml`, `compile --target` and `conformance --target`; the conformance report gains a `target`
   column. `sparql11`, the default, writes exactly the text it wrote before. `sparql12` writes the same text
   after a `VERSION "1.2-basic"` line; it runs on oxigraph and Fuseki, and `Runner` refuses rdflib for it.
-  The conformance suite runs under `sparql12` too. `srl` is refused as not implemented yet.
+  The conformance suite runs under `sparql12` too.
 - Files in RDF 1.2 syntax (triple terms, `<<( s p o )>>`) can be read (TT-1.9, TT-1.12, TT-1.13). Every
   TriG, Turtle, N-Triples and N-Quads parse goes through `sparqlrules.rdfio.parse`, which reads a file with
   rdflib's parser exactly as before and only falls back to pyoxigraph when rdflib cannot parse it; a triple
@@ -91,6 +91,19 @@ before this file was started (2026-10-28) are not listed; the published history 
   `run.py` and a README showing the compiled SPARQL 1.2 and the results), and a guide,
   `documentation/triple-terms.md`, linked from the README, the examples' index, `app-layout.md` and the
   usage skills. `validation/verify.py` checks the examples' files (section 10).
+- The `srl` target (SRL-1, Q-18): `listing()` and `compile --target srl` write the rule base as one SPARQL 1.2
+  RL rule set (W3C Working Draft 12 November 2026), `RULE <iri> { R } WHERE { body }` per rule, with the body
+  in the planner's order, `SET` for bindings, mints and a pattern's identifier, `FILTER IN` for a `oneOf`
+  constraint, `NOT { }` with its own variables renamed apart, and `GROUP … [ ]` for an aggregation (AVG as
+  SUM / COUNT). A rule base it cannot express is refused whole, with every reason (RB-6.122, RB-6.125 to
+  6.135): named graphs, Rewrite, Construct, archiving, `srul:forEach`, a `oneOf` generator, `bindText` and
+  `filterText`, an aggregation over a negative condition, and an order SPARQL-RL's dependencies disagree
+  with. Compile-only: `Runner` refuses it, and the methods that write SPARQL raise RB-6.123. The
+  conformance suite checks every case under `srl` against its new `[srl]` table (13 documents written by
+  hand, 52 refusals, 25 that compile; CONF-2.14, CONF-3.18), and `tests/test_srl.py` the rest. The WHERE
+  planner now builds typed elements that the SPARQL and SPARQL-RL writers render; every SPARQL text is
+  unchanged (4,782 compared). New case `nac/shared-local-name`: two negative conditions each with their own
+  `?c`.
 
 - Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
   its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct

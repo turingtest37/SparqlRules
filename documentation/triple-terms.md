@@ -40,6 +40,10 @@ Under the default target, `sparql11`, a pattern holding a triple term is refused
 Accept a claim from a trusted source: pattern http://example.org/claims/rules/AcceptTrusted_L holds a triple term, which SPARQL 1.1 cannot express; use target sparql12 or srl
 ```
 
+Under `target = "srl"` a rule base with triple terms compiles to SPARQL 1.2 RL as well (compile-only;
+a rule whose R holds a triple term with a variable is a SPARQL-RL *run-once* rule, which the order check
+takes into account: `specs/compiler/srl-generation.md`, SRL-1.10).
+
 Run it on **oxigraph** or **Fuseki** (Jena 5.6). The rdflib backend reads SPARQL 1.1 only, so it is
 refused under `sparql12`. A rule base with no triple term compiles under `sparql12` to the same text as
 under `sparql11`, after a `VERSION "1.2-basic"` line.
@@ -150,6 +154,5 @@ variables are described, and triple terms sit in the pattern graphs.
 
 ## Not yet
 
-- **SPARQL-RL** (`target = "srl"`), which also has triple terms, is not implemented yet.
 - **rdflib** runs no SPARQL 1.2, so it cannot run these rules; nor can SparqlPatterns' own
   `validation/verify.py` read an example holding a triple term.

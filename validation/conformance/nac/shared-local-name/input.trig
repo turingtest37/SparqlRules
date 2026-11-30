@@ -1,0 +1,11 @@
+@prefix ex: <https://example.org/conformance/> .
+@prefix d:  <https://example.org/conformance/data/> .
+
+d:ann a ex:Member .
+d:bob a ex:Member .                     # an open complaint
+d:c1 ex:against d:bob ; a ex:OpenComplaint .
+d:cy a ex:Member .                      # an unpaid invoice
+d:i1 ex:billedTo d:cy ; ex:unpaid true .
+d:dee a ex:Member .                     # a closed complaint and a paid invoice
+d:c2 ex:against d:dee ; a ex:ClosedComplaint .
+d:i2 ex:billedTo d:dee ; ex:unpaid false .

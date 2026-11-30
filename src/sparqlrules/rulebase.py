@@ -253,20 +253,16 @@ def load_reference(paths) -> Dataset:
 
 
 DIALECTS = ("generic", "allegrograph", "jena")
-#  TGT-1.1: the languages a rule base compiles to. srl is refused as not implemented until its
-#  phase lands (TGT-1, Implementation map).
+#  TGT-1.1: the languages a rule base compiles to.
 TARGETS = ("sparql11", "sparql12", "srl")
-IMPLEMENTED_TARGETS = ("sparql11", "sparql12")
 
 
 def check_target(target, dialect="generic") -> None:
-    """Refuse a target RuleBase does not take (RB-1.23: RB-6.120, RB-6.121), or one not implemented yet."""
+    """Refuse a target RuleBase does not take (RB-1.23: RB-6.120, RB-6.121)."""
     if target not in TARGETS:
         raise RuleError(f"unknown target {target!r}: use one of {', '.join(TARGETS)}")
     if target == "srl" and dialect != "generic":
         raise RuleError(f"the srl target has no dialects: dialect must be generic, not {dialect!r}")
-    if target not in IMPLEMENTED_TARGETS:
-        raise RuleError(f"target {target!r} is not implemented yet: use target sparql11")
 
 
 class RuleBase(Emitter):
@@ -279,7 +275,8 @@ class RuleBase(Emitter):
     anything else is written as a full IRI. require_in_graph: refuse a pattern with no
     srul:inGraph. dialect: "allegrograph" adds the pragma that keeps AllegroGraph to the
     compiler's join order; "jena" writes an assert as a plain INSERT, for Jena's set of quads.
-    target: the language the rules compile to, one of TARGETS (TGT-1); "srl" is not implemented yet."""
+    target: the language the rules compile to, one of TARGETS (TGT-1); under "srl" the rule base is
+    refused unless SPARQL-RL can express all of it (SRL-1.11)."""
 
     def __init__(self, paths, reference=None, *, output_prefixes=None, require_in_graph=False,
                  dialect="generic", target="sparql11"):
@@ -336,6 +333,9 @@ class RuleBase(Emitter):
         else:
             self._check_set()
         self._order_steps(members)
+        if target == "srl":             # the last construction stage (RB-1.10, TGT-1.11)
+            from . import srl
+            srl.check(self)
 
     def _order_steps(self, members):
         """self.steps: what runs, in order -- the rules, and the archiving rules among them."""
@@ -601,13 +601,15 @@ class RuleBase(Emitter):
                 return f"{prefix}:{s[len(str(ns)):]}"
         return t.n3()
 
-    def datatype_test(self, name: str) -> str:
-        """The SPARQL test that a variable's value has its required datatype."""
+    def datatype_test(self, name: str, as_name: str | None = None) -> str:
+        """The SPARQL test that a variable's value has its required datatype; as_name: the name
+        the variable is written as there (a renamed local of a negative condition, SRL-1.8)."""
         dt = self.datatypes[name]
+        shown = as_name or name
         if dt == RDFS.Literal:
-            return f"isLITERAL({name})"
+            return f"isLITERAL({shown})"
         types = ", ".join(sorted(self.term(t) for t in accepted_datatypes(dt)))
-        return f"DATATYPE({name}) IN ({types})"
+        return f"DATATYPE({shown}) IN ({types})"
 
     def has_datatype(self, name: str, value) -> bool:
         """Python's reading of datatype_test, for values the runner sees."""
@@ -1234,6 +1236,7 @@ class RuleBase(Emitter):
 
     def item_query(self, version: bool = True) -> str:
         """The srul:forEach pattern as a SELECT; version=False leaves out the VERSION line (RB-4.20)."""
+        self._sparql_only("item_query")
         names = " ".join(self.item_vars)
         lines = self.enum_values(set(self.item_vars) & set(self.enum_text), "  ") + [self.group(self.for_each, "  ")]
         lines += [f"  FILTER({self.datatype_test(v)})" for v in sorted(set(self.item_vars) & set(self.datatypes))]

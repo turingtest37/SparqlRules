@@ -1,2 +1,5 @@
 description = """Two construct patterns are one R: every solution of L writes both, each into the graph its own srul:inGraph names, here a named graph and the default graph. A triple already there is not added again."""
 features = ["assert", "inGraph", "multiConstruct"]
+
+[srl]
+refuses = "is in a named graph"

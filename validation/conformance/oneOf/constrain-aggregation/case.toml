@@ -1,2 +1,5 @@
 description = """A constraint applies before the fold: counting only euro orders gives c1 two, and c2, which has none, no total at all."""
 features = ["assert", "oneOf", "aggregation", "agg/count"]
+
+[srl]
+expected = "expected.srl"

@@ -1,0 +1,26 @@
+# Written by hand from SRL-1 (specs/compiler/srl-generation.md), not copied from the compiler.
+# SPARQL 1.2 RL (W3C Working Draft 12 November 2026), compiled from rules.
+# The result is the inference graph: the new triples only. Evaluate it on the
+# default graph of the data with the reference data added, and add it to that graph.
+# Order the rules run in under sparqlrules, which SPARQL-RL's strata agree with:
+#   1. Are a, b, c in order?
+VERSION "1.2"
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# Are a, b, c in order?
+# <https://example.org/conformance/rules/Order>  (assert, once)
+RULE <https://example.org/conformance/rules/Order> {
+  ?s <https://example.org/conformance/verdict> ?verdict .
+}
+WHERE {
+  ?s <https://example.org/conformance/a> ?a .
+  FILTER(DATATYPE(?a) IN (xsd:byte, xsd:int, xsd:integer, xsd:long, xsd:negativeInteger, xsd:nonNegativeInteger, xsd:nonPositiveInteger, xsd:positiveInteger, xsd:short, xsd:unsignedByte, xsd:unsignedInt, xsd:unsignedLong, xsd:unsignedShort))
+  ?s <https://example.org/conformance/b> ?b .
+  FILTER(DATATYPE(?b) IN (xsd:byte, xsd:int, xsd:integer, xsd:long, xsd:negativeInteger, xsd:nonNegativeInteger, xsd:nonPositiveInteger, xsd:positiveInteger, xsd:short, xsd:unsignedByte, xsd:unsignedInt, xsd:unsignedLong, xsd:unsignedShort))
+  ?s <https://example.org/conformance/c> ?c .
+  FILTER(DATATYPE(?c) IN (xsd:byte, xsd:int, xsd:integer, xsd:long, xsd:negativeInteger, xsd:nonNegativeInteger, xsd:nonPositiveInteger, xsd:positiveInteger, xsd:short, xsd:unsignedByte, xsd:unsignedInt, xsd:unsignedLong, xsd:unsignedShort))
+  SET ( ?verdict := IF(((?a < ?b) && (?b <= ?c)), "in order", "not in order") )
+}

@@ -1,2 +1,5 @@
 description = """A variable minted where R uses it has one value per solution, so both construct patterns name the same node."""
 features = ["assert", "inGraph", "mint/iriTemplate", "multiConstruct"]
+
+[srl]
+refuses = "is in a named graph"

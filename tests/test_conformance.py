@@ -13,13 +13,17 @@ CASES = sorted(p.parent for p in SUITE.rglob("case.toml")) if SUITE.is_dir() els
 
 
 # fuseki runs each rule's compiled update, so it runs the suite in both dialects that apply to it;
-# sparql12 runs on the backends that read SPARQL 1.2 (CONF-3.17), with the same expected results
+# sparql12 runs on the backends that read SPARQL 1.2 (CONF-3.17), with the same expected results;
+# srl is compiled and compared as text, once per case (CONF-3.18)
 RUNS = [(b, "generic", "sparql11") for b in runnable()] + \
     [(b, "jena", "sparql11") for b in runnable() if b == "fuseki"] + \
-    [(b, "generic", "sparql12") for b in runnable() if b in ("oxigraph", "fuseki")]
+    [(b, "generic", "sparql12") for b in runnable() if b in ("oxigraph", "fuseki")] + \
+    [("srl", "generic", "srl")]
 
 
 def run_id(backend, dialect, target) -> str:
+    if target == "srl":
+        return "srl"
     return backend + ("" if dialect == "generic" else f"-{dialect}") + ("" if target == "sparql11" else f"-{target}")
 
 

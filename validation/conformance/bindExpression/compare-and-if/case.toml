@@ -1,2 +1,5 @@
 description = """if(a < b and b <= c, "in order", "not in order")."""
 features = ["assert", "bindExpression", "fn/if", "fn/and", "fn/lessThan", "fn/lessThanOrEqual"]
+
+[srl]
+expected = "expected.srl"

@@ -1,2 +1,5 @@
 description = """Patterns read from and write to the named graphs their srul:inGraph names."""
 features = ["assert", "inGraph"]
+
+[srl]
+refuses = "is in a named graph"

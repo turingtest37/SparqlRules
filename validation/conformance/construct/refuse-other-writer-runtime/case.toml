@@ -1,3 +1,6 @@
 description = """A rule writing a graph variable is refused when the variable turns out, at run time, to be a Construct rule's graph."""
 features = ["construct", "assert", "refuse", "inGraph"]
 expect_error = "which holds only the output of Construct rule"
+
+[srl]
+refuses = "a Construct rule writes a graph of its own"

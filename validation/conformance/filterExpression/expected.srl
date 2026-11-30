@@ -1,0 +1,24 @@
+# Written by hand from SRL-1 (specs/compiler/srl-generation.md), not copied from the compiler.
+# SPARQL 1.2 RL (W3C Working Draft 12 November 2026), compiled from rules.
+# The result is the inference graph: the new triples only. Evaluate it on the
+# default graph of the data with the reference data added, and add it to that graph.
+# Order the rules run in under sparqlrules, which SPARQL-RL's strata agree with:
+#   1. Flag amounts over the limit
+VERSION "1.2"
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# Flag amounts over the limit
+# <https://example.org/conformance/rules/Over>  (assert, once)
+RULE <https://example.org/conformance/rules/Over> {
+  ?t a <https://example.org/conformance/OverLimit> .
+}
+WHERE {
+  ?t <https://example.org/conformance/amount> ?amount .
+  FILTER(DATATYPE(?amount) IN (xsd:byte, xsd:int, xsd:integer, xsd:long, xsd:negativeInteger, xsd:nonNegativeInteger, xsd:nonPositiveInteger, xsd:positiveInteger, xsd:short, xsd:unsignedByte, xsd:unsignedInt, xsd:unsignedLong, xsd:unsignedShort))
+  ?t <https://example.org/conformance/limit> ?limit .
+  FILTER(DATATYPE(?limit) IN (xsd:byte, xsd:int, xsd:integer, xsd:long, xsd:negativeInteger, xsd:nonNegativeInteger, xsd:nonPositiveInteger, xsd:positiveInteger, xsd:short, xsd:unsignedByte, xsd:unsignedInt, xsd:unsignedLong, xsd:unsignedShort))
+  FILTER(?limit < ?amount)
+}

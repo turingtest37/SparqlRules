@@ -32,7 +32,18 @@ expect_error = "SPARQL 1.1 cannot"    # under target sparql11, this refusal inst
 
 [known_failures]                      # an engine known to get it wrong, and why
 oxigraph = "pyoxigraph 0.5.11: 0.0 * 0.044 raises an error"
+
+[srl]                                 # under target srl (SPARQL-RL, compiled, not run), one of:
+expected = "expected.srl"             #   the document, written by hand, compared without comments
+refuses = "a Rewrite deletes"         #   or: the rule base is refused with this reason
+compiles = true                       #   or: it compiles (no text kept)
 ```
+
+Every case that expects a result has an `[srl]` table, and so does a case whose `expect_error` is
+raised only when the rules run, since the `srl` target runs nothing. Write `expected.srl` by hand
+from the SPARQL-RL requirements (`specs/compiler/srl-generation.md`), as `expected.trig` is written
+from what the rules mean. It is compared with the compiled text after comment lines are dropped and
+whitespace is collapsed.
 
 **Passing.** The result must equal `expected.trig` triple for triple, in every graph. Numbers
 are compared by value, since stores may write `2.50` as `2.5`. Expected outputs hold no blank

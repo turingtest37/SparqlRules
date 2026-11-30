@@ -1,2 +1,5 @@
 description = """A match is dropped if its negative condition matches too."""
 features = ["assert", "nac"]
+
+[srl]
+compiles = true

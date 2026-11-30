@@ -45,6 +45,9 @@ class Runner:
         self.rb = rb
         self.history = history
         from .backends.rdflib_ import RdflibBackend
+        if rb.target == "srl":          # TGT-1-E1
+            raise RuleError("the srl target writes SPARQL-RL, which this runner cannot run; build the rule base "
+                            "with target sparql11 or sparql12")
         if rb.target == "sparql12" and (backend == "rdflib" or isinstance(backend, RdflibBackend)):  # TGT-1-E2
             raise RuleError("the rdflib backend reads SPARQL 1.1 only; run target sparql12 on oxigraph or fuseki")
         if history is not None:

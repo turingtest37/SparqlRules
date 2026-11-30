@@ -1,2 +1,5 @@
 description = """A srul:bindText expression binds a fresh variable from what L matched."""
 features = ["assert", "bindText"]
+
+[srl]
+refuses = "srul:bindText"

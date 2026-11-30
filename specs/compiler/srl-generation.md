@@ -95,9 +95,10 @@ therefore checked against expected text written by hand, not by running it (SRL-
     where it is written (SRL §6.5).
   - There are two differences, both because SPARQL-RL has no `VALUES`:
     - A `spat:oneOf` variable that constrains (EMIT-1, `enum_constraints`) is not bound at the start.
-      Its `FILTER … IN` (SRL-1.7) is placed as soon as the variable is bound, like any filter. The
-      planner then does not count it as known when it picks the join order, so the triples may come in
-      another order than in the SPARQL text.
+      Its `FILTER … IN` (SRL-1.7) is placed as soon as the variable is bound, like any filter: first among
+      EMIT-1.10's pending items, before the datatype tests, one per variable sorted by name. The planner
+      then does not count it as known when it picks the join order, so the triples may come in another
+      order than in the SPARQL text.
     - A variable that takes a pattern's identifier (EMIT-1.22, `Rule.pattern_ids`) is bound at the start
       by an assignment, `SET ( ?x := "id" )`, one per variable, sorted by name (inside the `GROUP` of an
       aggregation, where EMIT-1.22 puts its `VALUES`). A triple pattern after it that uses the variable
@@ -117,7 +118,7 @@ therefore checked against expected text written by hand, not by running it (SRL-
   | `FILTER(DATATYPE(?v) IN (...))` or `FILTER(isLITERAL(?v))`, a datatype check | the same FILTER |
   | `VALUES ?v { m1 m2 }`, a `oneOf` constraint | `FILTER(?v IN (m1, m2))`, the members in the order EMIT sorts them |
   | `VALUES ?x { "id" }`, a pattern's identifier (EMIT-1.22) | `SET ( ?x := "id" )`, at the start (SRL-1.6) |
-  | `# why` + `FILTER NOT EXISTS { [VALUES] [datatype FILTERs] triples }` | `# why`, then `NOT {`, the triples, then for each `oneOf` variable only this condition reads a `FILTER(?v IN (...))`, then the datatype FILTERs, then `}` |
+  | `# why` + `FILTER NOT EXISTS { [VALUES] [datatype FILTERs] triples }` | `# why`, then `NOT {`, the triples in the join order the NOT EXISTS has them (EMIT-1.9), then for each `oneOf` variable only this condition reads a `FILTER(?v IN (...))`, then the datatype FILTERs, then `}` |
 
   Inside `NOT`, the FILTERs come after the triples because they read variables those triples bind (SRL
   §4.2.3). SPARQL-RL's `NOT` holds only triples and FILTERs (SRL §7.6 [19], [20]).
@@ -298,37 +299,36 @@ open("rules.srl", "w").write(rb.listing())
 
 ## Implementation map
 
-Planned. Nothing is implemented yet.
+Implemented 2026-11-30 (Q-18). Every SPARQL text of every example and conformance case, in every
+dialect, under `sparql11` and `sparql12`, was identical before and after the planner was split into
+elements (4,782 texts compared).
 
 | ID | File | Symbol |
 |---|---|---|
-| SRL-1.3 to 1.9, 1.13, 1.15, 1.16 | `src/sparqlrules/srl.py` (new) | the SPARQL-RL writer, used by `listing` and `compile` under `srl` |
-| SRL-1.6, 1.7 | `src/sparqlrules/emit.py` | `_plan` refactored to return typed elements that a SPARQL and a SPARQL-RL writer each render. The SPARQL text must stay byte-identical (TGT-1.5). |
-| SRL-1.10 | `src/sparqlrules/srl.py` | SPARQL-RL's dependency graph and the order check |
-| SRL-1.11, 1.12 | `src/sparqlrules/srl.py`, `rulebase.py` | the checks, as the last construction stage (RB-1.10) |
+| SRL-1.3, 1.4, 1.13, 1.15, 1.16 | `src/sparqlrules/srl.py` | `listing`, `rule_text`, `compile`, `prologue`; called by `Emitter.listing` and `Emitter.compile` under `srl` |
+| SRL-1.5, 1.7, 1.8 | `src/sparqlrules/srl.py` | `_triple`, `_lines`, `_not` |
+| SRL-1.6 | `src/sparqlrules/emit.py` | `Emitter.elements` (`srl=True`) and the element classes `Values`, `Block`, `Assign`, `Test`, `Not`; the SPARQL text is `sparql_lines` of the same elements |
+| SRL-1.9 | `src/sparqlrules/srl.py`, `emit.py` | `body`; `Emitter.grouping` (the keys, shared with EMIT-1.17), `Emitter.flush` |
+| SRL-1.10 | `src/sparqlrules/srl.py` | `matches`, `run_once`, `body_patterns`, `order_reasons` |
+| SRL-1.11, 1.12 | `src/sparqlrules/srl.py`, `rulebase.py` | `reasons`, `step_reasons`, `check`; `RuleBase.__init__` calls `check` last under `srl` |
 
 ## Testing
 
-Planned:
-- **Conformance, compile-only (CONF-3.18).** Every case runs under `srl`, and each case that expects a
-  result says in its `[srl]` table what to expect (CONF-2.14):
-  - a hand-written `expected.srl`, for at least one case per feature that compiles (assert, aggregation
-    with keys, without keys and with `avg`, `bindExpression`, `filterExpression`, `mint`, `nac` including
-    two conditions sharing a local name, `oneOf` constraint and nac-only, `requiresDatatype`,
-    `ToFixpoint`);
-  - or the reason it is refused.
-- **`tests/test_srl.py`**, each test citing its IDs:
-  - each refusal, RB-6.122 to RB-6.135, by message;
-  - SRL-1.10 on rule bases built to hit F-1;
-  - the open self-loop applied once (RB-6.135) and to a fixpoint (accepted);
-  - a closed self-loop (RB-6.134).
-- **Not tested:** the meaning (SRL-1.2, SRL-1.14). Recorded as missing references in
-  `specs/testing/coverage-matrix.md`.
+| ID | Test | Reference |
+|---|---|---|
+| SRL-1.3, 1.4, 1.13 | `tests/test_srl.py`: `test_the_listing_of_one_rule`, `test_compile_one_rule_with_and_without_the_prologue`, `test_a_rule_set_is_named_and_its_order_listed` | H (the whole text, by hand) |
+| SRL-1.5 to 1.9 | `tests/test_srl.py`: `test_a_binding_and_a_mint_are_sets_and_a_filter_is_a_filter`, `test_a_oneof_constraint_is_a_filter_in_placed_when_bound`, `test_a_pattern_identifier_is_a_set_at_the_start`, `test_negative_conditions_rename_their_locals_apart`, `test_after_a_group_each_element_waits_for_what_it_reads`, `test_without_keys_the_group_counts_its_matches`, `test_a_triple_term_in_head_and_body`; the 13 `expected.srl` files of the suite (CONF-3.18): `assert/basic`, `aggregation` (keys, every function, AVG), `aggregation/ungrouped`, `bindExpression/compare-and-if`, `filterExpression`, `mint/iriTemplate`, `nac/shared-local-name` (two conditions sharing a local name), `oneOf/constrain`, `oneOf/constrain-aggregation`, `oneOf/nac-only`, `requiresDatatype/nac-only`, `ToFixpoint/converges`, `tripleTerms/nac` | H |
+| SRL-1.10 | `test_matching_a_template`, `test_a_reader_of_any_type_after_a_writer_of_one` (F-1), `test_a_closed_dependency_on_itself` (all three `{where}`), `test_an_open_dependency_on_itself` (once: refused; the rule's or the set's fixpoint: accepted), `test_a_refused_step_is_left_out_of_the_order_check`; `nac/minted`'s `[srl] refuses` | A / H |
+| SRL-1.11, 1.12 | `test_the_spec_example_refusal`, `test_construct_mode_and_a_graph_variable`, `test_an_archiving_rule`, `test_a_for_each_set_comes_first`, `test_a_oneof_generator_and_sparql_text`, `test_an_aggregation_over_a_negative_condition`; `[srl] refuses` in 52 cases (25 more are `compiles = true`) | A / H |
+| SRL-1.15, 1.16 | `test_the_header_says_what_sparql_rl_does_not_check` | A |
+
+**Not tested:** the meaning (SRL-1.2, SRL-1.14). Recorded as missing references in
+`specs/testing/coverage-matrix.md`.
 
 ## Suspected bugs
 
-None in the code (it doesn't exist yet). Three points of the draft are recorded here so that an engine,
-when one is available, tests them first:
+None found in the code. Three points of the draft are recorded here so that an engine, when one is
+available, tests them first:
 1. Whether a `GROUP` with keys and with no match for an incoming solution gives no solution. SRL §3.6
    says so; SRL-1.9 relies on it for keyed aggregation.
 2. Whether SPARQL-RL's `NOT`, tried where it is written, means `FILTER NOT EXISTS` once every variable the

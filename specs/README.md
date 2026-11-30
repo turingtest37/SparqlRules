@@ -34,9 +34,9 @@ Specifications, Errors and warnings, Usage, Implementation map, Testing, Suspect
 | | [`rulebase-refusals.md`](compiler/rulebase-refusals.md) | RB-6 | every `RuleError`: exact message, trigger, test | 135 rows |
 | | [`sparql-generation-1-where.md`](compiler/sparql-generation-1-where.md) | EMIT-1 | terms, GRAPH, the planned WHERE body, aggregation subqueries | 22 |
 | | [`sparql-generation-2-updates.md`](compiler/sparql-generation-2-updates.md) | EMIT-2 | update forms per mode and dialect, PREFIXes and the `VERSION` line, listing, script | 18 |
-| | [`targets.md`](compiler/targets.md) | TGT-1 | the `target` setting: `sparql11`, `sparql12`, `srl`; what each accepts and writes (planned, vNEXT) | 12 |
+| | [`targets.md`](compiler/targets.md) | TGT-1 | the `target` setting: `sparql11`, `sparql12`, `srl`; what each accepts and writes (vNEXT) | 12 |
 | | [`triple-terms.md`](compiler/triple-terms.md) | TT-1 | RDF 1.2 triple terms in patterns, and how files holding them are read (`rdfio`) (planned, vNEXT) | 13 |
-| | [`srl-generation.md`](compiler/srl-generation.md) | SRL-1 | the SPARQL 1.2 RL document, its refusals, the order check (planned, vNEXT) | 16 |
+| | [`srl-generation.md`](compiler/srl-generation.md) | SRL-1 | the SPARQL 1.2 RL document, its refusals, the order check (vNEXT) | 16 |
 | `runtime/` | [`runner.md`](runtime/runner.md) | RUN-1 | `Runner.run`, step order, strategies, forEach items, the report | 21 |
 | | [`rule-application.md`](runtime/rule-application.md) | RUN-2 | SELECT-and-apply vs update in the store, templates, counting | 9 |
 | | [`construct-and-archive.md`](runtime/construct-and-archive.md) | RUN-3 | Construct clearing, archive steps | 8 |

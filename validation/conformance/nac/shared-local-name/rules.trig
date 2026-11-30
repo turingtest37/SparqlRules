@@ -1,0 +1,31 @@
+# nac/shared-local-name: Two negative conditions that each bind a variable of the same name, ?c, the
+# rest of the rule does not. Each is its own condition: ?c in one is not ?c in the other.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Standing a srul:Rule ;
+    skos:prefLabel "A member with no open complaint and no unpaid invoice is in good standing" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Standing_L ;
+    srul:hasNegativeCondition :Standing_Complaint , :Standing_Invoice ;
+    srul:hasConstructPattern :Standing_R .
+:Standing_L a spat:SparqlPattern .
+:Standing_L { v:p a ex:Member . }
+:Standing_Complaint a spat:SparqlPattern .
+:Standing_Complaint { v:c ex:against v:p ; a ex:OpenComplaint . }
+:Standing_Invoice a spat:SparqlPattern .
+:Standing_Invoice { v:c ex:billedTo v:p ; ex:unpaid true . }
+:Standing_R a spat:SparqlPattern .
+:Standing_R { v:p a ex:InGoodStanding . }
+v:p a spat:SparqlVariable ; spat:variableText "?p" .
+v:c a spat:SparqlVariable ; spat:variableText "?c" .

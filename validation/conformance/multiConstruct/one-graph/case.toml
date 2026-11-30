@@ -1,2 +1,5 @@
 description = """Two construct patterns naming the same graph write it together, as one pattern holding both would."""
 features = ["assert", "inGraph", "multiConstruct"]
+
+[srl]
+refuses = "is in a named graph"

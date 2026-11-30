@@ -115,6 +115,12 @@ No engine for it is installed or known: the draft names no implementations, and 
   closed dependency has no defined outcome (§4.3, §4.4.1);
 - dependency is by matching a body pattern against a head template, variables matching anything
   (§4.3), not by predicate keys as in RB-5.
+- read 2026-11-30 for the `srl` writer (Q-18), §7.6: the forms are `RULE <iri> { head } WHERE { body }`
+  [11], `SET ( ?v := expr )` [21], `NOT { }` [18] and `GROUP BY ?k … { } [ ?a := SUM(?x), … ]` [22];
+  SUM, MIN and MAX take a variable only, COUNT a variable or `*`, with `DISTINCT` allowed [28]; a body's
+  elements may follow each other with or without `.` [14]. A triple pattern may use a variable an earlier
+  SET bound: it is in scope, and only in-use variables are barred (§4.2.3). Matching treats a body's blank
+  nodes as variables and looks inside triple terms (§4.3).
 
 On Fuseki/TDB2 (README, measured by the developer earlier): one request per rule for 200 forEach items took
 30 s, batched 0.5 s; 100,000 drugs: 18.6 s generic dialect, 4.1 s jena plain INSERT, 65 s SELECT-and-apply.

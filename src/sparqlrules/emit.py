@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import re
 import textwrap
+from dataclasses import dataclass
 
 from rdflib import Literal
 from rdflib.namespace import RDF
@@ -34,6 +35,44 @@ from .ns import AGGREGATES, SRUL
 SLOT = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
+# -- the planned elements of a WHERE body (SRL-1.6): what the planner places, before it is text --
+
+@dataclass
+class Values:
+    """A VALUES line, written as it is: SPARQL only."""
+    text: str
+
+
+@dataclass
+class Block:
+    """Match triples of one pattern, in join order, in that pattern's graph."""
+    scope: object
+    triples: list
+
+
+@dataclass
+class Assign:
+    """A binding, a mint or a pattern's identifier: BIND(expr AS var), SET ( var := expr )."""
+    var: str
+    expr: str
+
+
+@dataclass
+class Test:
+    """A filter, a datatype test or a check of a minted IRI: FILTER followed by expr, which
+    carries its own parentheses."""
+    expr: str
+
+
+@dataclass
+class Not:
+    """A negative condition, tried once `bound` is bound; `enums`: the oneOf variables only the
+    negative conditions read, enumerated inside the one that reads them."""
+    part: object
+    bound: set
+    enums: frozenset
+
+
 class Emitter:
     """Mixed into RuleBase, whose terms, rules and variables it compiles."""
 
@@ -43,10 +82,12 @@ class Emitter:
         """The PREFIX lines (EMIT-2.2), after a VERSION line under the sparql12 target (EMIT-2.18)
         unless version=False: "1.2" when a pattern of the rule base holds a triple term, else
         "1.2-basic", SPARQL 1.2 without triple terms (TGT-1.6). A text that writes an item holding a
-        triple term announces "1.2" under every target, sparql11 too (F-33)."""
+        triple term announces "1.2" under every target, sparql11 too (F-33). Under srl the line is
+        always VERSION "1.2" (SRL-1.3)."""
         item_tt = any(isinstance(v, rdfio.TripleTerm) for v in (item or {}).values())
-        label = "1.2" if self.uses_triple_terms or item_tt else "1.2-basic"
-        text = f'VERSION "{label}"\n' if version and (self.target == "sparql12" or item_tt) else ""
+        srl = self.target == "srl"
+        label = "1.2" if srl or self.uses_triple_terms or item_tt else "1.2-basic"
+        text = f'VERSION "{label}"\n' if version and (self.target == "sparql12" or srl or item_tt) else ""
         text += "".join(f"PREFIX {p}: <{ns}>\n" for p, ns in sorted(self.prefixes.items()))
         if self.dialect == "allegrograph":
             text += ("# AllegroGraph: join the patterns in the order written, which the compiler chose (see\n"
@@ -98,11 +139,14 @@ class Emitter:
         the template mints from the slot values L found."""
         return f"FILTER({self.var_text[v]} = {self.mint_expr(v)})"
 
+    def enum_members(self, name) -> list:
+        """A spat:oneOf variable's members as text, sorted: they are a set of values, so authored
+        order means nothing, and sorting keeps the output stable."""
+        return sorted(self.term(m) for m in self.enum_text[name])
+
     def enum_values(self, names, indent: str) -> list:
-        """A VALUES clause per spat:oneOf variable, members sorted: VALUES is a set of
-        solutions, so authored order means nothing, and sorting keeps the output stable."""
-        return [f"{indent}VALUES {n} {{ {' '.join(sorted(self.term(m) for m in self.enum_text[n]))} }}"
-                for n in sorted(names)]
+        """A VALUES clause per spat:oneOf variable, members sorted."""
+        return [f"{indent}VALUES {n} {{ {' '.join(self.enum_members(n))} }}" for n in sorted(names)]
 
     def not_exists(self, part, indent: str, why: str | None = None, bound: set | None = None,
                    enums=frozenset(), local: bool = False) -> str:
@@ -183,60 +227,77 @@ class Emitter:
 
     def _plan(self, r, item: dict, indent: str, nacs: list, extras: bool = True,
               assume: set = frozenset(), fanout: dict | None = None, enums: set | None = None) -> list:
+        """The WHERE body's lines: the planned elements (see elements) written as SPARQL."""
+        return self.sparql_lines(self.elements(r, item, nacs, extras, assume, fanout, enums), indent)
+
+    def sparql_lines(self, elements: list, indent: str) -> list:
+        """Planned elements as SPARQL, one string per element."""
+        out = []
+        for e in elements:
+            if isinstance(e, Values):
+                out.append(f"{indent}{e.text}")
+            elif isinstance(e, Block):
+                out.append(self._wrap(e.scope, [self.triple_text(x) for x in e.triples], indent))
+            elif isinstance(e, Assign):
+                out.append(f"{indent}BIND({e.expr} AS {e.var})")
+            elif isinstance(e, Test):
+                out.append(f"{indent}FILTER{e.expr}")
+            else:
+                out.append(self.not_exists(e.part, indent, bound=e.bound, enums=e.enums, local=True))
+        return out
+
+    def elements(self, r, item: dict, nacs: list, extras: bool = True, assume: set = frozenset(),
+                 fanout: dict | None = None, enums: set | None = None, srl: bool = False) -> list:
         """The job's VALUES row, then the match triples in join order, with each filter,
-        binding, mint and negative condition written as soon as what it reads is bound.
+        binding, mint and negative condition placed as soon as what it reads is bound (EMIT-1.5,
+        EMIT-1.10), as typed elements that a SPARQL and a SPARQL-RL writer each render (SRL-1.6).
 
         A FILTER, a NOT EXISTS among them, means the same wherever it stands in its group, and
         a BIND only needs its inputs bound before it, so this changes where things are
         written, not what the rule means. Written early, a negative condition prunes before
-        the next join instead of after all of them."""
-        lines, bound = [], set(assume)
-        values = self._values(r, item, indent)
+        the next join instead of after all of them.
+
+        srl: SPARQL-RL has no VALUES (SRL-1.6). A oneOf constraint is then a FILTER IN, placed
+        when its variable is bound, and a pattern's identifier a SET at the start."""
+        out, bound = [], set(assume)
+        values = self._values(r, item, "")
         if values:
-            lines.append(values.rstrip("\n"))
+            out.append(Values(values.rstrip("\n")))
             bound |= set(re.findall(r"\?\w+", values.split("{")[0]))
         enums = (r.enum_constraints | r.enum_generators) if enums is None else enums
-        lines += self.enum_values(enums - bound, indent)
-        bound |= enums
-        # EMIT-1.22: a pattern's identifier, known when the rule is compiled
-        lines += [f"{indent}VALUES {x} {{ {r.pattern_ids[x].n3()} }}" for x in sorted(r.pattern_ids)]
+        if srl:
+            ins = [[{n}, set(), Test(f"({n} IN ({', '.join(self.enum_members(n))}))")] for n in sorted(enums - bound)]
+            out += [Assign(x, r.pattern_ids[x].n3()) for x in sorted(r.pattern_ids)]
+        else:
+            ins = []
+            out += [Values(line) for line in self.enum_values(enums - bound, "")]
+            bound |= enums
+            # EMIT-1.22: a pattern's identifier, known when the rule is compiled
+            out += [Values(f"VALUES {x} {{ {r.pattern_ids[x].n3()} }}") for x in sorted(r.pattern_ids)]
         bound |= set(r.pattern_ids)
         rule_bound = self._bound(r)
-        pending = []                     # [needs, provides, text], in the order they may run
+        pending = []                     # [needs, provides, element], in the order they may run
         if extras:
-            pending += [[self.binding_reads(b), {self.term(b.var)},
-                         f"{indent}BIND({self.binding_sparql(b)} AS {self.term(b.var)})"] for b in r.bindings]
-            pending += [[self.filter_reads(f), set(), f"{indent}FILTER{self.filter_sparql(f)}"] for f in r.filters]
-            pending += [[set(self.templates[v][1].values()), {self.var_text[v]}, f"{indent}{self.mint(v)}"]
-                        for v in r.minted]
-        pending += [[self.part_vars(n) & rule_bound, set(),
-                     self.not_exists(n, indent, bound=rule_bound, enums=r.enum_nac_only, local=True)] for n in nacs]
+            pending += [[self.binding_reads(b), {self.term(b.var)}, Assign(self.term(b.var), self.binding_sparql(b))]
+                        for b in r.bindings]
+            pending += [[self.filter_reads(f), set(), Test(self.filter_sparql(f))] for f in r.filters]
+            pending += [[set(self.templates[v][1].values()), {self.var_text[v]},
+                         Assign(self.var_text[v], self.mint_expr(v))] for v in r.minted]
+        pending += [[self.part_vars(n) & rule_bound, set(), Not(n, rule_bound, frozenset(r.enum_nac_only))]
+                    for n in nacs]
         # what L binds has its datatype tested where L binds it, even inside an aggregation's
         # subquery, where a folded variable is out of scope afterwards
         matched = set().union(*(self.part_vars(p) for p in r.match))
-        checks = [[{v}, set(), f"{indent}FILTER({self.datatype_test(v)})"]
-                  for v in sorted(matched & set(self.datatypes))]
+        checks = ins + [[{v}, set(), Test(f"({self.datatype_test(v)})")] for v in sorted(matched & set(self.datatypes))]
         # a minted variable L reads is checked against its template, as soon as L has bound it
         # and its slots (what the slots read is L's, so this too is placed inside a subquery)
-        checks += [[{self.var_text[v], *self.templates[v][1].values()}, set(), f"{indent}{self.verify(v)}"]
-                   for v in r.verified]
+        checks += [[{self.var_text[v], *self.templates[v][1].values()}, set(),
+                    Test(f"({self.var_text[v]} = {self.mint_expr(v)})")] for v in r.verified]
         pending[:0] = checks             # first: they prune
-
-        def flush():
-            moved = True
-            while moved:
-                moved = False
-                for p_ in list(pending):
-                    if p_[0] <= bound:
-                        pending.remove(p_)
-                        lines.append(p_[2])
-                        bound.update(p_[1])
-                        moved = True
-                        break                # keep the order: bindings feed what follows
 
         triples = [(k, part, t) for k, part in enumerate(r.match) for t in part.triples]
         shared = self._shared_values([t for _, _, t in triples])
-        flush()
+        self.flush(pending, bound, out)
         block, block_part = [], None
         while triples:
             k, part, t = max(triples, key=lambda e: (self._selectivity(e[2], bound, shared),
@@ -245,42 +306,41 @@ class Emitter:
             triples.remove((k, part, t))
             if part is not block_part:
                 if block:
-                    lines.append(self._wrap(block_part.scope, [self.triple_text(x) for x in block], indent))
+                    out.append(Block(block_part.scope, block))
                 block, block_part = [], part
             block.append(t)
             bound |= {self.term(x) for x in rdfio.atoms(t) if self.is_var(x)}
             if self.is_var(part.scope):          # GRAPH ?g binds ?g too
                 bound.add(self.term(part.scope))
             if any(p_[0] <= bound for p_ in pending):
-                lines.append(self._wrap(block_part.scope, [self.triple_text(x) for x in block], indent))
+                out.append(Block(block_part.scope, block))
                 block, block_part = [], None
-                flush()
+                self.flush(pending, bound, out)
         if block:
-            lines.append(self._wrap(block_part.scope, [self.triple_text(x) for x in block], indent))
-        lines += [p_[2] for p_ in pending]   # anything still waiting (an aggregate's output)
-        return lines
+            out.append(Block(block_part.scope, block))
+        out += [p_[2] for p_ in pending]   # anything still waiting (an aggregate's output)
+        return out
+
+    @staticmethod
+    def flush(pending: list, bound: set, out: list):
+        """Move every pending [needs, provides, element] whose needs are bound to out, the first
+        ready one first, again and again: what one provides may make the next ready."""
+        moved = True
+        while moved:
+            moved = False
+            for p_ in list(pending):
+                if p_[0] <= bound:
+                    pending.remove(p_)
+                    out.append(p_[2])
+                    bound.update(p_[1])
+                    moved = True
+                    break                # keep the order: bindings feed what follows
 
     def _where(self, r, item: dict, assume: set, fanout: dict | None) -> list:
         """The WHERE body's lines, indented four spaces."""
         if not r.aggregations:
             return self._plan(r, item, "    ", r.negatives, assume=assume, fanout=fanout)
-        inner_vars = set(self.item_vars) | set(r.pattern_ids)
-        for part in r.match:
-            inner_vars |= self.part_vars(part)
-        inner_nacs = [n for n in r.negatives if self.part_vars(n) <= inner_vars]
-        outer_nacs = [n for n in r.negatives if n not in inner_nacs]
-        used = set().union(*(self.part_vars(p) for p in r.construct_patterns))
-        for b in r.bindings:
-            used |= self.binding_reads(b)
-        for f in r.filters:
-            used |= self.filter_reads(f)
-        for v in r.minted:
-            used |= set(self.templates[v][1].values())
-        for n in outer_nacs:
-            used |= self.part_vars(n)
-        folded = {self.term(o) for _, o, _ in r.aggregations}
-        produced = {self.term(v) for _, _, v in r.aggregations} | {self.var_text[v] for v in r.minted}
-        group = sorted((used - produced - folded) & inner_vars)
+        group, inner_nacs, outer_nacs = self.grouping(r)
         aggs = " ".join(f"({AGGREGATES[f]}({self.term(o)}) AS {self.term(v)})" for f, o, v in r.aggregations)
         # count matches, not stored copies of them: the distinct bindings of the match
         matched = set(r.pattern_ids)
@@ -302,6 +362,28 @@ class Emitter:
         lines += [self.not_exists(n, "    ", bound=self._bound(r), enums=r.enum_nac_only, local=True)
                   for n in outer_nacs]
         return lines
+
+    def grouping(self, r) -> tuple:
+        """An aggregation's (group keys, inner negative conditions, outer negative conditions): a
+        negative condition reading only what the match binds is tried inside the aggregation, any
+        other after it; the keys are what the rest of the rule reads of the match (EMIT-1.17)."""
+        inner_vars = set(self.item_vars) | set(r.pattern_ids)
+        for part in r.match:
+            inner_vars |= self.part_vars(part)
+        inner_nacs = [n for n in r.negatives if self.part_vars(n) <= inner_vars]
+        outer_nacs = [n for n in r.negatives if n not in inner_nacs]
+        used = set().union(*(self.part_vars(p) for p in r.construct_patterns))
+        for b in r.bindings:
+            used |= self.binding_reads(b)
+        for f in r.filters:
+            used |= self.filter_reads(f)
+        for v in r.minted:
+            used |= set(self.templates[v][1].values())
+        for n in outer_nacs:
+            used |= self.part_vars(n)
+        folded = {self.term(o) for _, o, _ in r.aggregations}
+        produced = {self.term(v) for _, _, v in r.aggregations} | {self.var_text[v] for v in r.minted}
+        return sorted((used - produced - folded) & inner_vars), inner_nacs, outer_nacs
 
     def _assume(self, item, assume):
         if assume is not None:
@@ -335,9 +417,18 @@ class Emitter:
             out.setdefault(part.scope, []).extend(part.triples)
         return list(out.items())
 
+    def _sparql_only(self, method: str):
+        """Under srl, a method that writes SPARQL is refused (TGT-1.10, RB-6.123)."""
+        if self.target == "srl":
+            raise RuleError(f"{method}() writes SPARQL, and this rule base's target is srl")
+
     def compile(self, r, item: dict | None = None, prologue: bool = True,
                 assume: set | None = None, fanout: dict | None = None) -> str:
-        """The rule as one SPARQL update (see the module's docstring)."""
+        """The rule as one SPARQL update (see the module's docstring); under srl, as one SPARQL-RL
+        rule (SRL-1.13)."""
+        if self.target == "srl":
+            from . import srl
+            return srl.compile(self, r, item, prologue, assume, fanout)
         item = self.normalize_item(item) if item else {}
         lines = self._where(r, item, self._assume(item, assume), fanout)
         strategy = "once" if r.strategy == SRUL.Once else f"to a fixpoint, at most {r.max_iterations} times"
@@ -358,6 +449,7 @@ class Emitter:
                fanout: dict | None = None) -> tuple:
         """The rule's WHERE as a SELECT DISTINCT of what its templates need, for a runner that
         applies the solutions itself. Returns (query, projected variable names)."""
+        self._sparql_only("select")
         item = self.normalize_item(item) if item else {}
         assume = self._assume(item, assume)
         lines = self._where(r, item, assume, fanout)
@@ -381,6 +473,7 @@ class Emitter:
     def construct(self, r, item: dict | None = None) -> str:
         """What the rule adds, as a CONSTRUCT query: R, or R minus I for a rewrite. For reading
         a rule's effect off a graph, e.g. to split a result into what each rule produced."""
+        self._sparql_only("construct")
         item = self.normalize_item(item) if item else {}
         lines = self._where(r, item, self._assume(item, None), None)
         groups = self.rewrite_templates(r)[1] if r.rewrite else self.construct_groups(r)
@@ -473,6 +566,7 @@ class Emitter:
     def archive_text(self, a, now=None) -> str:
         """An archiving rule as SPARQL Update: ADD the graph to its dated copy, and say what the
         copy is. Without the run's time, the target is shown as its template."""
+        self._sparql_only("archive_text")
         from .rulebase import archive_stamp
         from datetime import timezone
         head = f"# {a.label}\n# <{a.iri}>  (archive)\n"
@@ -490,6 +584,7 @@ class Emitter:
         """Every member as one SPARQL Update request, in order. A ToFixpoint rule is repeated
         `unroll` times: a static script cannot say 'until nothing changes'. An archiving rule
         needs the run's time, `now`, to name its copy."""
+        self._sparql_only("script")
         from .rulebase import Archive
         ops, cleared = [], set()
         for i, r in enumerate(self.steps, 1):
@@ -514,6 +609,7 @@ class Emitter:
         then the operations joined by ';'. A piece that is only comments (an archiving rule
         shown without the run's time) goes with the operation after it, since a request cannot
         hold an empty operation between two ';'."""
+        self._sparql_only("request")
         joined, comments = [], ""
         for op in ops:
             if all(not line.strip() or line.lstrip().startswith("#") for line in op.splitlines()):
@@ -543,7 +639,10 @@ class Emitter:
         either the dependencies that order respects or the items it runs once per. The updates
         form one request, with one set of PREFIX declarations. Unlike script(), it does not
         clear Construct output, repeat ToFixpoint rules, or archive: the header and each
-        rule's comments say what a runner does there."""
+        rule's comments say what a runner does there. Under srl: one SPARQL-RL document (SRL-1.3)."""
+        if self.target == "srl":
+            from . import srl
+            return srl.listing(self)
         out = []
         if self.rule_set is None:
             out.append("# Execution order, derived from what each rule reads and writes:")

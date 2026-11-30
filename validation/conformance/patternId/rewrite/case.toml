@@ -1,2 +1,5 @@
 description = """Under a rewrite the identifier triple is not in L, so nothing deletes it: the applicants become people approved by the pattern's identifier."""
 features = ["rewrite", "inGraph", "patternId"]
+
+[srl]
+refuses = "a Rewrite deletes what it matched"

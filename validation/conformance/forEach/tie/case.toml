@@ -1,3 +1,6 @@
 description = """Two items that tie on srul:orderBy leave the order, and so the result, to chance: refused."""
 features = ["forEach"]
 expect_error = "tie"
+
+[srl]
+refuses = "a srul:forEach set runs its members once per item"

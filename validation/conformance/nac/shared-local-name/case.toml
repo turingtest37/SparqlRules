@@ -1,0 +1,5 @@
+description = """Two negative conditions each bind ?c, which the rest of the rule does not: each is its own condition (SRL-1.8 renames them apart)."""
+features = ["assert", "nac"]
+
+[srl]
+expected = "expected.srl"

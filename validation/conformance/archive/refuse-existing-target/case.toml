@@ -2,3 +2,6 @@ description = """An archive is a new graph: one that already holds triples (from
 features = ["archive", "refuse"]
 expect_error = "already holds triples"
 run_time = "2026-10-24T22:15:30Z"
+
+[srl]
+refuses = "an archiving rule copies a graph"

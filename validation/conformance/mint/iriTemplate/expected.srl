@@ -1,0 +1,24 @@
+# Written by hand from SRL-1 (specs/compiler/srl-generation.md), not copied from the compiler.
+# SPARQL 1.2 RL (W3C Working Draft 12 November 2026), compiled from rules.
+# The result is the inference graph: the new triples only. Evaluate it on the
+# default graph of the data with the reference data added, and add it to that graph.
+# Order the rules run in under sparqlrules, which SPARQL-RL's strata agree with:
+#   1. A label node per item
+VERSION "1.2"
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# A label node per item
+# <https://example.org/conformance/rules/Tag>  (assert, once)
+RULE <https://example.org/conformance/rules/Tag> {
+  ?label a <https://example.org/conformance/Label> .
+  ?label <https://example.org/conformance/of> ?item .
+}
+WHERE {
+  ?item a <https://example.org/conformance/Item> .
+  ?item <https://example.org/conformance/code> ?code .
+  FILTER(DATATYPE(?code) IN (xsd:ENTITY, xsd:ID, xsd:IDREF, xsd:NCName, xsd:NMTOKEN, xsd:Name, xsd:language, xsd:normalizedString, xsd:string, xsd:token))
+  SET ( ?label := IRI(CONCAT("https://example.org/conformance/data/_Label_", ENCODE_FOR_URI(STR(?code)))) )
+}

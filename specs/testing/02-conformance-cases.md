@@ -86,9 +86,12 @@ it; the `sparqlrules` compiler runs it on every backend.
     containing the substring, normally one reason's text;
   - `compiles = true`: it compiles, and no expected text is kept (a smoke check, reported as such).
 
-  A case with `expect_error` needs no `[srl]` table: under every target it must be refused with that
-  error, which RB-1 to RB-6 raise before the SPARQL-RL checks (TGT-1.11). The cases are given their
-  tables when the `srl` target is implemented.
+  A case with `expect_error` whose error RB-1 to RB-6 raise needs no `[srl]` table: under every target
+  it must be refused with that error, which comes before the SPARQL-RL checks (TGT-1.11). A case whose
+  `expect_error` is raised only when the rules run (by the runner, a backend or the history) has an
+  `[srl]` table too, since the `srl` target runs nothing; under `srl` the table replaces `expect_error`,
+  as `[sparql11]` does under `sparql11` (CONF-2.15). Found when the tables were written (2026-11-30,
+  Q-18): eight such cases, among them `ToFixpoint/limit` and `requiresDatatype/computed-refused`.
 - **CONF-2.15** `[since vNEXT]` **`[sparql11]`** (Q-7, TT-1). A case whose rules SPARQL 1.1 cannot
   express (a triple term, TT-1.2) has a table `[sparql11]` with `expect_error`. Run under `sparql11`, the
   case expects that refusal, as if `expect_error` were the case's own; under every other target it is

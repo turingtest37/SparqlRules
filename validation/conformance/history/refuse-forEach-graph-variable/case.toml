@@ -5,3 +5,6 @@ run_time = "2026-11-05T12:00:00Z"
 
 [history]
 base = "urn:h:"
+
+[srl]
+refuses = "a srul:forEach set runs its members once per item"

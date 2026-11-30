@@ -66,7 +66,8 @@ Listed in the specs' "Suspected bugs" sections; in short:
 - **Rule base** (RB-): `KeyError` for a template on an undeclared subject; naive vs zoned `dateTime` in
   `orderBy` raises `TypeError`; variable IRIs without `/` or `#` are refused; literal `oneOf` members in
   subject position dropped; an archive forces a rule set needlessly; the forEach pattern skips per-pattern
-  checks; misleading messages; `bare()` doesn't escape newlines.
+  checks; misleading messages; `bare()` doesn't escape newlines; **F-34**: which bad rule-set membership a
+  refusal names changes between processes (RB-4.B8, found 2026-11-30, not fixed).
 - **Generation** (EMIT-): `"5"^^xsd:decimal` written as `5` (result typed `xsd:integer`); unused `construct()`
   writes GRAPH in a CONSTRUCT template; `script()` ignores a ToFixpoint rule set; `ADD SILENT` merges into an
   existing archive copy.

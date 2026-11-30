@@ -115,6 +115,8 @@ def _run_case(d: Path, backend: str, dialect: str, supported, target: str = "spa
     if target == "sparql12" and backend == "rdflib":    # CONF-3.17, TGT-1.9
         return "SKIP", "the rdflib backend reads SPARQL 1.1 only", None, None, None
     known = case.get("known_failures", {}).get(backend)
+    if target == "srl":                                 # CONF-3.18: compiled and compared as text
+        return _srl_case(d, case, known)
     if target == "sparql11" and "sparql11" in case:     # CONF-2.15: SPARQL 1.1 cannot express it
         case = {**case, "expect_error": case["sparql11"]["expect_error"]}
     # run_time: the run's time, which names an archive's copy, so expected.trig can name it
@@ -158,6 +160,55 @@ def _run_case(d: Path, backend: str, dialect: str, supported, target: str = "spa
     else:
         result = ("PASS", "") if ok else ("FAIL", detail)
     return result + (reference, n_missing, n_extra)
+
+
+def normalized(text: str) -> list:
+    """SPARQL-RL text as CONF-3.18 compares it: comment lines dropped, whitespace runs made one
+    space, split into tokens."""
+    return " ".join(line for line in text.splitlines() if not line.lstrip().startswith("#")).split()
+
+
+def _srl_case(d: Path, case: dict, known) -> tuple:
+    """One case under the srl target (CONF-3.18): no store; the listing, or the refusal."""
+    try:
+        text, err = RuleBase([d / "rules.trig"], target="srl").listing(), None
+    except RuleError as e:
+        text, err = None, str(e)
+    if "expect_error" in case and "srl" not in case:     # an [srl] table wins: the error is a run's (CONF-2.14)
+        reference = "expect_error"
+        ok = err is not None and case["expect_error"] in err
+        detail = "" if ok else (f"compiled, expected a refusal mentioning {case['expect_error']!r}" if err is None
+                                else f"refused for another reason: {err}")
+    else:
+        want = case.get("srl")
+        keys = sorted(set(want or {}) & {"expected", "refuses", "compiles"})
+        if want is None or len(keys) != 1 or set(want) - set(keys):
+            return ("FAIL", "no [srl] expectation in case.toml" if want is None else
+                    f"[srl] must hold exactly one of expected, refuses, compiles, not {sorted(want)}", None, None, None)
+        if "refuses" in want:
+            reference = "srl refuses"
+            ok = err is not None and "cannot be compiled to SPARQL-RL:" in err and want["refuses"] in err
+            detail = "" if ok else ("compiled, expected a refusal mentioning " + repr(want["refuses"]) if err is None
+                                    else f"refused for another reason: {err}")
+        elif err is not None:
+            reference, ok, detail = ("expected.srl" if "expected" in want else "compiles"), False, f"refused: {err}"
+        elif "expected" in want:
+            reference = "expected.srl"
+            have, wanted = normalized(text), normalized((d / want["expected"]).read_text())
+            ok = have == wanted
+            detail = ""
+            if not ok:
+                i = next((k for k, (a, b) in enumerate(zip(wanted, have)) if a != b), min(len(wanted), len(have)))
+                detail = (f"token {i + 1}: expected {wanted[i] if i < len(wanted) else '(end)'!r}, "
+                          f"got {have[i] if i < len(have) else '(end)'!r}")
+        else:
+            reference, ok, detail = "compiles", want["compiles"] is True, "" if want["compiles"] is True else \
+                "[srl] compiles must be true"
+    if known:
+        result = ("XPASS", f"passes, though listed as a known failure ({known})") if ok else ("XFAIL", known)
+    else:
+        result = ("PASS", "") if ok else ("FAIL", detail)
+    return result + (reference, None, None)
 
 
 def write_report(rows: list, directory) -> Path:
@@ -213,6 +264,8 @@ def check_shapes(suite: Path, cases: list) -> list:
 
 def main(suite_arg: str | None, backends: list, dialect: str = "generic", target: str = "sparql11") -> int:
     check_target(target, dialect)       # CLI-1.26: an unknown target is refused before any case runs
+    if target == "srl":                 # CONF-3.18: no store; every case once, as the backend "srl"
+        backends = ["srl"]
     suite = find_suite(suite_arg)
     cases = sorted(p.parent for p in suite.rglob("case.toml"))
     print(f"{len(cases)} cases in {suite}\n")

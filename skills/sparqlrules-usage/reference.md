@@ -23,10 +23,10 @@ above. `check`, `golden`, `compile`, `pin` and `vocab` act on an app; `conforman
 |---|---|---|
 | `check` | `--only STAGE,...` (`imports, terms, shacl, interface, compile, golden, negatives, extra`), `--write` | every check `sparqlrules.toml` asks for; `--write` regenerates out-of-date generated files. Prints `PASS`/`FAIL` lines and ends with `N checks: ALL PASS` or failures; exit 1 on failure. An `owl:imports` that does not resolve is a `FAIL` in `imports` (with `the vocabularies have <IRI>` when one is close), and `terms`/`shacl` fail as `not checked` until it does; a rule file that is not TriG fails its ruleset only |
 | `golden` | `--write` | only the generated-files check; `--write` regenerates them |
-| `compile` | `[RULESET] [--target T] [--item VAR=VALUE ...] [--script] [--unroll N] [--now TIME]`; `--target` overrides the ruleset's `target` (unreleased: `sparql11` or `sparql12`; `srl` is refused as not implemented yet) | the compiled SPARQL: every rule's update; `--script` one SPARQL Update request with every rule in order, `--unroll N` repetitions of a `ToFixpoint` rule, `--now 2026-10-24T22:15:30Z` names an archive copy; `--item` binds a `srul:forEach` item (an IRI), repeatable |
+| `compile` | `[RULESET] [--target T] [--item VAR=VALUE ...] [--script] [--unroll N] [--now TIME]`; `--target` overrides the ruleset's `target` (unreleased: `sparql11`, `sparql12` or `srl`; under `srl` it prints the SPARQL-RL document, and refuses `--script` and `--item`) | the compiled SPARQL: every rule's update; `--script` one SPARQL Update request with every rule in order, `--unroll N` repetitions of a `ToFixpoint` rule, `--now 2026-10-24T22:15:30Z` names an archive copy; `--item` binds a `srul:forEach` item (an IRI), repeatable |
 | `pin` | | writes `sparqlrules.lock`: each repo's commit, whether it was dirty, a hash of every file read |
 | `vocab` | | prints where the vocabularies and gist core were found |
-| `conformance` | `[DIR] [--backend B ...] [--dialect D] [--target T]`: `--backend` is repeatable (`oxigraph`, `rdflib`, `fuseki`); `--dialect` is one of `generic` (default), `allegrograph`, `jena`; `--target` is `sparql11` (default) or `sparql12` (unreleased; rdflib is SKIP under it); `srl` is refused as not implemented yet | runs the suite (default `validation/conformance` of the SparqlRules checkout) on each runnable backend; prints `PASS/FAIL/XFAIL/XPASS/SKIP` per case, then a shapes check; exit 1 on any FAIL or XPASS. `fuseki` uses `$SPARQLRULES_FUSEKI_TEST`, which each case empties |
+| `conformance` | `[DIR] [--backend B ...] [--dialect D] [--target T]`: `--backend` is repeatable (`oxigraph`, `rdflib`, `fuseki`); `--dialect` is one of `generic` (default), `allegrograph`, `jena`; `--target` is `sparql11` (default), `sparql12` (unreleased; rdflib is SKIP under it) or `srl` (unreleased: each case compiled once and compared as text with its `[srl]` table, reported as backend `srl`; `--backend` is refused) | runs the suite (default `validation/conformance` of the SparqlRules checkout) on each runnable backend; prints `PASS/FAIL/XFAIL/XPASS/SKIP` per case, then a shapes check; exit 1 on any FAIL or XPASS. `fuseki` uses `$SPARQLRULES_FUSEKI_TEST`, which each case empties |
 
 ## Python API
 
@@ -121,13 +121,40 @@ listing = "examples/billing/golden/billing-compiled.rq"
 # target = "sparql12"   # unreleased (TGT-1): the language compiled to. sparql11 (default) is today's text;
 #                       # sparql12 is the same text after VERSION "1.2-basic" ("1.2" when a pattern holds
 #                       # an RDF 1.2 triple term, which only sparql12 accepts, TT-1), and runs on oxigraph
-#                       # and fuseki, not rdflib; srl is refused as "not implemented yet" for now
+#                       # and fuseki, not rdflib; srl is one SPARQL 1.2 RL document (compile-only, see below)
 
 [[ruleset.negative]]
 label = "a filter with a prefixed name"
 replace = ['srul:filterText "isLiteral(?o)"', 'srul:filterText "?o != rdf:nil"']
 expect = "prefixed name"
 ```
+
+## SPARQL-RL (`target = "srl"`, unreleased, SRL-1)
+
+`listing()` (and `sparqlrules compile --target srl`) writes the rule base as one SPARQL 1.2 RL rule set
+(W3C Working Draft 12 November 2026): `RULE <iri> { R } WHERE { body }` per rule, in run order. It is
+compile-only: `Runner` refuses an `srl` rule base, and `select`, `construct`, `script`, `request`,
+`item_query` and `archive_text` raise `<method>() writes SPARQL, and this rule base's target is srl`.
+The result of a SPARQL-RL engine is the inference graph: add it to the data's default graph.
+
+It compiles only a rule base whose steps all add to the default graph, and refuses the whole of any
+other with one `RuleError`, `<set>: cannot be compiled to SPARQL-RL:` and a line per reason:
+
+| Reason (start of the line after `<label>: `) | Fix |
+|---|---|
+| `a Rewrite deletes what it matched` / `a Construct rule writes a graph of its own` | assert mode only |
+| `pattern <P> is in a named graph (...)` | no `srul:inGraph` |
+| `an archiving rule copies a graph` / `a srul:forEach set runs its members once per item` | none in SPARQL-RL |
+| `?v takes its values from spat:oneOf alone` | bind `?v` in L; a oneOf that constrains is a `FILTER IN` |
+| `srul:bindText '...' is SPARQL text` / `srul:filterText ...` | write a `srul:bindExpression` / `srul:filterExpression` tree |
+| `aggregates over a match with a negative condition` | move the condition out of the aggregation |
+| `<A> reads what <B> writes but runs before it` | SPARQL-RL's dependencies disagree with the run order (e.g. `?x a ?c` read, `?x a ex:C` written, F-1): reorder in a `srul:RuleSet` |
+| `reads its own output in a negative condition` / `in its aggregation` / `and is run-once ...` | no SPARQL-RL stratification exists: split the rule |
+| `reads its own output but is applied once` | make it `srul:ToFixpoint` |
+
+A pattern's identifier becomes `SET ( ?x := "id" )` and a negative condition's own variables are renamed
+`?__n<k>_<name>`; the header comments say what SPARQL-RL does not check (a computed value's datatype,
+`srul:maxIterations`).
 
 ## Pitfalls
 

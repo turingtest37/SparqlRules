@@ -58,6 +58,8 @@ def main(argv=None):
         if args.command == "conformance":
             from . import conformance
             from .backends import runnable
+            if args.target == "srl" and args.backend:        # CLI-1.26
+                raise RuleError("--backend has no meaning for the srl target, which is not run")
             return conformance.main(args.dir, args.backend or runnable(), args.dialect, args.target)
         m = load(args.manifest)
         if args.command == "check":
