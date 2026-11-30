@@ -39,14 +39,18 @@ use the same properties in different graphs do not depend on each other.
     each other variable a fresh `?x0`, `?x1`, … (numbered per triple), and constants are
     written in N3.
   - The union of all answers is the result. If it is empty, the result is `{ANY}`.
-- **RB-5.5** [since v0.1.0] `_feeds(a, b)` (static) is True when either:
+- **RB-5.5** [since v0.1.0] [changed vNEXT: a class key meets `rdf:type`, F-1, D3 of Q-27] `_feeds(a, b)` (static) is True when either:
   - (i) a graph that `a` clears (a Construct output) meets (RB-2.25) a graph in
     `b.graph_reads`, whatever is read there; or
   - (ii) some write `(gw, kw)` of `a` and some read `(gr, kr)` of `b` have
-    `graphs_meet(gw, gr)` and the same key, where keys match when they are equal or either
-    is `ANY`.
+    `graphs_meet(gw, gr)` and matching keys. Keys match when they are equal, when either is
+    `ANY`, or when one is `rdf:type` (a class read or written through a variable, RB-5.2) and the
+    other is `(rdf:type, C)` for any class `C`: `?t a ?c` reads every class, and `?t a ?c` in R
+    can write any class. Two different constant classes still do not match.
 
-  Key matching is plain equality. `rdf:type` does not equal `(rdf:type, C)`.
+  Before vNEXT key matching was plain equality, so `rdf:type` did not meet `(rdf:type, C)` and the
+  dependency was missed (RB-5.B1). With the edge, the derived order changes (RB-5.7), and a declared
+  order that runs the reader first is refused like any other (RB-5.8, the developer's D3, Q-27).
 - **RB-5.6** [since v0.1.0] `dependency_edges()` is every ordered pair `(a, b)` of distinct
   rules in `self.rules` with `_feeds(a, b)`. It iterates `a` in rule order, then `b`. A rule
   that feeds itself makes no edge. Archiving rules take no part.
@@ -136,7 +140,7 @@ All are `RuleError`. Exact texts: RB-6.91 (declared order) and RB-6.95 (cycle).
   (deleted) and `ex:former` (added). The fix would be `rewrite_templates(r)[1]` (R∖I) in place of
   R. Ranked F-31.
 
-- **RB-5.B1** (high) A class read through a variable never meets a class written as a
+- **RB-5.B1** (high; **fixed in vNEXT**, RB-5.5, F-1) A class read through a variable never meets a class written as a
   constant, and vice versa, so the dependency is missed (rulebase.py:1013–1016,
   1064–1066). Writing `?t a ex:Flagged` gives the key `(rdf:type, ex:Flagged)`. Reading
   `?t a ?c` gives the key `rdf:type`. `same_key` compares them by equality and finds no
