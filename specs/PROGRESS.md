@@ -20,8 +20,8 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 - **Done (spec `e513509`, then the next commit):** both pages, the README sections, the scope notes, BE-1.19
   pinned by `tests/test_numeric_model.py` (32 cells measured; Fuseki's unmeasured ones skipped), the cases
   `bindExpression/decimal-exact` and `divide-by-zero` (147 PASS on oxigraph and `srl`, rdflib 146 PASS
-  1 XFAIL), `tests/test_documentation.py`, the add-rule and engines skills. pytest 1191 passed, 9 skipped,
-  1 xfailed; verify.py passes. SparqlPatterns' README pointer: `0dab1ae`.
+  1 XFAIL), `tests/test_documentation.py`, the add-rule and engines skills. pytest 1191 passed (1195 after the
+  review's fixes), 9 skipped, 1 xfailed; verify.py passes. SparqlPatterns' README pointer: `0dab1ae`.
 - **Review 1 (R-10): CHANGES REQUESTED**, two blocking, both wrong claims: (1) F-37, SPARQL-RL's `SET` drops
   a solution whose computation fails where `sparqlrules` writes R in part, so `bindExpression/divide-by-zero`
   compiles under `srl` but means something else; (2) inside the line every term-making rule is run-once
@@ -30,6 +30,9 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
   F&O 3.1 §4.2 and XSD Part 2 now offline: a store may limit precision), two more pinned cells, §18.5, the
   guard written as a tree, the README's rerun sentence, the changelog. Open for the developer (R-19): how
   to resolve F-37; `divide`'s definition deferring to the store; a `check` line (B-7).
+- **Re-review: APPROVE** (`551c718`); its three nits fixed in the next commit (the sign of `ROUND(-0.5e0)`
+  now pinned, the precision wording, these counts). Ready to merge on the developer's word, in both
+  repositories, after the developer reads the wording (R-19).
 
 ## Earlier: B-6, the High findings (fix/high-findings), Q-26, Q-27
 

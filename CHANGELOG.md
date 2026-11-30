@@ -137,7 +137,7 @@ before this file was started (2026-10-28) are not listed; the published history 
 - The closed world and the numeric model (B-11): a scope note on `srul:hasNegativeCondition` says it is
   negation as failure, and the README how to run rules beside OWL reasoning; a scope note on
   `srul:Function` and `documentation/numeric-model.md` say what each store computes at the edges (BE-1.19,
-  measured, pinned by `tests/test_numeric_model.py`), including that a failed computation writes R without
+  measured, pinned by `tests/test_numeric_model.py`, a double zero's sign included), including that a failed computation writes R without
   the triples holding its value. Two conformance cases, `bindExpression/decimal-exact` and
   `divide-by-zero`, pin what every store agrees on. Found: F-36, rdflib's numeric datatypes at the
   edges, and F-37: under the `srl` target a failed computation drops the match, which SRL-1.2 now lists

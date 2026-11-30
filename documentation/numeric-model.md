@@ -18,7 +18,7 @@ upgrade changes it. For Fuseki 5.6.0 only some cells have been measured.
 | `4 / 2`, `0.1 + 0.2` | `2`, `0.3`, decimals | the same | not measured | exact decimals |
 | `1 / 0` (integers or decimals) | error | error | not measured | error |
 | `1e0 / 0` (a double) | `INF` | error | not measured | `INF` |
-| an integer past 64 bits, a decimal with more than 18 fraction digits | error | exact | not measured | a store may limit precision and give an error past it; it must keep at least 18 decimal digits |
+| an integer past 64 bits, a decimal with more than 18 fraction digits | error | exact | not measured | a store may keep fewer digits (at least 18), rounding or truncating past them, and may give an error past the range it supports |
 | `10000000000000000000 * 10` | error | a decimal | not measured | an error, or an integer |
 | a float times an integer | a float | a decimal | not measured | a float |
 | `ROUND` of a half | toward positive infinity: `-2.5` → `-2` | the same | the same | toward positive infinity |

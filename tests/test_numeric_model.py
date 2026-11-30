@@ -2,6 +2,8 @@
 2026-11-30. A store upgrade that changes a cell fails here; then remeasure and update BE-1.19,
 documentation/numeric-model.md and this table together."""
 
+import math
+
 import pytest
 
 from sparqlrules.backends import make_backend, runnable
@@ -50,12 +52,19 @@ def _value(backend, expression):
     rows = b.select(f"SELECT ?x ?v WHERE {{ VALUES ?x {{ 1 }} BIND({expression} AS ?v) }}", ["?x", "?v"], {})
     assert len(rows) == 1                     # an error leaves ?v unbound and keeps the row (§18.5, Extend)
     v = rows[0].get("?v")
-    return None if v is None else (v.toPython(), str(v.datatype).removeprefix(XSD))
+    return None if v is None else _pair(v)
+
+
+def _pair(literal):
+    """Value and datatype; for a float or double also the sign, since -0.0 == 0.0 in Python."""
+    value, datatype = literal.toPython(), str(literal.datatype).removeprefix(XSD)
+    sign = math.copysign(1, float(value)) if datatype in ("float", "double") else None
+    return value, sign, datatype
 
 
 def _want(cell):
     from rdflib import Literal, URIRef
-    return None if cell is None else (Literal(cell[0], datatype=URIRef(XSD + cell[1])).toPython(), cell[1])
+    return None if cell is None else _pair(Literal(cell[0], datatype=URIRef(XSD + cell[1])))
 
 
 @pytest.mark.parametrize("backend", runnable())
