@@ -25,6 +25,7 @@ own change with a changelog line. A fix that changes results is a B bump (R-6).
 
 | # | Finding | Spec | Evidence |
 |---|---|---|---|
+| F-37 | Under the `srl` target, a computation that fails means something else: SPARQL-RL's `SET` drops the solution, `sparqlrules`' `BIND` keeps it and writes R without the value's triples (RUN-2.6). So SRL-1.2's "same meaning" fails for such a rule; `bindExpression/divide-by-zero` compiles under `srl` and differs. Found by the review of B-7 and B-11, 2026-11-30; how to resolve it is the developer's. | SRL-1 suspected bug 4 | draft §5, §6.5; reviewer |
 | F-7 | A rewrite whose match is scoped by a graph variable can delete from a Construct output graph; neither the static check nor the run-time guard sees it. | RUN-3.5, RB-4.B1 | agent |
 | F-8 | `Runner.run(for_each=False)` leaves the forEach pattern out of every member query: item variables L doesn't bind stay unbound (`forEach/graphs` copies nothing) and the pattern's `oneOf`/datatype restrictions are lost. | EMIT-1.7, RUN-1.17 | agent |
 | F-9 | Items passed with `items=` run in the caller's order, unsorted, not de-duplicated, not checked against the forEach pattern (reversed `forEach/order` gives wrong balances; a repeated item runs twice). `items=[{}]` runs the members unrestricted. | RUN-1.16 | agent |

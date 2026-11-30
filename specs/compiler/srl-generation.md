@@ -43,7 +43,8 @@ has none). The text is therefore checked against expected text written by hand, 
   - **Meaning:** for any dataset D, take G, D's default graph with the rule base's reference data
     added. Evaluate the compiled rule set on base graph G, and add the inference graph to G. The result
     is the default graph a `sparqlrules` run of the same rule base leaves on D (RUN-1).
-  - Two exceptions: the run-time datatype refusal of SRL-1.15, and the iteration limit of SRL-1.16.
+  - Two exceptions: the run-time datatype refusal of SRL-1.15, and the iteration limit of SRL-1.16. A
+    third is a suspected bug, not yet decided (suspected bug 4, F-37): a computation that fails.
   - This is a claim about two languages. No engine can check it today, so it is stated in the coverage
     matrix as an area with a missing reference (SRL-1.14).
 
@@ -279,9 +280,12 @@ has none). The text is therefore checked against expected text written by hand, 
   - one row per refusal of SRL-1.11, citing its RB-6 row, so the page lists exactly RB-6.125 to RB-6.135;
     `tests/test_documentation.py` checks that, so the page and the refusals cannot drift apart;
   - inside the line, which rule bases are Datalog proper and which go beyond it: assert rules over match
-    patterns are positive Datalog; negative conditions make it stratified Datalog with negation (SRL §4.4);
-    aggregation, stratified aggregation; computed values and minting invent new terms, so evaluation
-    to a fixpoint may not end (the `srul:ToFixpoint` scope note, `srul:maxIterations`);
+    patterns, with filters, are Datalog with built-ins; negative conditions make it stratified Datalog
+    with negation (SRL §4.4); aggregation, stratified aggregation; computed values and minting make new
+    terms, as Skolem terms do. Inside the line every rule that makes a term is run-once (SRL-1.10), one
+    that feeds itself is refused (RB-6.134), so evaluation always ends (SRL-1.16). Evaluation that may not
+    end, and the `srul:maxIterations` backstop, belong outside the line;
+  - the exception of suspected bug 4 (F-37), until the developer resolves it;
   - outside the line, `srul:` is a graph-transformation language whose meaning is its own specs (RB-, EMIT-,
     RUN-).
   The README links it. `sparqlrules check` does not report the line: whether it should is the developer's
@@ -367,8 +371,18 @@ elements (4,782 texts compared).
 
 ## Suspected bugs
 
-None found in the code. Three points of the draft are recorded here so that an engine, when one is
-available, tests them first:
+4. **A failed computation (F-37, found by the review of B-7 and B-11, 2026-11-30; not fixed).** SPARQL-RL's
+   `SET` drops the solution when its expression is an error (SRL §5: "An error encountered in SET causes
+   the current solution to be filtered out, whereas BIND does not"; §6.5, "Error: drop solution μ").
+   `sparqlrules` binds with SPARQL's `BIND`, which keeps the solution with the variable unbound, and then
+   writes R without the triples holding it (RUN-2.6). SRL-1.7 maps the one to the other, so for a rule
+   whose computation fails SRL-1.2's meaning does not hold. Scenario: the conformance case
+   `bindExpression/divide-by-zero` compiles under `srl`; `sparqlrules` writes `d:n1 ex:done ex:Yes`, the
+   compiled rule set infers nothing for `d:n1`. How to resolve it is the developer's (R-19): a header line
+   like SRL-1.15's, a refusal, or a change to what `sparqlrules` does with a failed computation.
+
+The code is otherwise as specified. Three points of the draft are recorded here so that an engine, when
+one is available, tests them first:
 1. Whether a `GROUP` with keys and with no match for an incoming solution gives no solution. SRL §3.6
    says so; SRL-1.9 relies on it for keyed aggregation.
 2. Whether SPARQL-RL's `NOT`, tried where it is written, means `FILTER NOT EXISTS` once every variable the

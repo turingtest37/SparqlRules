@@ -129,7 +129,8 @@ that can change results. The individual backends are BE-2 (oxigraph, rdflib) and
 - **BE-1.19** [since vNEXT] (B-11, Q-29) **The numeric model.** What each backend computes at the edges,
   measured 2026-11-30 on pyoxigraph 0.5.12 and rdflib 7.6.0; the Fuseki 5.6.0 column holds only what was
   measured before (the README's backends table, BE-1.12) and says "not measured" elsewhere.
-  `tests/test_numeric_model.py` pins every measured cell, so an upgrade that changes one fails there.
+  `tests/test_numeric_model.py` pins every cell measured on 2026-11-30, so an upgrade that changes one fails
+  there; Fuseki's digits for `1 / 3` and `2 / 3` come from the README and are not pinned.
 
   | Expression | oxigraph | rdflib | Fuseki | SPARQL 1.1 |
   |---|---|---|---|---|
@@ -138,17 +139,19 @@ that can change results. The individual backends are BE-2 (oxigraph, rdflib) and
   | `4 / 2`, `0.1 + 0.2` | `2`, `0.3` (`xsd:decimal`) | the same | not measured | exact decimals |
   | integer or decimal `/ 0` | error | error | not measured | error |
   | `1e0 / 0` | `INF` (`xsd:double`) | error (F-36) | not measured | `INF` |
-  | an integer past 64 bits, a decimal with more than 18 fraction digits | error | exact | not measured | arbitrary precision |
-  | `10000000000000000000 * 10` | error | `xsd:decimal` (F-36) | not measured | `xsd:integer` |
+  | an integer past 64 bits, a decimal with more than 18 fraction digits | error | exact | not measured | a store may limit precision; an overflow may be an error (XPath F&O 3.1 §4.2, `err:FOAR0002`); XSD requires at least 18 decimal digits |
+  | `10000000000000000000 * 10` | error | `xsd:decimal` (F-36) | not measured | an error, or an `xsd:integer` |
   | `"1.5"^^xsd:float * 2` | `xsd:float` | `xsd:decimal` (F-36) | not measured | `xsd:float` |
   | `ROUND` of halves | toward positive infinity | the same | the same | toward positive infinity |
   | `ROUND(-0.5e0)` | `-0` | `0` | `0` | |
   | `-ROUND(x)`, `x` decimal | `xsd:decimal` | `xsd:integer` (F-5) | `xsd:decimal` | `xsd:decimal` |
   | `1 = 1.0`, `1 = 1e0`, `"01"^^xsd:integer = 1` | true | true | not measured | true |
 
-  An error leaves the value unbound (SPARQL 1.1 §18.6), on every backend: the rule still fires and writes
-  R without the triples that hold the value (RUN-2.6). So an overflow on oxigraph silently drops a triple
-  that rdflib writes. `documentation/numeric-model.md` says this for rule authors.
+  An error leaves the value unbound (SPARQL 1.1 §18.5, Extend): the rule still fires and writes R without
+  the triples that hold the value, or anything computed from it (RUN-2.6). Measured on oxigraph and rdflib;
+  Fuseki is expected to do the same (SPARQL 1.1 Update §3.1.3) but was not measured. So an overflow on
+  oxigraph silently drops a triple that rdflib writes. Under the `srl` target this differs (F-37).
+  `documentation/numeric-model.md` says this for rule authors.
 
 ## Specifications
 

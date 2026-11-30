@@ -95,14 +95,16 @@ are SHP-4.9–4.15; the core rule terms are VOC-1.
   can compile it. Each member's definition fixes its meaning independently of any target; where
   SPARQL's built-in differs (ROUND on negative halves) the definition wins.
 
-### Aggregations
-
   A scope note on `srul:Function` gives the numeric model: values follow SPARQL's numeric types (integer,
   decimal, float, double, with XPath's promotions), but how many digits a decimal keeps, how far an integer
   reaches, and some result datatypes depend on the store (BE-1.19, `documentation/numeric-model.md`); an
   error, such as a division by zero, leaves the value unbound, and the rule then writes R without the
-  triples that hold it (RUN-2.6). `_Function_divide`'s definition no longer says "exactly": integer
-  arguments give a decimal, never a truncated integer, kept to the store's precision.
+  triples that hold it (RUN-2.6; under the `srl` target the rule infers nothing, F-37). `_Function_divide`'s definition no longer says "exactly": integer
+  arguments give a decimal, never a truncated integer, kept to the store's precision. This makes the
+  definition defer to the store, where VOC-2.12 says a definition fixes its meaning: a design question
+  for the developer (R-19), not only wording.
+
+### Aggregations
 - **VOC-2.13** `[since v0.1.0]` `srul:hasAggregation` (domain `srul:Rule`, range
   `srul:Aggregation`): "A value the rule folds across all its matches -- a sum, a count, a minimum
   -- and names. Compiles to a GROUP BY subquery around the match pattern and the negative

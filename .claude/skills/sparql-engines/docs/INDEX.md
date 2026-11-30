@@ -26,6 +26,8 @@ To add a page, fetch it into this folder, check its `<title>` is not a 404 page,
 | `w3c-rdf12-concepts.html` | https://www.w3.org/TR/rdf12-concepts/ | W3C CR Draft 13 November 2026 (fetched 2026-11-13) | triple terms (object position only), reifiers, `rdf:reifies`, directional language strings (TT-1) |
 | `w3c-rdf12-trig.html` | https://www.w3.org/TR/rdf12-trig/ | W3C WD 13 November 2026 (fetched 2026-11-13) | `<<( s p o )>>`, `<< s p o ~ r >>`, `{\| … \|}` in rule files (TT-1) |
 | `w3c-sparql12-rl.html` | https://www.w3.org/TR/sparql12-rl/ | W3C WD 26 November 2026 (fetched 2026-11-30) | the `srl` target (SRL-1): §4.2 well-formedness (in-scope, in-use; §4.2.3 blank nodes, at risk; §4.2.4 well-formed rules), §4.3 dependency, §4.4 stratification, §6.5 rule evaluation (NOT, SET, GROUP), §7.6 grammar |
+| `w3c-xpath-functions-31.html` | https://www.w3.org/TR/xpath-functions/ | W3C Rec, XPath and XQuery Functions and Operators 3.1 (fetched 2026-11-30) | §4.2 arithmetic: a limited-precision store may raise `err:FOAR0002` on integer overflow, must on decimal overflow; float and double overflow per IEEE 754 (BE-1.19) |
+| `w3c-xmlschema-2.html` | https://www.w3.org/TR/xmlschema-2/ | W3C Rec, XML Schema Part 2: Datatypes Second Edition (fetched 2026-11-30) | §3.2.3 decimal: minimally conforming processors support at least 18 decimal digits and may document a maximum (BE-1.19) |
 | `w3c-sparql12-rl-20261112.html` | https://www.w3.org/TR/2026/WD-sparql12-rl-20261112/ | W3C WD 12 November 2026 (fetched 2026-11-13); formerly "SHACL 1.2 Rules" | the draft SRL-1 was first written against; kept to compare drafts (SKILL.md, "SPARQL 1.2 RL") |
 
 The SPARQL 1.2 and SPARQL-RL documents are drafts that change: re-fetch before relying on a detail, and
