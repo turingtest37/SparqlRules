@@ -1,13 +1,15 @@
 """The examples in examples/: those the compiler supports compile, the others are refused for
 the reason examples/README.md gives, and the lab-safety job does what its README says."""
 
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
-from rdflib import Namespace, RDF
+from rdflib import BNode, Namespace, RDF, URIRef
 
 from sparqlrules.backends import runnable
 from sparqlrules import RuleBase, RuleError, Runner
+from sparqlrules.rulebase import default_graph
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 LAB = EXAMPLES / "lab-safety"
@@ -152,3 +154,55 @@ def test_triple_term_examples_listing_is_sparql12():
     assert '\nVERSION "1.2"\n' in text and "?claim rdf:reifies <<( ?who ?rel ?what )>> ." in text
     assert "TRIPLE(?who, ex:worksInSector, ?sector)" in text
     ox.Store().update(text)
+
+
+#  VOC-5.23: the examples that hold data beside their rules.
+WITH_DATA = ["example_aggregation_rule.trig", "example_archiving_rule.trig", "example_binding_rule.trig",
+             "example_for_each_rule_set.trig", "example_graph_rule.trig", "example_minting_function_rule.trig"]
+NOW = datetime(2026, 11, 30, tzinfo=timezone.utc)
+
+
+def _run_on_itself(name, backend="oxigraph"):
+    path = EXAMPLES / name
+    runner = Runner(RuleBase([path]), backend)
+    runner.load(path.read_text())
+    before = _ground(runner.backend.dataset())
+    runner.run(now=NOW)
+    return before, _ground(runner.backend.dataset())
+
+
+def _ground(ds):
+    """Every quad without a blank node, the default graph as None."""
+    dflt = default_graph(ds).identifier
+    out = set()
+    for s, p, o, c in ds.quads():
+        g = getattr(c, "identifier", c)
+        if not any(isinstance(t, BNode) for t in (s, p, o)):
+            out.add((s, p, o, None if g in (None, dflt) else g))
+    return out
+
+
+@pytest.mark.parametrize("name", WITH_DATA)
+def test_an_example_derives_from_its_own_data(name):
+    """VOC-5.23 (F-6): run on its own file, an example that carries data adds something."""
+    before, after = _run_on_itself(name)
+    assert after - before
+
+
+@pytest.mark.parametrize("backend", runnable())
+def test_the_worked_examples_give_their_worked_results(backend):
+    """VOC-5.23 (F-6): the aggregation and for-each examples give the results worked out by hand in
+    their headers."""
+    EX = Namespace("http://example.org/orders/")
+    _, after = _run_on_itself("example_aggregation_rule.trig", backend)
+    got = {(s, p, o.toPython()) for s, p, o, g in after
+           if g is None and p in (EX.total, EX.lineCount, EX.meanLine)}
+    assert got == {(EX.o1, EX.total, 65), (EX.o1, EX.lineCount, 3), (EX.o1, EX.meanLine, 22),
+                   (EX.o2, EX.total, 7), (EX.o2, EX.lineCount, 1), (EX.o2, EX.meanLine, 7)}
+
+    BK = Namespace("http://example.org/booking/")
+    _, after = _run_on_itself("example_for_each_rule_set.trig", backend)
+    data = URIRef("http://example.org/booking/data")
+    status = {(s, o) for s, p, o, g in after if g == data and p == BK.status}
+    assert status == {(BK.r1, BK.Accepted), (BK.r2, BK.Accepted), (BK.r3, BK.Rejected), (BK.r4, BK.Accepted)}
+    assert {o.toPython() for s, p, o, g in after if g == data and (s, p) == (BK.gala, BK.seatsLeft)} == {0}

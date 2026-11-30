@@ -184,5 +184,9 @@ before this file was started (2026-10-28) are not listed; the published history 
 - F-29: the README and `sparqlrules check`'s ROUND note no longer say rdflib rounds halves away from zero;
   every backend rounds them toward positive infinity, as the SPARQL spec says (CLI-2.17, BE-1.12, measured
   on pyoxigraph, rdflib and Fuseki).
+- F-6: `examples/example_aggregation_rule.trig` and `example_for_each_rule_set.trig` derived nothing from
+  their own data, which sits in a named graph their patterns did not name. Their patterns now name it
+  with `srul:inGraph`; `tests/test_examples.py` runs each example that carries data on its own file, and
+  checks the two worked results on every backend (VOC-5.23).
 
-Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; a `target` setting; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only; F-29, a C: a note's text)
+Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; a `target` setting; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only; F-29, a C: a note's text; F-6, a C: examples only)

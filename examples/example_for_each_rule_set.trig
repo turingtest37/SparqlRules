@@ -19,6 +19,8 @@
 #    1. Accept: if the request fits, take the seats (a rewrite of ?left) and mark it accepted.
 #    2. Reject: if it is still pending -- Accept did not fire -- and does not fit, mark it.
 #  Both test with srul:filterExpression trees, and the new seat count is a srul:bindExpression.
+#  Every pattern reads and writes the booking data's graph (srul:inGraph), so the set rewrites it in
+#  place. Run on this file: r1, r2 and r4 accepted, r3 rejected, and the gala has 0 seats left.
 
 @prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
@@ -46,7 +48,7 @@
     srul:orderBy ( v:_arrival ) ;
     srul:strategy srul:Once .
 
-:Bookings_Items a spat:SparqlPattern .
+:Bookings_Items a spat:SparqlPattern ; srul:inGraph <http://example.org/booking/data> .
 :Bookings_Items {
     v:_Req a ex:Request ;
         ex:arrival "?arrival"^^spat:var ;
@@ -74,7 +76,7 @@
                              srul:args ( v:_left v:_seats ) ] ] ;
     srul:hasConstructPattern :Accept_R .
 
-:Accept_L a spat:SparqlPattern .
+:Accept_L a spat:SparqlPattern ; srul:inGraph <http://example.org/booking/data> .
 :Accept_L {
     v:_Req a ex:Request ; ex:forEvent v:_Event ;
         ex:seats "?seats"^^spat:var ; ex:status ex:Pending .
@@ -82,7 +84,7 @@
 }
 # Repeated from L, so preserved: the request's type, event and size. Not repeated, so
 # replaced: its status and the event's seat count.
-:Accept_R a spat:SparqlPattern .
+:Accept_R a spat:SparqlPattern ; srul:inGraph <http://example.org/booking/data> .
 :Accept_R {
     v:_Req a ex:Request ; ex:forEvent v:_Event ;
         ex:seats "?seats"^^spat:var ; ex:status ex:Accepted .
@@ -101,13 +103,13 @@
                                srul:args ( v:_left v:_seats ) ] ] ;
     srul:hasConstructPattern :Reject_R .
 
-:Reject_L a spat:SparqlPattern .
+:Reject_L a spat:SparqlPattern ; srul:inGraph <http://example.org/booking/data> .
 :Reject_L {
     v:_Req a ex:Request ; ex:forEvent v:_Event ;
         ex:seats "?seats"^^spat:var ; ex:status ex:Pending .
     v:_Event ex:seatsLeft "?left"^^spat:var .
 }
-:Reject_R a spat:SparqlPattern .
+:Reject_R a spat:SparqlPattern ; srul:inGraph <http://example.org/booking/data> .
 :Reject_R {
     v:_Req a ex:Request ; ex:forEvent v:_Event ;
         ex:seats "?seats"^^spat:var ; ex:status ex:Rejected .

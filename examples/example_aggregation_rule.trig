@@ -19,12 +19,15 @@
 #    CONSTRUCT { ?_O ex:total ?total ; ex:lineCount ?lines ; ex:meanLine ?mean . }
 #    WHERE {
 #      { SELECT ?_O (SUM(?amount) AS ?total) (COUNT(?amount) AS ?lines)
-#        WHERE { ?_O a ex:Order ; ex:hasLine ?_Line . ?_Line ex:amount ?amount . }
+#        WHERE { GRAPH <http://example.org/orders/data> {
+#                  ?_O a ex:Order ; ex:hasLine ?_Line . ?_Line ex:amount ?amount . } }
 #        GROUP BY ?_O }
 #      BIND(IF((?total / ?lines) < 0, -ROUND(-(?total / ?lines)), ROUND(?total / ?lines)) AS ?mean)
 #    }
 #
 #  An order with no lines has no group, so it gets no total -- not a total of zero.
+#  L reads the orders' graph (srul:inGraph below); R writes the default graph. Run on this file:
+#  o1 total 65, 3 lines, mean 22; o2 total 7, 1 line, mean 7; o3 nothing.
 
 @prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
@@ -68,7 +71,8 @@
               srul:args ( [ srul:function srul:_Function_divide ;
                            srul:args ( v:_total v:_lines ) ] ) ] ] .
 
-:OrderTotals_L rdf:type spat:SparqlPattern .
+:OrderTotals_L rdf:type spat:SparqlPattern ;
+    srul:inGraph <http://example.org/orders/data> .      # where the orders are (above)
 :OrderTotals_R rdf:type spat:SparqlPattern .
 
 v:_O    rdf:type spat:SparqlVariable ; spat:variableText "?_O" .
