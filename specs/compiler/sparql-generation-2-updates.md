@@ -164,6 +164,14 @@ the retrofit baseline (version 0.1.0).
     literal `now` in UTC as `%Y-%m-%dT%H:%M:%SZ` (seconds, no fraction). Unlike the runner, the text
     does not check that the target graph is new.
 
+- **EMIT-2.19** [since vNEXT] (F-2, Q-27) **Indenting never changes a literal.** Where EMIT-2.4, EMIT-2.5
+  and EMIT-2.17 indent the body lines "two more spaces", a line that begins inside a long string
+  (`"""…"""` or `'''…'''`, written by EMIT-1.1 for a constant with a line break, or inside a
+  `srul:bindText` / `srul:filterText`) is written unchanged: the string is the same in the update as
+  in the query the runner sends (`select()`). Every other line is indented as before, so a text with
+  no line inside a long string is byte-identical to the one written before this requirement. Short
+  strings (`"…"`, `'…'`) cannot hold a line break; an IRI (`<…>`) and a `#` comment cannot open a string.
+
 ### Many operations as one request
 
 - **EMIT-2.10** [since v0.1.0] **`request(ops)`** joins operations into one SPARQL Update request:
@@ -505,7 +513,7 @@ suite's `expected.trig`, reached through the text only on Fuseki.
 
 ## Suspected bugs
 
-1. **EMIT-2.4/2.5 — the generic INSERT re-indents multi-line literals.** `_insert` indents the WHERE
+1. **Fixed in vNEXT (EMIT-2.19, F-2).** **EMIT-2.4/2.5 — the generic INSERT re-indents multi-line literals.** `_insert` indents the WHERE
    body with `textwrap.indent`, which also indents the continuation lines of a `"""..."""` literal
    (EMIT-1.1). A pattern constant `"""line one⏎line two"""` becomes `"line one⏎  line two"`. Verified:
    a match on such a literal finds the row through `select()` (oxigraph: 1 change) but nothing as an
