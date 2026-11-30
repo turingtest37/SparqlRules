@@ -93,9 +93,17 @@ therefore checked against expected text written by hand, not by running it (SRL-
     order, and each other element as soon as everything it reads is bound. SPARQL-RL needs that order:
     a FILTER or SET may read only variables bound by earlier elements (SRL §4.2.3), and `NOT` is tried
     where it is written (SRL §6.5).
-  - There is one difference. A `spat:oneOf` variable that constrains (EMIT-1, `enum_constraints`) is not
-    bound at the start by `VALUES`. Its `FILTER … IN` (SRL-1.7) is placed as soon as the variable is
-    bound, like any filter.
+  - There are two differences, both because SPARQL-RL has no `VALUES`:
+    - A `spat:oneOf` variable that constrains (EMIT-1, `enum_constraints`) is not bound at the start.
+      Its `FILTER … IN` (SRL-1.7) is placed as soon as the variable is bound, like any filter. The
+      planner then does not count it as known when it picks the join order, so the triples may come in
+      another order than in the SPARQL text.
+    - A variable that takes a pattern's identifier (EMIT-1.22, `Rule.pattern_ids`) is bound at the start
+      by an assignment, `SET ( ?x := "id" )`, one per variable, sorted by name (inside the `GROUP` of an
+      aggregation, where EMIT-1.22 puts its `VALUES`). A triple pattern after it that uses the variable
+      joins with that value: the variable is in scope and not in use (SRL §4.2.3). Proposed by the agent,
+      2026-11-30, for the developer to confirm (R-19): the assignment makes the rule run-once (SRL-1.10).
+      Pattern identifiers came with VOC-1.22 (Q-10), after these requirements were written.
 - **SRL-1.7** [since vNEXT] **Elements.** Each EMIT element maps to a SPARQL-RL element. The expression
   texts are those EMIT writes: `expr.py` for trees, `mint_expr`, `datatype_test`.
 
@@ -108,6 +116,7 @@ therefore checked against expected text written by hand, not by running it (SRL-
   | `FILTER(?v = IRI(CONCAT(...)))`, a verified variable | the same FILTER |
   | `FILTER(DATATYPE(?v) IN (...))` or `FILTER(isLITERAL(?v))`, a datatype check | the same FILTER |
   | `VALUES ?v { m1 m2 }`, a `oneOf` constraint | `FILTER(?v IN (m1, m2))`, the members in the order EMIT sorts them |
+  | `VALUES ?x { "id" }`, a pattern's identifier (EMIT-1.22) | `SET ( ?x := "id" )`, at the start (SRL-1.6) |
   | `# why` + `FILTER NOT EXISTS { [VALUES] [datatype FILTERs] triples }` | `# why`, then `NOT {`, the triples, then for each `oneOf` variable only this condition reads a `FILTER(?v IN (...))`, then the datatype FILTERs, then `}` |
 
   Inside `NOT`, the FILTERs come after the triples because they read variables those triples bind (SRL
@@ -118,11 +127,18 @@ therefore checked against expected text written by hand, not by running it (SRL-
     negative conditions and `<name>` is the variable's name without `?`.
   - Why: after a `NOT`, its local variables are *in use*, and no later element may use them (SRL
     §4.2.2). Two conditions sharing a local name would otherwise make the rule ill-formed.
+  - The new name is used everywhere in that condition: its triples and the FILTERs inside its `NOT`.
   - Names starting `?__` are the compiler's already (RB-6 refuses them as declared variables), so a
     renamed variable cannot collide with one.
 - **SRL-1.9** [since vNEXT] **Aggregation.** A rule with `srul:hasAggregation` puts one group element
   first in its body, then the rule's bindings, filters, mints and outer negative conditions (SRL-1.7) in
   planned order.
+  - *Planned order* after the group: the keys and the aggregation variables are bound; the `SET` of
+    each AVG comes first, in aggregation order. Then each binding, filter, mint and outer negative
+    condition, in that order of kinds, is placed as soon as everything it reads is bound, the first ready
+    one first (EMIT-1.10's rule, with no triples left to join). The SPARQL text lists them in a fixed order
+    after its subquery, which a FILTER allows anywhere in its group. A SPARQL-RL FILTER or SET may read
+    only what earlier elements bind (SRL §4.2.3).
   - **With keys:** `GROUP BY <keys> { <inner> } [ <assignments> ]`.
     - `<keys>` are the variables EMIT-1 groups by (`_where`'s `group`), sorted, separated by spaces.
     - `<inner>` is the planned match with its datatype checks, verified variables and `oneOf`
@@ -155,8 +171,13 @@ therefore checked against expected text written by hand, not by running it (SRL-
     renamed apart, a repeated variable taking one value, constants equal as RDF terms, and triple terms
     matched component by component.
   - **Closed or open:** an edge is *closed* when the pattern is inside `NOT`, inside the `GROUP`, or R1
-    is run-once. Otherwise it is *open*. R1 is run-once when its body has a SET (a binding, a mint or
-    an AVG) or a GROUP, or its head holds a triple term with a variable (SRL §3.5, §4.1).
+    is run-once. Otherwise it is *open*. R1 is run-once when its body has a SET (a binding, a mint, a
+    pattern's identifier or an AVG) or a GROUP, or its head holds a triple term with a variable (SRL
+    §3.5, §4.1).
+  - **Which rules:** the check is made over the steps that no other reason of SRL-1.11 refuses. A
+    refused step has no SPARQL-RL rule, so it has no dependencies to check; its own reasons are listed.
+    Once they are fixed, the order check may find more. Proposed by the agent, 2026-11-30, for the
+    developer to confirm (R-19).
   - **What is accepted,** with `pos` the position in `steps`:
     - R1 ≠ R2: `pos(R2) < pos(R1)`, else RB-6.133;
     - R1 = R2 and the edge closed: refused (RB-6.134). SPARQL-RL defines no outcome for a cycle through
