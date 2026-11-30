@@ -142,7 +142,7 @@ vocabularies and pins are LOC-4.
 
 ### Portability notes
 
-- **CLI-2.17** [since v0.1.0] For each rule, every `srul:bindText` and `srul:filterText`, with
+- **CLI-2.17** [since v0.1.0] [changed vNEXT: the ROUND note no longer says rdflib rounds halves away from zero, F-29] For each rule, every `srul:bindText` and `srul:filterText`, with
   string literals and `<...>` IRIs blanked (`expr.TEXT_SKIP`), is reported as `ROUND` when it
   matches `\bROUND\s*\(` (case-insensitive) and as `division` when it contains `/`. Both are notes,
   with the texts of Specifications.
@@ -195,7 +195,7 @@ vocabularies and pins are LOC-4.
 
 | Kind | Text after the rule's text |
 |---|---|
-| `ROUND` | `uses ROUND, which rounds halves toward positive infinity per the SPARQL spec but away from zero in rdflib; srul:_Function_roundHalfAwayFromZero means the same on every store` |
+| `ROUND` | `uses ROUND, which rounds halves toward positive infinity per the SPARQL spec (ROUND(-2.5) is -2, ROUND(2.5) is 3); srul:_Function_roundHalfAwayFromZero rounds them away from zero` |
 | `division` | `divides; stores keep different numbers of decimal digits (pyoxigraph 18, truncating; Jena 24, rounding), so a result rounded afterwards can differ between them` |
 
 ### Sample output (one ruleset, abridged)

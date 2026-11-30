@@ -92,7 +92,10 @@ that can change results. The individual backends are BE-2 (oxigraph, rdflib) and
 - **BE-1.12** [since v0.1.0] Decimal arithmetic (measured). `1 / 3` is
   `0.333333333333333333` (18 fraction digits) on oxigraph and
   `0.3333333333333333333333333333` (28 significant digits) on rdflib; any rule computing and
-  comparing or minting from such a value differs. `ROUND(-2.5)` is `-2` on both.
+  comparing or minting from such a value differs. `ROUND(-2.5)` is `-2` on both. [changed vNEXT: Fuseki measured, F-29] ROUND rounds halves toward
+  positive infinity on all three backends (measured 2026-11-30, pyoxigraph 0.5.12, rdflib 7.6.0, Fuseki
+  5.6.0: -2.5, 2.5, -0.5, 0.5 give -2, 3, 0, 1); only the sign of a double zero differs (`ROUND(-0.5e0)` is
+  `-0` on oxigraph, `0` on rdflib and Fuseki).
 - **BE-1.13** [since v0.1.0] Named graphs with a graph-less rule base. `RdflibBackend` uses a
   plain `Graph` when the rule base `uses_graphs` is false; loading data that holds a named graph
   then raises `ValueError("this rule base writes named graphs; run it on a Dataset")`, while
