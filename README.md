@@ -7,8 +7,8 @@ graph when it does*. This repository holds everything needed to write and run th
    `srul:RuleSet`, the three rewrite modes, application strategies, filter and negative
    conditions, bindings, aggregations and graph scoping, plus SHACL shapes for all of them.
 2. **The `sparqlrules` compiler** (a Python package, in [`src/sparqlrules/`](src/sparqlrules/)):
-   it compiles rules to SPARQL 1.1, or to SPARQL 1.2 with RDF 1.2 triple terms (unreleased), runs
-   them on pyoxigraph, rdflib or Fuseki, and checks an application's rules.
+   it compiles rules to SPARQL 1.1, or to SPARQL 1.2 with RDF 1.2 triple terms, or to SPARQL 1.2 RL
+   (both unreleased), runs them on pyoxigraph, rdflib or Fuseki, and checks an application's rules.
 3. **Examples** (in [`examples/`](examples/)): one per feature, plus a realistic worked job.
 
 It sits on top of [SparqlPatterns](https://github.com/turingtest37/SparqlPatterns), which defines
@@ -121,6 +121,9 @@ graph they read.
   inside, so a rule can read and write claims, their sources and their provenance. Files in RDF 1.2
   syntax are read with pyoxigraph, where rdflib cannot; everything else as before. See
   [`documentation/triple-terms.md`](documentation/triple-terms.md).
+- **SPARQL-RL** (unreleased). Under `target = "srl"` a rule base that only adds to the default graph
+  compiles to one SPARQL 1.2 RL rule set, for a rules engine; one SPARQL-RL cannot express is refused
+  with every reason. Compile-only. See [`documentation/sparql-rl.md`](documentation/sparql-rl.md).
 - **Chain.** A rule may write a graph minted from a template (`srul:inGraph` naming the
   variable is enough), and a later rule may read it through the same pattern: where a match
   pattern reads a variable with a template, the variable is matched, and each match is kept

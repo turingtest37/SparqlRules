@@ -108,13 +108,19 @@ core into `~/.cache/sparqlrules` on first use unless `GIST_CORE` points to a loc
   `vocab.py` finds both vocabularies (this checkout via the package's own path, SparqlPatterns
   beside it), `validate.py` does SHACL, term and interface checks, and `check.py` drives
   `sparqlrules check`.
-- **Triple terms (RDF 1.2)** compile under `target="sparql12"` only (TT-1, `documentation/triple-terms.md`).
+- **Triple terms (RDF 1.2)** compile under `target="sparql12"` and `"srl"` (TT-1, `documentation/triple-terms.md`).
   `rdfio.parse` reads every TriG/Turtle/N-Triples/N-Quads file: rdflib's parser first, pyoxigraph only
   when rdflib fails, a triple term then being an `rdfio.TripleTerm` node. Code that walks a triple's
   terms walks `rdfio.atoms(triple)`, which goes inside triple terms.
+- **Targets** (TGT-1): `sparql11` (default), `sparql12`, `srl`. `emit.Emitter.elements` plans the WHERE
+  as typed elements (`Values`, `Block`, `Assign`, `Test`, `Not`); `sparql_lines` writes them as SPARQL,
+  `srl.py` as SPARQL 1.2 RL (SRL-1, compile-only, `documentation/sparql-rl.md`). Under `srl`,
+  `srl.check` refuses the whole rule base with every reason, including its own dependency check against
+  the run order; any change to the planner must leave every SPARQL text byte-identical.
 - **Conformance suite** (`validation/conformance/<feature>/<case>/`): `rules.trig`,
   `input.trig`, `case.toml`, and `expected.trig` worked out by hand (never copied from compiler
-  output), or `expect_error`. A `[known_failures]` entry is XFAIL; if it starts passing, the run
+  output), or `expect_error`; an `[srl]` table says what the `srl` target does with it (an
+  `expected.srl` written by hand, `refuses`, or `compiles`). A `[known_failures]` entry is XFAIL; if it starts passing, the run
   fails as XPASS until the entry is removed.
 - **Adding a vocabulary term** touches, in order: `SparqlRuleDefinitions.ttl` (with a
   `skos:scopeNote`), `SparqlRulesShapes.ttl`, a negative case in

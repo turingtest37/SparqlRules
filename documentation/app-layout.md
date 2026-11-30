@@ -76,6 +76,10 @@ most often needed:
   Fuseki; the rdflib backend reads SPARQL 1.1 only and is refused. The default is `"sparql11"`.
   Under `sparql12` the rules may hold RDF 1.2 triple terms, and the text then announces
   `VERSION "1.2"`: see [`triple-terms.md`](triple-terms.md).
+- `target = "srl"` (unreleased): the `listing` file and `sparqlrules compile` hold one SPARQL 1.2 RL rule
+  set, for a SPARQL-RL engine; nothing is run. A rule base SPARQL-RL cannot express (named graphs,
+  Rewrite, Construct, archiving, forEach, …) is refused with every reason: see
+  [`sparql-rl.md`](sparql-rl.md).
 - `declared_order_is_derived`: the rule set's order must be the one derived from the
   dependencies.
 - `[[ruleset.golden]]`: any other generated file, given as a command whose output is kept.

@@ -102,6 +102,7 @@ Each message is quoted as the compiler prints it.
 | `golden … regenerate: sparqlrules golden --write` | expected after any rule change | `$SR golden --write` |
 | `pattern <P> holds a triple term, which SPARQL 1.1 cannot express; use target sparql12 or srl` | an RDF 1.2 triple term (`<<( s p o )>>`, or `<< s p o ~ v:r >>`) under the default target | set `target = "sparql12"` for the ruleset (unreleased, `feature/sparql12-targets`), and run on oxigraph or fuseki |
 | `pattern <P> contains a blank node; declare a variable`, for `<< s p o >> ex:q …` | TriG's `<< s p o >>` with no reifier makes the reifier a blank node | name it: `<< s p o ~ v:r >>`, with `v:r` a declared variable, or write `v:r rdf:reifies <<( s p o )>>` |
+| `<set>: cannot be compiled to SPARQL-RL:` and a list of reasons | the ruleset has `target = "srl"` (unreleased) and something SPARQL-RL cannot express: named graphs, Rewrite, Construct, archiving, forEach, SPARQL text, a oneOf generator, or an order SPARQL-RL's dependencies disagree with | fix each reason: the table in `sparqlrules-usage` reference ("SPARQL-RL") and `SparqlRules/documentation/sparql-rl.md`; or use `target = "sparql12"` |
 
 ## Gotchas
 
@@ -115,7 +116,7 @@ Each message is quoted as the compiler prints it.
   the full IRI.
 - **Construct mode clears its graph each run**, before its first writer, and needs a constant
   graph. To write one graph per item (minted), use Assert.
-- **Triple terms** (RDF 1.2, `target = "sparql12"` only; guide: `SparqlRules/documentation/triple-terms.md`,
+- **Triple terms** (RDF 1.2, `target = "sparql12"` or `"srl"`; guide: `SparqlRules/documentation/triple-terms.md`,
   examples: `SparqlRules/examples/triple-terms/`): a variable inside `<<( … )>>` is one of the
   pattern's variables like any other, at any depth, so L binds it and R may use it. A triple term is a
   term, not a triple of the graph: a rule writing `?s ex:said <<( ?a ex:worksFor ?b )>>` writes `ex:said`,

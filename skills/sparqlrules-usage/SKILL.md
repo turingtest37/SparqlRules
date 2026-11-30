@@ -4,9 +4,10 @@ description: Use the sparqlrules compiler and the srul: rule vocabulary - run `s
 ---
 
 > Valid for sparqlrules after the move to `srul:`/`spat:` (unreleased, 2026-11-19), including the
-> history (RUN-4) and the unreleased `target` setting (`feature/sparql12-targets`, TGT-1; `sparql11` and
-> `sparql12` so far, `sparql12` with RDF 1.2 triple terms in patterns, TT-1; the guide is
-> `SparqlRules/documentation/triple-terms.md`, the worked examples `SparqlRules/examples/triple-terms/`). The source is
+> history (RUN-4) and the unreleased `target` setting (`feature/sparql12-targets`, TGT-1: `sparql11`,
+> `sparql12`, with RDF 1.2 triple terms in patterns, TT-1, guide `SparqlRules/documentation/triple-terms.md`,
+> examples `SparqlRules/examples/triple-terms/`; and `srl`, SPARQL 1.2 RL, compile-only, SRL-1, guide
+> `SparqlRules/documentation/sparql-rl.md`). The source is
 > `SparqlRules/skills/sparqlrules-usage/`; `~/.claude/skills/sparqlrules-usage` is a symlink to it. Update it
 > in the same commit as any interface change it describes (rule R-11). The exact behaviour is specified in
 > `SparqlRules/specs/` (index: `specs/README.md`).

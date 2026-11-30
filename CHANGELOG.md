@@ -103,7 +103,8 @@ before this file was started (2026-10-28) are not listed; the published history 
   hand, 52 refusals, 25 that compile; CONF-2.14, CONF-3.18), and `tests/test_srl.py` the rest. The WHERE
   planner now builds typed elements that the SPARQL and SPARQL-RL writers render; every SPARQL text is
   unchanged (4,782 compared). New case `nac/shared-local-name`: two negative conditions each with their own
-  `?c`.
+  `?c`. A guide, `documentation/sparql-rl.md`, linked from the README,
+  `app-layout.md`, CLAUDE.md and the usage skills.
 
 - Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
   its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct
