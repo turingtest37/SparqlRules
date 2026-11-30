@@ -12,6 +12,11 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 # Order totals per customer
 # <https://example.org/conformance/rules/Totals>  (assert, once)
+# sparqlrules refuses a computed ?largest that is not a xsd:integer; a SPARQL-RL engine does not check it
+# sparqlrules refuses a computed ?mean that is not a xsd:decimal; a SPARQL-RL engine does not check it
+# sparqlrules refuses a computed ?orders that is not a xsd:integer; a SPARQL-RL engine does not check it
+# sparqlrules refuses a computed ?smallest that is not a xsd:integer; a SPARQL-RL engine does not check it
+# sparqlrules refuses a computed ?total that is not a xsd:integer; a SPARQL-RL engine does not check it
 RULE <https://example.org/conformance/rules/Totals> {
   ?c <https://example.org/conformance/largest> ?largest .
   ?c <https://example.org/conformance/mean> ?mean .

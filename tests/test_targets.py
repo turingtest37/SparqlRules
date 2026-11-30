@@ -1,8 +1,9 @@
 """Compile targets: TGT-1 (specs/compiler/targets.md), RB-1.23, RB-4.20, RB-6.120, RB-6.121, APP-3.18,
 EMIT-2.18, BE-1.18, CLI-1.25, CLI-1.26, CONF-3.16, CONF-3.17.
 
-srl is refused as not implemented yet (TGT-1, Implementation map). The reference for TGT-1.5 is the
-text the same rule base gives with no target; for TGT-1.6 and 1.7, the sparql11 text.
+What srl writes and refuses is tests/test_srl.py's; here, its CLI and conformance paths (CLI-1.25, CLI-1.26,
+CONF-3.18). The reference for TGT-1.5 is the text the same rule base gives with no target; for TGT-1.6 and
+1.7, the sparql11 text.
 """
 from datetime import datetime, timezone
 from pathlib import Path

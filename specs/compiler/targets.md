@@ -180,6 +180,7 @@ to 1.12 (Phase 4, 2026-11-30, Q-18).
 | TGT-1.6, 1.7 | `src/sparqlrules/emit.py`, `rulebase.py` | `Emitter.prologue`; `item_query`, `items` (RB-4.20) |
 | TGT-1.8 | `tests/test_conformance.py`, `src/sparqlrules/conformance.py` | `RUNS`; `_run_case` (the rdflib SKIP) |
 | TGT-1.9 | `src/sparqlrules/run.py` | `Runner.__init__` (TGT-1-E2) |
+| TGT-1.6 (E3) | `src/sparqlrules/run.py` | `Runner._apply` |
 | TGT-1.12 | `src/sparqlrules/run.py` | `Runner.__init__` (TGT-1-E1) |
 | TGT-1.10 | `src/sparqlrules/emit.py`, `rulebase.py` | `Emitter._sparql_only` (RB-6.123), called by `select`, `construct`, `script`, `request`, `archive_text` and `RuleBase.item_query`; `Emitter.listing`, `Emitter.compile` and `Emitter.prologue` under `srl` |
 | TGT-1.11 | `src/sparqlrules/srl.py`, `rulebase.py` | `srl.check`, the last stage of `RuleBase.__init__` (SRL-1) |
@@ -199,6 +200,7 @@ In `tests/test_targets.py` and `tests/test_srl.py`, each test citing its IDs (R-
 | TGT-1.8 | `tests/test_conformance.py::test_case[*-oxigraph-sparql12]`, `[*-fuseki-sparql12]` (Fuseki when set): on 2026-11-14, 109 PASS on oxigraph and on a Fuseki 5.6.0 server, and 109 PASS on Fuseki with the `jena` dialect by `sparqlrules conformance` | H |
 | TGT-1.9 | `test_the_runner_refuses_rdflib_under_sparql12` (E2), `test_oxigraph_parses_every_sparql12_request`, `test_conformance_target_sparql12` (the rdflib SKIP); `tests/test_fuseki.py::test_sparql12_updates_go_in_one_request` | A |
 | TGT-1.12 | `tests/test_srl.py::test_the_runner_refuses_srl` (E1) | A |
+| TGT-1.6 (E3) | `tests/test_triple_terms.py::test_rdflib_refuses_a_triple_term_item_written_into_an_aggregation` | H |
 | TGT-1.10 | `tests/test_srl.py::test_a_method_that_writes_sparql_is_refused` (six methods), `::test_compile_one_rule_with_and_without_the_prologue`; `tests/test_targets.py::test_compile_target_srl`, `::test_conformance_target_srl`, `::test_an_srl_case_is_checked_by_its_table` (CLI-1.25, CLI-1.26, CONF-3.18) | A |
 | TGT-1.11 | SRL-1's tests | see SRL-1 |
 

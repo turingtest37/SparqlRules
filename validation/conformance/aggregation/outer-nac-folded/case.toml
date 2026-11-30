@@ -1,0 +1,5 @@
+description = """A negative condition reading a folded variable is tried after the aggregation, where the variable is free (EMIT-1.17); under srl it is one of the condition's own, renamed (SRL-1.8)."""
+features = ["assert", "aggregation", "agg/sum", "nac"]
+
+[srl]
+expected = "expected.srl"

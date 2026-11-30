@@ -12,6 +12,7 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 # Count the orders
 # <https://example.org/conformance/rules/Count>  (assert, once)
+# sparqlrules refuses a computed ?n that is not a xsd:integer; a SPARQL-RL engine does not check it
 RULE <https://example.org/conformance/rules/Count> {
   <https://example.org/conformance/shop> <https://example.org/conformance/orderCount> ?n .
 }

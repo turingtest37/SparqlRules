@@ -315,3 +315,50 @@ def test_a_predicate_variable_beside_a_triple_term_could_be_any_property(tmp_pat
                     construct="v:who v:rel v:org ."),
                rule("Reads", match="v:who ex:related v:org .", construct="v:who a ex:Linked ."), extra=extra)
     assert ("Copy", "Reads") in {(a.label, b.label) for a, b in rb.dependency_edges()}
+
+
+ITEMS = ("@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .\n"
+         'v:t a spat:SparqlVariable ; spat:variableText "?t" .\n'
+         ":Set a srul:RuleSet ; srul:forEach :Items ; srul:orderBy ( {key} ) .\n"
+         ":Items a spat:SparqlPattern . :Items {{ v:r rdf:reifies v:t . }}\n"
+         ":m a gist:Membership ; gist:isMemberOf :Set ; gist:providesOrderFor :{rule} ; gist:sequence 1 .\n")
+CLAIMS = (f"<{EX}c1> <{RDF_REIFIES}> <<( <{EX}bob> <{EX}worksFor> <{EX}acme> )>> .\n"
+          f"<{EX}c2> <{RDF_REIFIES}> <<( <{EX}ann> <{EX}worksFor> <{EX}acme> )>> .\n")
+
+
+@pytest.mark.parametrize("backend", ["oxigraph", "rdflib"])
+def test_a_triple_term_orderby_key_sorts_as_triple_terms_do(tmp_path, backend):
+    """RB-4.20 (changed), TT-1.13; TT-1 suspected bug 2: an item key bound to a triple term sorts by its
+    components. Expected by hand: <<( ann … )>> before <<( bob … )>>, so c2 before c1."""
+    rb = rb_of(tmp_path, rule("Mark", match="v:r rdf:reifies v:t .", construct="v:r ex:checked v:t ."),
+               extra=ITEMS.format(key="v:t", rule="Mark"), target="sparql11")
+    run = Runner(rb, backend)
+    run.load(CLAIMS)
+    assert [i["?r"] for i in run.items()] == [URIRef(EX + "c2"), URIRef(EX + "c1")]
+
+
+def test_rdflib_refuses_a_triple_term_item_written_into_an_aggregation(tmp_path):
+    """TGT-1-E3; TT-1 suspected bug 3: rdflib would be sent the item in the text, which it cannot parse.
+    oxigraph runs it; expected by hand: c1's statement is cited twice, c2's never."""
+    count = (':Count a srul:Rule ; skos:prefLabel "Count" ; srul:rewriteMode srul:_RewriteMode_assert ;\n'
+             "  srul:hasMatchPattern :Count_L ; srul:hasConstructPattern :Count_R ;\n"
+             "  srul:hasAggregation [ a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_count ;\n"
+             "     srul:aggregatesVariable v:s ; srul:bindsVariable v:k ] .\n"
+             ":Count_L a spat:SparqlPattern . :Count_L { v:s ex:cites v:t . }\n"
+             ':Count_R a spat:SparqlPattern . :Count_R { v:r ex:citations "?k"^^spat:var . }\n'
+             'v:s a spat:SparqlVariable ; spat:variableText "?s" .\n'
+             'v:k a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?k" .\n')
+    rb = rb_of(tmp_path, count, extra=ITEMS.format(key="v:r", rule="Count"), target="sparql11")
+    data = CLAIMS + "".join(f"<{EX}{p}> <{EX}cites> <<( <{EX}bob> <{EX}worksFor> <{EX}acme> )>> .\n"
+                            for p in ("p1", "p2"))
+    run = Runner(rb, "rdflib")
+    run.load(data)
+    with pytest.raises(RuleError) as e:
+        run.run()
+    assert str(e.value) == ("Count: the item binds ?t to a triple term, which the rdflib backend cannot read in a "
+                            "query; run it on oxigraph or fuseki")
+    run = Runner(rb, "oxigraph")
+    run.load(data)
+    run.run()
+    got = {(s, o.toPython()) for s, _, o in run.backend.default_graph().triples((None, URIRef(EX + "citations"), None))}
+    assert got == {(URIRef(EX + "c1"), 2)}

@@ -118,6 +118,8 @@ def _run_case(d: Path, backend: str, dialect: str, supported, target: str = "spa
     if target == "srl":                                 # CONF-3.18: compiled and compared as text
         return _srl_case(d, case, known)
     if target == "sparql11" and "sparql11" in case:     # CONF-2.15: SPARQL 1.1 cannot express it
+        if "expect_error" not in case["sparql11"]:
+            return "FAIL", "[sparql11] must hold expect_error", None, None, None
         case = {**case, "expect_error": case["sparql11"]["expect_error"]}
     # run_time: the run's time, which names an archive's copy, so expected.trig can name it
     now = datetime.fromisoformat(case["run_time"].replace("Z", "+00:00")) if "run_time" in case else None

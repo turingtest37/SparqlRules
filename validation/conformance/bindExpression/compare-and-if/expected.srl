@@ -12,6 +12,7 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 # Are a, b, c in order?
 # <https://example.org/conformance/rules/Order>  (assert, once)
+# sparqlrules refuses a computed ?verdict that is not a xsd:string; a SPARQL-RL engine does not check it
 RULE <https://example.org/conformance/rules/Order> {
   ?s <https://example.org/conformance/verdict> ?verdict .
 }

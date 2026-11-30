@@ -37,3 +37,11 @@ def test_case(case, backend, dialect, target):
     if status == "SKIP":
         pytest.skip(detail)
     assert status == "PASS", detail
+
+
+def test_a_sparql11_table_needs_expect_error(tmp_path):
+    """CONF-2.15: a [sparql11] table without expect_error is a FAIL, not a KeyError."""
+    case = tmp_path / "conformance" / "c"
+    case.mkdir(parents=True)
+    (case / "case.toml").write_text('description = "x"\nfeatures = ["assert"]\n[sparql11]\nother = 1\n')
+    assert run_case(case, "oxigraph") == ("FAIL", "[sparql11] must hold expect_error")

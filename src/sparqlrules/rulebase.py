@@ -1246,11 +1246,13 @@ class RuleBase(Emitter):
     def sort_items(self, rows: list) -> list:
         """Items ({"?var": term}) sorted by srul:orderBy. Refused if two tie, or a key mixes
         kinds: either would leave the order, and so the result, to chance."""
+        def value(t):           # a triple term is its own key, ordered as TT-1.13 orders them (RB-4.20)
+            return t if isinstance(t, rdfio.TripleTerm) else t.toPython()
         for k in self.order_by:
-            kinds = {type(row[k].toPython()).__name__ for row in rows}
+            kinds = {type(value(row[k])).__name__ for row in rows}
             if len(kinds) > 1 and not kinds <= {"int", "Decimal", "float"}:
                 raise RuleError(f"srul:orderBy key {k} mixes {', '.join(sorted(kinds))}")
-        key = lambda row: tuple(row[k].toPython() for k in self.order_by)  # noqa: E731
+        key = lambda row: tuple(value(row[k]) for k in self.order_by)  # noqa: E731
         rows = sorted(rows, key=key)
         for a, b in zip(rows, rows[1:]):
             if key(a) == key(b):

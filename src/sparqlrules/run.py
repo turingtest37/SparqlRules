@@ -164,6 +164,12 @@ class Runner:
         inline = bool(item) and (bool(r.aggregations) or in_store or not be.takes_bindings)
         if r.iri not in self._vars:
             self._vars[r.iri] = rb.rule_vars(r)
+        from .backends.rdflib_ import RdflibBackend
+        if inline and isinstance(be, RdflibBackend):      # TGT-1-E3: rdflib reads no SPARQL 1.2
+            for k in sorted(self._vars[r.iri] & set(item)):
+                if isinstance(item[k], TripleTerm):
+                    raise RuleError(f"{r.label}: the item binds {k} to a triple term, which the rdflib backend "
+                                    "cannot read in a query; run it on oxigraph or fuseki")
         bindings = {} if inline or not item else {k: v for k, v in item.items() if k in self._vars[r.iri]}
         assume = set() if (inline or plain) else set(rb.item_vars) if rb.for_each is not None else set()
         if in_store:

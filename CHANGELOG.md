@@ -105,6 +105,12 @@ before this file was started (2026-10-28) are not listed; the published history 
   unchanged (4,782 compared). New case `nac/shared-local-name`: two negative conditions each with their own
   `?c`. A guide, `documentation/sparql-rl.md`, linked from the README,
   `app-layout.md`, CLAUDE.md and the usage skills.
+- From the review (Q-19): under `srl`, an outer negative condition of an aggregation that reads a folded
+  variable renames it as its own (SRL-1.8), where it was written as is, which SPARQL-RL forbids; new case
+  `aggregation/outer-nac-folded`. A `srul:orderBy` key bound to a triple term sorts (RB-4.20), where it
+  raised `AttributeError`. On rdflib, an aggregating rule given a triple-term item is refused (TGT-1-E3)
+  instead of failing with a parser error. A `[sparql11]` table without `expect_error` is a FAIL, not a
+  `KeyError`. `rdflib<8` in `pyproject.toml`, since `rdfio` uses two rdflib internals.
 
 - Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
   its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct

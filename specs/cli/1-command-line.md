@@ -21,7 +21,7 @@ Retrofit of branch `feature/agent-dev-rules` (package version 0.1.0, nothing rel
   setuptools (`setuptools>=64`, backend `setuptools.build_meta`) from packages found under `src/`.
   `sparqlrules.__version__` is `"0.1.0"`.
 - **CLI-1.2** [since v0.1.0] It requires Python `>=3.11` (it uses `tomllib`) and the runtime
-  dependencies `rdflib>=7.1`, `pyshacl>=0.26`, `pyoxigraph>=0.5.12`. The optional extra `test`
+  dependencies `rdflib>=7.1` [changed vNEXT: `rdflib>=7.1,<8`, since `rdfio` uses two rdflib internals, TT-1.9], `pyshacl>=0.26`, `pyoxigraph>=0.5.12`. The optional extra `test`
   adds `pytest`.
 - **CLI-1.3** [since v0.1.0] The console script `sparqlrules` calls `sparqlrules.cli:main`, which
   returns the exit code. `python -m sparqlrules.cli` does the same (`sys.exit(main())`).

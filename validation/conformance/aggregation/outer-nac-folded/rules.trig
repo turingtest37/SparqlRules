@@ -1,0 +1,36 @@
+# aggregation/outer-nac-folded: A negative condition that reads a variable the aggregation folds is tried
+# after the aggregation (EMIT-1.17), where that variable is out of scope: in the condition it is free.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix gist:  <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Total a srul:Rule ;
+    skos:prefLabel "Total each customer's orders, unless a flag of theirs has a limit" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Total_L ;
+    srul:hasNegativeCondition :Total_N ;
+    srul:hasAggregation [ a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_sum ;
+        srul:aggregatesVariable v:amount ; srul:bindsVariable v:total ] ;
+    srul:hasConstructPattern :Total_R .
+:Total_L a spat:SparqlPattern .
+:Total_L { v:o ex:customer v:c ; ex:amount "?amount"^^spat:var . }
+:Total_N a spat:SparqlPattern .
+:Total_N { v:c ex:flag v:x . v:x ex:limit "?amount"^^spat:var . }
+:Total_R a spat:SparqlPattern .
+:Total_R { v:c ex:total "?total"^^spat:var . }
+v:o a spat:SparqlVariable ; spat:variableText "?o" .
+v:c a spat:SparqlVariable ; spat:variableText "?c" .
+v:x a spat:SparqlVariable ; spat:variableText "?x" .
+v:amount a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?amount" ;
+    spat:requiresDatatype xsd:integer .
+v:total a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?total" ;
+    spat:requiresDatatype xsd:integer .

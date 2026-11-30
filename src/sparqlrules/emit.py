@@ -67,10 +67,12 @@ class Test:
 @dataclass
 class Not:
     """A negative condition, tried once `bound` is bound; `enums`: the oneOf variables only the
-    negative conditions read, enumerated inside the one that reads them."""
+    negative conditions read, enumerated inside the one that reads them; `scope`: what is in scope
+    where it stands, if not `bound` (after an aggregation, SRL-1.8): its other variables are its own."""
     part: object
     bound: set
     enums: frozenset
+    scope: set | None = None
 
 
 class Emitter:

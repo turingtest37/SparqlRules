@@ -67,8 +67,11 @@ Fuseki 5.6.0 runs, **not** a Fuseki server; the server is measured below the tab
   term. pyoxigraph 0.5.12 gives it in every form. So the compiler writes a triple term in an expression
   as `TRIPLE(…)` (TT-1.7).
 
-So a rule file with a triple term cannot be loaded by `RuleBase` today (it parses with rdflib), nor
-validated by pyshacl, nor compared by `conformance.quads` (TT-1).
+So `sparqlrules.rdfio.parse` reads every file: rdflib's parser first, pyoxigraph only for what rdflib
+cannot read, a triple term becoming an `rdfio.TripleTerm` that rdflib's serializers, its SPARQL engine,
+pyshacl and `conformance.quads` all accept (TT-1.9, TT-1.12, TT-1.13; decided 2026-11-29, Q-15). It leans
+on two rdflib internals, `NamespaceManager.bind` (patched on the class for the length of a parse, so not
+thread-safe) and `rdflib.term._ORDERING`; hence `rdflib<8` in `pyproject.toml`.
 
 **Reading RDF 1.2 into rdflib** (measured 2026-11-29, the TT-1.9 spike; rdflib 7.6.0, pyshacl 0.40.1,
 pyoxigraph 0.5.12, oxrdflib 0.5.0):

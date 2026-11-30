@@ -220,13 +220,13 @@ def _not(rb, r, e, indent: str) -> list:
     """# why, NOT { triples, FILTER IN, datatype FILTERs }, its local variables renamed (SRL-1.7, 1.8)."""
     k = next(i for i, n in enumerate(r.negatives, 1) if n is e.part)
     names = rb.part_vars(e.part)
-    local = names - e.bound
+    local = names - (e.bound if e.scope is None else e.scope)
     rename = {v: f"?__n{k}_{v[1:]}" for v in local}
     # in the join order the SPARQL text's NOT EXISTS has them (EMIT-1.9, keys 1, 2 and 5)
     inner = [f"{indent}  {_triple(rb, t, rename)}" for t in rb._join_order(e.part.triples, e.bound)]
     enums = set(e.enums) & names
     inner += [f"{indent}  FILTER({rename.get(n, n)} IN ({', '.join(rb.enum_members(n))}))" for n in sorted(enums)]
-    own = (local - enums) & set(rb.datatypes)
+    own = (names - e.bound - enums) & set(rb.datatypes)       # the datatype tests EMIT writes
     inner += [f"{indent}  FILTER({rb.datatype_test(v, rename.get(v, v))})" for v in sorted(own)]
     why = "not " + re.split(r"[/#]", str(e.part.iri))[-1]
     return [f"{indent}# {why}", f"{indent}NOT {{", *inner, f"{indent}}}"]
@@ -256,12 +256,14 @@ def body(rb, r, assume: set = frozenset(), fanout: dict | None = None) -> list:
     # after the group: the AVG values, then each binding, filter, mint and negative condition as
     # soon as what it reads is bound (SRL-1.9)
     rule_bound = rb._bound(r)
+    # what is in scope after the group (SRL-1.8): a matched variable that is not a key is in use
+    scope = bound | {rb.term(b.var) for b in r.bindings} | {rb.var_text[v] for v in r.minted}
     pending = [[rb.binding_reads(b), {rb.term(b.var)}, Assign(rb.term(b.var), rb.binding_sparql(b))]
                for b in r.bindings]
     pending += [[rb.filter_reads(f), set(), Test(rb.filter_sparql(f))] for f in r.filters]
     pending += [[set(rb.templates[v][1].values()), {rb.var_text[v]}, Assign(rb.var_text[v], rb.mint_expr(v))]
                 for v in r.minted]
-    pending += [[rb.part_vars(n) & rule_bound, set(), Not(n, rule_bound, frozenset(r.enum_nac_only))]
+    pending += [[rb.part_vars(n) & scope, set(), Not(n, rule_bound, frozenset(r.enum_nac_only), scope)]
                 for n in outer_nacs]
     after = list(avgs)
     rb.flush(pending, bound, after)

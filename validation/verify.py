@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Verify the SparqlRules (srul:) rule vocabulary, its shapes and its examples.
 
-Run from anywhere: python3 validation/verify.py (needs rdflib and pyshacl).
+Run from anywhere: python3 validation/verify.py (needs rdflib, pyshacl and the sparqlrules package, whose
+rdfio reads the RDF 1.2 examples).
 
 Split out of SparqlPatterns' verify.py when the Rule / RuleSet / RewriteMode
 vocabulary moved into this project. Three things are checked, and the negative case

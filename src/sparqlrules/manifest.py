@@ -13,7 +13,7 @@
     output_prefixes = ["rdf", "xsd", "bill"]   # prefixes the compiled SPARQL may use
     require_in_graph = false                    # refuse a pattern with no srul:inGraph
     dialect = "generic"                         # or "allegrograph", or "jena" (Apache Jena / Fuseki)
-    target = "sparql11"                         # or "sparql12": the same text announced as SPARQL 1.2
+    target = "sparql11"                         # or "sparql12" (SPARQL 1.2), or "srl" (SPARQL 1.2 RL)
     backend = "rdflib"                          # which store runs it: oxigraph, rdflib, or
                                                 # fuseki:<dataset URL> (fuseki alone: $SPARQLRULES_FUSEKI)
     listing = "examples/billing/golden/billing-compiled.rq"     # `sparqlrules compile` output, kept current
