@@ -179,7 +179,7 @@ stage, rows are listed in the order the code tests them.
 | RB-6.88 [since v0.1.0] | an archiving rule in a forEach set | `{set}: {archive label} is an archiving rule, which copies a graph once per run; it cannot be a member of a srul:forEach set` |
 | RB-6.89 [since v0.1.0] | a Construct rule in a forEach set | `{set}: {label} is a Construct rule, which clears and refills its graph once per run; it cannot be a member of a srul:forEach set` |
 | RB-6.90 [since v0.1.0] | a forEach member mentions no item variable | `{set}: member {label} mentions none of the item's variables, so it would run against the whole graph once per item` |
-| RB-6.91 [since v0.1.0] | a declared order runs a reader no later than its writer | `{set}: runs {reader label} (sequence {n}) no later than {writer label} (sequence {m}), whose output it reads` |
+| RB-6.91 [since v0.1.0] | a declared order runs a reader no later than its writer, unless the edge is a cascade in a `srul:ToFixpoint` set (RB-5.8) [changed vNEXT, F-16] | `{set}: runs {reader label} (sequence {n}) no later than {writer label} (sequence {m}), whose output it reads` |
 | RB-6.92 [since v0.1.0] | an archiving rule in a ToFixpoint set | `{set}: {archive label} is an archiving rule, which copies a graph once per run; a srul:ToFixpoint set would copy it on every pass` |
 | RB-6.93 [since v0.1.0] | a Construct rule in a ToFixpoint set | `{set}: {label} is a Construct rule, which computes f(G) once; a srul:ToFixpoint set would union its output over several passes` |
 | RB-6.94 [since v0.1.0] | aggregating rules in a ToFixpoint set | `{set}: a srul:ToFixpoint set re-applies every member, so it cannot hold a rule that aggregates ({labels joined ", "})` |

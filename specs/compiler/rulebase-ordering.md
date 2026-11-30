@@ -63,10 +63,24 @@ use the same properties in different graphs do not depend on each other.
   If no rule is ready, RB-6.95 is raised, listing the labels of *every* pending rule (those
   in the cycle and those downstream of it) in base order. With no rule set,
   `self.rules = derived_order()`, starting from the rules sorted by IRI.
-- **RB-5.8** [since v0.1.0] Declared order check (`_check_set`, a rule set without forEach).
-  For each dependency edge `(a, b)`, if `positions[a] >= positions[b]` then RB-6.91 is raised
-  for the first such edge, in `dependency_edges()` order. This applies whatever the set's
-  strategy is, so a `srul:ToFixpoint` set cannot hold rules that feed each other in a cycle.
+- **RB-5.8** [since v0.1.0] [changed vNEXT: a `srul:ToFixpoint` set accepts a cascade, F-16, D4 of Q-27]
+  Declared order check (`_check_set`, a rule set without forEach). For each dependency edge `(a, b)`,
+  if `positions[a] >= positions[b]` then RB-6.91 is raised for the first such edge, in
+  `dependency_edges()` order, unless the edge is a **cascade** in a `srul:ToFixpoint` set:
+  - the set's strategy is `srul:ToFixpoint`; and
+  - `b` reads `a`'s output only through its match patterns: no key `a` *adds* (the keys of its construct
+    patterns) meets a key of `b`'s negative conditions, and no key `a` *deletes* (a rewrite's deleted
+    groups, RB-4.1) meets any key `b` reads, graphs and keys meeting as in RB-5.5.
+
+  Why: the set repeats its whole ordered pass until a pass changes nothing (RUN-1.10), so a rule that
+  runs before the rule feeding it sees that rule's additions on the next pass, and the fixpoint is the one
+  the other order would reach. That is what the `srul:strategy` scope note promises ("a later rule feeds
+  an earlier one"). It does not hold for what a negative condition reads, or for what a rewrite deletes:
+  the earlier rule's first conclusion, drawn before the later rule ran, would stay. Those edges are
+  refused as before. (SPARQL-RL draws the same line: a cycle may pass through open dependencies only,
+  SRL §4.3.) A ToFixpoint set already refuses archiving, Construct and aggregating rules (RB-6.92 to 6.94), and a
+  set that does not converge raises RUN-1-E2 at run time. The `srl` target's own order check (SRL-1.10)
+  is unchanged, so it still refuses such a set.
 - **RB-5.9** [since v0.1.0] A forEach set skips the order check entirely. A later member
   reading an earlier member's output is accepted, and so is the reverse.
 - **RB-5.10** [since v0.1.0] `could_name(scope, graphs)` is True if `graphs_meet(_graph(scope),
@@ -148,7 +162,7 @@ All are `RuleError`. Exact texts: RB-6.91 (declared order) and RB-6.95 (cycle).
   (R `{ ?t a ex:Flagged }`). There is no edge, so the derived order (IRI order) runs `A_Read`
   first and it never sees `ex:Flagged`. A declared order with `A_Read` first is also
   accepted. Verified by a probe (`dependency_edges() == []`). The result is silently wrong.
-- **RB-5.B2** (medium) The cascade the `srul:strategy` scopeNote promises cannot be written
+- **RB-5.B2** (medium; **fixed in vNEXT**, RB-5.8, F-16) The cascade the `srul:strategy` scopeNote promises cannot be written
   (rulebase.py:965–969). The note says a set's strategy "governs how many times the whole
   ordered pass is made, which is what a cascade needs when a later rule feeds an earlier
   one". `_check_set` refuses any later-feeds-earlier edge, even in a `srul:ToFixpoint` set.
