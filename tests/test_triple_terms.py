@@ -362,3 +362,28 @@ def test_rdflib_refuses_a_triple_term_item_written_into_an_aggregation(tmp_path)
     run.run()
     got = {(s, o.toPython()) for s, _, o in run.backend.default_graph().triples((None, URIRef(EX + "citations"), None))}
     assert got == {(URIRef(EX + "c1"), 2)}
+
+
+def test_only_a_written_triple_term_item_announces_version_1_2(tmp_path):
+    """TGT-1.6, F-33 (review N-1): the item holds a triple term (?t) that this rule does not use, so its VALUES
+    row writes only ?r and its texts stay SPARQL 1.1; rdflib then runs the aggregating rule. Expected by hand:
+    c1 is cited twice, c2 never."""
+    count = (':Count a srul:Rule ; skos:prefLabel "Count" ; srul:rewriteMode srul:_RewriteMode_assert ;\n'
+             "  srul:hasMatchPattern :Count_L ; srul:hasConstructPattern :Count_R ;\n"
+             "  srul:hasAggregation [ a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_count ;\n"
+             "     srul:aggregatesVariable v:s ; srul:bindsVariable v:k ] .\n"
+             ":Count_L a spat:SparqlPattern . :Count_L { v:s ex:cites v:r . }\n"
+             ':Count_R a spat:SparqlPattern . :Count_R { v:r ex:citations "?k"^^spat:var . }\n'
+             'v:s a spat:SparqlVariable ; spat:variableText "?s" .\n'
+             'v:k a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?k" .\n')
+    rb = rb_of(tmp_path, count, extra=ITEMS.format(key="v:r", rule="Count"), target="sparql11")
+    item = {"?r": URIRef(EX + "c1"), "?t": TripleTerm(URIRef(EX + "bob"), URIRef(EX + "worksFor"), URIRef(EX + "acme"))}
+    r = rb.rules[0]
+    for text in (rb.compile(r, item), rb.select(r, item)[0], rb.construct(r, item), rb.script(item)):
+        assert "VERSION" not in text and "<<(" not in text
+    data = CLAIMS + "".join(f"<{EX}{p}> <{EX}cites> <{EX}c1> .\n" for p in ("p1", "p2"))
+    run = Runner(rb, "rdflib")
+    run.load(data)
+    run.run()
+    got = {(s, o.toPython()) for s, _, o in run.backend.default_graph().triples((None, URIRef(EX + "citations"), None))}
+    assert got == {(URIRef(EX + "c1"), 2)}

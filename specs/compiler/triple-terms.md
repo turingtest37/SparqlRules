@@ -345,4 +345,7 @@ source, accepted or flagged by confidence, a derivation recorded with a minted r
    and rdflib. It now sorts as TT-1.13 orders triple terms. Low.
 3. **Fixed in vNEXT** (review, 2026-11-30, Q-19). **TGT-1.6 — on rdflib, an aggregating rule given a
    triple-term item** raised pyparsing's `ParseException: … found 'VERSION'`, since the item is written into
-   that rule's text (RUN-2) and rdflib reads no SPARQL 1.2. It is now refused with TGT-1-E3. Low.
+   that rule's text (RUN-2) and rdflib reads no SPARQL 1.2. It is now refused with TGT-1-E3. Low. The
+   re-review found the same error for an item whose triple term the rule does not use: the text announced
+   `VERSION "1.2"` for every item holding one, against TGT-1.6, which says *writes*. Now only the item
+   variables the text writes decide the label (`Emitter.written`), and rdflib runs such a rule.

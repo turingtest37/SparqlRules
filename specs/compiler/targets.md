@@ -177,7 +177,7 @@ to 1.12 (Phase 4, 2026-11-30, Q-18).
 | TGT-1.3 | `src/sparqlrules/manifest.py` | `SETTINGS`, `RuleSet.target`, `RuleSet.rulebase`, `load` |
 | TGT-1.4 | `src/sparqlrules/cli.py`, `conformance.py` | `main`, `conformance.main`, `run_case` |
 | TGT-1.5 | (nothing reads the target yet, so the text is unchanged) | |
-| TGT-1.6, 1.7 | `src/sparqlrules/emit.py`, `rulebase.py` | `Emitter.prologue`; `item_query`, `items` (RB-4.20) |
+| TGT-1.6, 1.7 | `src/sparqlrules/emit.py`, `rulebase.py` | `Emitter.prologue`, given only the item variables the text writes (`Emitter.written`); `item_query`, `items` (RB-4.20) |
 | TGT-1.8 | `tests/test_conformance.py`, `src/sparqlrules/conformance.py` | `RUNS`; `_run_case` (the rdflib SKIP) |
 | TGT-1.9 | `src/sparqlrules/run.py` | `Runner.__init__` (TGT-1-E2) |
 | TGT-1.6 (E3) | `src/sparqlrules/run.py` | `Runner._apply` |

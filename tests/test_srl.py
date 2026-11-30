@@ -384,3 +384,17 @@ def test_a_refused_step_is_left_out_of_the_order_check(tmp_path):
 def test_other_targets_are_unchanged_by_the_srl_checks(tmp_path):
     """TGT-1.11: the SPARQL-RL checks run under srl only."""
     rb(tmp_path, rule("Up", "Up", "v:x ex:sub v:y . v:y ex:sub v:z .", "v:x ex:sub v:z ."), target="sparql11")
+
+
+def test_every_expected_srl_is_the_whole_listing():
+    """CONF-2.14, SRL-1.15: the suite's expected.srl files are whole documents, header comments included
+    (CONF-3.18 compares them without comments); only the first line, which says they were written by hand,
+    is not the compiler's."""
+    from pathlib import Path
+    suite = Path(__file__).resolve().parent.parent / "validation" / "conformance"
+    files = sorted(suite.rglob("expected.srl"))
+    assert len(files) == 14
+    for f in files:
+        first, rest = f.read_text().split("\n", 1)
+        assert first.startswith("# Written by hand"), f
+        assert rest == RuleBase([f.parent / "rules.trig"], target="srl").listing(), f

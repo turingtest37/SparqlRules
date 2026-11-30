@@ -98,6 +98,14 @@ class Emitter:
                      "PREFIX franzOption_clauseReorderer: <franz:identity>\n")
         return text
 
+    def written(self, item: dict | None, rules) -> dict:
+        """The part of a (normalised) item the texts of these rules write in their VALUES row: the item
+        variables one of them mentions (EMIT-1.6). Only that part decides the VERSION label (TGT-1.6)."""
+        if not item:
+            return {}
+        used = set().union(*(self.rule_vars(r) for r in rules)) if rules else set()
+        return {k: v for k, v in item.items() if k in used}
+
     def expr_term(self, t) -> str:
         """A term as an expression: a triple term as TRIPLE(s, p, o), which Jena 5.6.0 evaluates where
         it leaves <<( ... )>> unbound (a subquery that does not project its variables, TT-1.7)."""
@@ -445,7 +453,7 @@ class Emitter:
             head += (f"# The runner refuses a computed {v} that is not a {self._q_any(dt)}; a store running "
                      "this text alone does not check it\n")
         body = self._rewrite(r, lines) if r.rewrite else self._insert(self.construct_groups(r), lines)
-        return head + (self.prologue(item=item) if prologue else "") + body
+        return head + (self.prologue(item=self.written(item, [r])) if prologue else "") + body
 
     def select(self, r, item: dict | None = None, assume: set | None = None,
                fanout: dict | None = None) -> tuple:
@@ -470,7 +478,7 @@ class Emitter:
         proj = sorted(proj | (assume & self.rule_vars(r)) | set(r.typed_outputs))
         head = " ".join(proj) if proj else "(1 AS ?__one)"
         body = "\n".join(lines)
-        return f"{self.prologue(item=item)}SELECT DISTINCT {head}\nWHERE {{\n{body}\n}}\n", proj
+        return f"{self.prologue(item=self.written(item, [r]))}SELECT DISTINCT {head}\nWHERE {{\n{body}\n}}\n", proj
 
     def construct(self, r, item: dict | None = None) -> str:
         """What the rule adds, as a CONSTRUCT query: R, or R minus I for a rewrite. For reading
@@ -481,7 +489,7 @@ class Emitter:
         groups = self.rewrite_templates(r)[1] if r.rewrite else self.construct_groups(r)
         tmpl = "\n".join(self._wrap(s, [self.triple_text(t) for t in ts], "  ") for s, ts in groups)
         body = "\n".join(lines)
-        return f"{self.prologue(item=item)}CONSTRUCT {{\n{tmpl}\n}}\nWHERE {{\n{body}\n}}\n"
+        return f"{self.prologue(item=self.written(item, [r]))}CONSTRUCT {{\n{tmpl}\n}}\nWHERE {{\n{body}\n}}\n"
 
     def _rewrite(self, r, lines: list) -> str:
         delete, insert = self.rewrite_templates(r)
@@ -604,7 +612,7 @@ class Emitter:
             for k in range(n):
                 head = f"#@op {i:02d}" + (f" (repeat {k + 1} of {n})" if n > 1 else "")
                 ops.append(f"{head}\n{text}")
-        return self.request(ops, item=self.normalize_item(item) if item else None)
+        return self.request(ops, item=self.written(self.normalize_item(item) if item else None, self.rules))
 
     def request(self, ops: list, item: dict | None = None) -> str:
         """Operations as one SPARQL Update request: the PREFIX declarations once, at the top,

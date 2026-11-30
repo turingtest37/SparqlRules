@@ -111,6 +111,9 @@ before this file was started (2026-10-28) are not listed; the published history 
   raised `AttributeError`. On rdflib, an aggregating rule given a triple-term item is refused (TGT-1-E3)
   instead of failing with a parser error. A `[sparql11]` table without `expect_error` is a FAIL, not a
   `KeyError`. `rdflib<8` in `pyproject.toml`, since `rdfio` uses two rdflib internals.
+- From the re-review: a text announces `VERSION "1.2"` only when the item variables it writes hold a triple
+  term (TGT-1.6), not when another of the item's values does; such a rule then runs on rdflib, where it
+  failed with a parser error.
 
 - Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
   its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct
