@@ -265,6 +265,17 @@ def check_target(target, dialect="generic") -> None:
         raise RuleError(f"the srl target has no dialects: dialect must be generic, not {dialect!r}")
 
 
+def _same_key(x, y) -> bool:
+    """RB-5.5: keys meet when equal, when either is ANY, or (F-1) when one is rdf:type, a class read or
+    written through a variable, and the other (rdf:type, C)."""
+    return x == y or ANY in (x, y) or (RDF.type in (x, y) and isinstance(x if y == RDF.type else y, tuple))
+
+
+def _meet(writes, reads) -> bool:
+    """Does some (graph, key) written meet some (graph, key) read (RB-5.5)?"""
+    return any(graphs_meet(gw, gr) and _same_key(kw, kr) for gw, kw in writes for gr, kr in reads)
+
+
 class RuleBase(Emitter):
     """paths: the rule files (TriG). reference: data the rules read and never write, in the
     default graph or in named graphs -- the runner loads it with the data, and the dependency
@@ -1104,8 +1115,9 @@ class RuleBase(Emitter):
         output is the next item reading this one's."""
         rs = self.rule_set
         if self.for_each is None:
+            fixpoint = self._strategy(rs, self.label)[0] == SRUL.ToFixpoint
             for a, b in self.dependency_edges():
-                if self.positions[a.iri] >= self.positions[b.iri]:
+                if self.positions[a.iri] >= self.positions[b.iri] and not (fixpoint and self._cascade(a, b)):
                     raise RuleError(f"{self.label}: runs {b.label} (sequence {self.positions[b.iri]}) no "
                                     f"later than {a.label} (sequence {self.positions[a.iri]}), whose output it reads")
         strategy, limit = self._strategy(rs, self.label)
@@ -1209,10 +1221,20 @@ class RuleBase(Emitter):
         if any(graphs_meet(g, gr) for g in a.clears for gr in b.graph_reads):
             return True
 
-        def same_key(x, y):
-            # RB-5.5 (F-1): rdf:type, a class through a variable, meets every (rdf:type, C)
-            return x == y or ANY in (x, y) or (RDF.type in (x, y) and isinstance(x if y == RDF.type else y, tuple))
-        return any(graphs_meet(gw, gr) and same_key(kw, kr) for gw, kw in a.writes for gr, kr in b.reads)
+        return _meet(a.writes, b.reads)
+
+    def _cascade(self, a: Rule, b: Rule) -> bool:
+        """RB-5.8 (F-16): may a srul:ToFixpoint set run b before a, which feeds it? Only if b reads a's
+        output through its match patterns alone: a repeated pass then gives b what a added. What b reads
+        in a negative condition, or what a rewrite a deletes, would leave b's first conclusion standing."""
+        def keys(r, parts):
+            ctx = [t for part in (*r.match, *r.negatives) for t in part.triples]
+            return {(self._graph(scope), k) for scope, ts in parts for k in self._keys(ts, ctx)}
+        adds = keys(a, [(p.scope, p.triples) for p in a.construct_patterns])
+        deletes = keys(a, self.rewrite_templates(a)[0] if a.rewrite else [])
+        negatives = keys(b, [(p.scope, p.triples) for p in b.negatives])
+        clears = any(graphs_meet(g, gr) for g in a.clears for gr in b.graph_reads)
+        return not clears and not _meet(adds, negatives) and not _meet(deletes, b.reads)
 
     def dependency_edges(self) -> list:
         return [(a, b) for a in self.rules for b in self.rules if a is not b and self._feeds(a, b)]
