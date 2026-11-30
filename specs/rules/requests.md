@@ -326,6 +326,14 @@ only Candidate Recommendations. The second let the agent restore `specs/PROGRESS
 `specs/rules/requests.md` in the checkout to the handoff commit, which git plumbing had left out of the
 index and working copy.
 
+## Q-23. 2026-11-30, run Eyeleng on the cases
+
+> Yes, run Eyeleng on the 25 cases
+
+Step 2 of the handoff: the spike on an independent SPARQL-RL engine. The cases whose `[srl]` table
+compiles are 39 (14 with `expected.srl`, 25 `compiles = true`); all 39 were run. Results in SRL-1.14 and the
+sparql-engines skill. Which engine, and whether as backend or test reference, is still open (R-19).
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -353,3 +361,4 @@ index and working copy.
 | Q-20 | R-1, R-19, R-20 | `specs/BACKLOG.md` (B-5 to B-12) |
 | Q-21 | R-9, R-13 | `specs/PROGRESS.md` (Handoff, 2026-11-30) |
 | Q-22 | R-1, R-2, R-12, R-19 | SRL-1.1, SRL-1.3 (changed); TGT-1 (draft date); `.claude/skills/sparql-engines/` (the 26 November draft) |
+| Q-23 | R-3, R-12, R-19 | SRL-1.14 (measured); `specs/testing/coverage-matrix.md`; `.claude/skills/sparql-engines/` (Eyeleng, `spikes/eyeleng_conformance.py`) |

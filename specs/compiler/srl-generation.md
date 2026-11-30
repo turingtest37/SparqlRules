@@ -21,8 +21,9 @@ does three things:
 There are no named graphs and no deletion. A srul: rule base whose steps all add triples to the default
 graph can be written as one SPARQL-RL rule set, and this file says how. For anything else, the target
 refuses the whole rule base and gives every reason (Q-7). The target is compile-only: no SPARQL-RL engine
-is available (read 2026-11-13: the draft names no implementations, and Jena 5.6.0 has none). The text is
-therefore checked against expected text written by hand, not by running it (SRL-1.14).
+was available when this was written (read 2026-11-13: the draft names no implementations, and Jena 5.6.0
+has none). The text is therefore checked against expected text written by hand, not by running it
+(SRL-1.14). A spike on 2026-11-30 (Q-23) ran the texts on Eyeleng, outside the suite: see SRL-1.14.
 
 ## Requirements
 
@@ -250,6 +251,12 @@ therefore checked against expected text written by hand, not by running it (SRL-
     compiles or is refused as each case says.
   - When a SPARQL-RL engine is available, it becomes a backend, and the conformance suite runs it like
     the others. That is a new requirement.
+  - Measured once, outside the suite (2026-11-30, Q-23; the sparql-engines skill, "Eyeleng"): Eyeleng
+    2.0.12 accepted all 39 texts of the cases whose `[srl]` table compiles, and the input plus its
+    inference graph equalled `expected.trig` in 36 (the three `history/*` cases on the default graph),
+    apart from the two run-time exceptions of SRL-1.15 and SRL-1.16. The one other difference is
+    Eyeleng's decimal arithmetic. Whether Eyeleng becomes a backend or a test reference is the
+    developer's decision (R-19).
 - **SRL-1.15** [since vNEXT] **Datatypes of computed values.** A `srul:Rule` whose computed variable
   requires a datatype (`typed_outputs`) is refused at run time by `sparqlrules` when the value has another
   type. A SPARQL-RL engine does not refuse it. As in the SPARQL text (EMIT-2.3), the header says so,

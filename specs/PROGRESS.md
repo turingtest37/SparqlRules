@@ -53,7 +53,11 @@ untracked; leave it.
    compiles (25 at Phase 4), evaluate it on the case's input, add the inference graph, and compare with
    `expected.trig` through the shared comparison (R-3). Correct the sparql-engines skill's "no SPARQL-RL
    engine is known" (2026-11-13) with what was measured.
-   **Waiting for the developer (2026-11-30).** Read on GitHub, not run: Eyeleng 2.0.12 (`9f93a33`, MIT,
+   **Spike done (Q-23), 2026-11-30:** Eyeleng accepted all 39 `srl` texts; 36 agree with `expected.trig`
+   (3 `history/*` on the default graph), 2 differ as SRL-1.15/1.16 say, 1 (`bindExpression/multiply-zero`)
+   is Eyeleng's floating-point decimals. Recorded in SRL-1.14, the coverage matrix and the skill. Not in
+   the suite: whether Eyeleng (or eyemind) becomes a backend or a test reference is the developer's (R-19).
+   Before the spike, read on GitHub: Eyeleng 2.0.12 (`9f93a33`, MIT,
    Jos De Roo) is a standalone Node CLI (`node eyeleng.js --data input.ttl rules.srl`), tracking the WD of
    5 November; its README says new work moves to eyemind (`eyemind rules.srl data.ttl`). The factoidal-core
    PR 163 (Lean 4, merged 2026-10-28) follows the editor's draft. Cloned into the session's scratchpad

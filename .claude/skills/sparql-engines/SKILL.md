@@ -99,9 +99,10 @@ which the spec discourages in a `VERSION` because it needlessly breaks 1.1 parse
 
 ### SPARQL 1.2 RL (read 2026-11-13, WD 12 November 2026; compared with the WD of 26 November 2026 on 2026-11-30)
 
-No engine for it is installed or known: the draft names no implementations, and the Jena 5.6.0
-`jena-shacl` jar has no rules package. What the `srl` target (SRL-1) depends on, from
-`w3c-sparql12-rl.html`:
+On 2026-11-13 no engine was known: the draft names no implementations, and the Jena 5.6.0 `jena-shacl`
+jar has no rules package. Since then (measured 2026-11-30, Q-23; see "Eyeleng" below) there is at least
+Eyeleng, and a Lean 4 one in factoidal-core (PR 163, not tried). What the `srl` target (SRL-1) depends
+on, from `w3c-sparql12-rl.html`:
 - one base graph, no named graphs, no GRAPH, no deletion; the result is the *inference graph* (new
   triples only), and merging it into the data is left to the user (§3.10);
 - a body is a sequence read left to right: a FILTER or SET may read only variables bound earlier, a SET
@@ -132,6 +133,34 @@ No engine for it is installed or known: the draft names no implementations, and 
   across what would be two BGPs; well-formedness moved to §4.2.4. Nothing else changed: the grammar
   otherwise, §3.6, §4.3, §4.4, §6.5 and the aggregates are word for word the same. srul: patterns cannot
   hold a blank node (RB-6.65), so issue 1445 does not reach the `srl` output.
+
+### Eyeleng (measured 2026-11-30, Q-23)
+
+Eyeleng 2.0.12 (https://github.com/eyereasoner/eyeleng, commit `9f93a33`, MIT, Jos De Roo), a Node CLI
+tracking the WD of 5 November 2026; its README says new work goes to eyemind. Run from a clone with
+`npm install --ignore-scripts --omit=dev` (95 packages, needed for `--data`; Node 26.13.1):
+`node eyeleng.js --json --data input.nt rules.srl` prints the inference graph only, each term typed
+(the default output is compact Turtle, bare numbers, not N-Triples). `--check --strict` checks
+well-formedness and stratification. The script is `spikes/eyeleng_conformance.py`
+(`<suite> <eyeleng.js> <out dir>`, run from the repo with `.venv/bin/python`).
+- It read every `srl` listing as written (header comments, `VERSION "1.2"`, `PREFIX`), and
+  `--check --strict` accepted all 39 cases whose `[srl]` table compiles.
+- Each case's input default graph as N-Triples, the inference graph added, compared with
+  `expected.trig` by the suite's `quads()` (numbers by value): 33 PASS; 3 `history/*` equal on the
+  default graph (their expected history graphs are the runner's, SPARQL-RL has none); 2 cases sparqlrules
+  refuses at run time differ as SRL-1.15 and SRL-1.16 say (`requiresDatatype/computed-refused`: Eyeleng
+  writes the wrongly typed value; `ToFixpoint/limit`: Eyeleng goes on to the fixpoint); 1 FAIL,
+  `bindExpression/multiply-zero`, Eyeleng's arithmetic, not the text.
+- **Eyeleng's arithmetic is not SPARQL's:** `xsd:decimal` is computed in floating point
+  (`"200.0"^^xsd:decimal * "0.044"^^xsd:decimal` gives `8.799999999999999`, XPath gives exactly
+  `8.8`), and a whole-number result is typed `xsd:integer` whatever the operands (integers, `((?x - ?y) * 3) / 2` → `9`,
+  `0.0 * 0.044` → `0`, an AVG written as SUM / COUNT → `20`; SPARQL's integer division and decimal
+  product are `xsd:decimal`). Compared by value only the first shows.
+- Comparing exact terms through a pyoxigraph `Store` is misleading: the store rewrites the input's
+  literals to canonical form (`"1.0E0"^^xsd:double` read back as `"1"`, `"0.0"` as `"0"`).
+- Covered by those passes: keyed and unkeyed GROUP (SRL-1's draft point 1, as Eyeleng reads the draft),
+  `NOT` after the shared variables (point 2), `FILTER … IN` (point 3), renamed NOT locals, SET of a
+  pattern identifier, mints, and triple terms in head, body and `NOT`.
 
 On Fuseki/TDB2 (README, measured by the developer earlier): one request per rule for 200 forEach items took
 30 s, batched 0.5 s; 100,000 drugs: 18.6 s generic dialect, 4.1 s jena plain INSERT, 65 s SELECT-and-apply.
