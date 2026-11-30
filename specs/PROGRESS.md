@@ -2,7 +2,31 @@
 
 After any interruption, read this file and `git log --oneline -20` first (R-13).
 
-## Handoff, 2026-11-30: continue here (read this section first)
+## Current: B-6, the High findings (fix/high-findings), Q-26, Q-27
+
+- **Branch:** `fix/high-findings` from `develop` `b07de9d` (`feature/sparql12-targets` merged, 2026-11-30,
+  nothing pushed). SparqlPatterns: not touched so far, no branch (R-20); check at each fix.
+- **Baseline:** pytest 1066 passed, 9 skipped; with Fuseki 5.6.0 in memory on port 3331
+  (`java -jar ~/dev/apache-jena-fuseki-5.6.0/fuseki-server.jar --update --mem --port 3331 /ds`) 1538 passed.
+- **Method:** per finding, the spec first, then a test of the correct behaviour seen failing, then the fix
+  with a changelog line; one review (R-10) at the end.
+- **Decided (Q-27), the agent's recommendations:** D1 F-5 compares numbers by datatype and value; D2 F-4
+  refuses `--script` on a forEach set without `--item` (exit 2); D3 F-1 may change the derived order, and a
+  declared order a real dependency contradicts is then refused; D4 F-16 lets a `ToFixpoint` set hold a
+  later rule feeding an earlier one.
+
+| # | Finding | Fix | State |
+|---|---|---|---|
+| 1 | F-29 | README and the `check` ROUND warning stop saying rdflib rounds halves away from zero | |
+| 2 | F-6 | `srul:inGraph` in the two examples; a test runs every example on its own data | |
+| 3 | F-2 | indent the generic INSERT only outside multi-line literals; every other text byte-identical | |
+| 4 | F-3 | `check_text` skips single-quoted and long strings, so `filterText` cannot close its FILTER | |
+| 5 | F-5 | numbers compared by datatype and value; `aggregation` and `bindExpression/roundHalfAwayFromZero` re-worked by hand (both engines give `xsd:decimal`, measured 2026-11-30) | |
+| 6 | F-4 | refuse `--script` on a forEach set without `--item` | |
+| 7 | F-1 | a class read through a variable meets a class written as a constant, both ways; measure order changes first | |
+| 8 | F-16 | later-feeds-earlier edges allowed inside a `ToFixpoint` set; F-31 looked at, not fixed | |
+
+## Handoff, 2026-11-30: the SPARQL 1.2 work (done, merged)
 
 Besides the Phase 4 and 5 work recorded below, a Claude session on claude.ai linked to this Mac (not
 Claude Code) worked on 2026-11-29 and 2026-11-30. It wrote a review of `srul:` rules against the W3C drafts of

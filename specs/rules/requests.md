@@ -361,6 +361,19 @@ The merge of `feature/sparql12-targets` into `develop`, in SparqlRules and Sparq
 (R-9: no push asked). The two cosmetic items are B-13. "The major shortcomings" are B-6, the High
 findings, which the review put before any outreach.
 
+## Q-27. 2026-11-30, B-6 on the agent's recommendations; the Fuseki test command
+
+> Go with your recommendations. I ran this from CLAUDE.md and got a lot of errors:
+> SPARQLRULES_FUSEKI_TEST=http://127.0.0.1:3331/ds .venv/bin/python -m pytest
+
+The recommendations are those of the B-6 plan (`specs/PROGRESS.md`): one branch, `fix/high-findings`;
+F-5 compares numbers by datatype and value (D1); F-4 refuses `--script` on a forEach set without
+`--item`, exit 2 (D2); F-1 may change the derived order, and a declared order a real dependency
+contradicts is then refused (D3); F-16 lets a `srul:ToFixpoint` set hold a later rule feeding an earlier
+one (D4). The errors: no server was listening on port 3331; CLAUDE.md gave the test command without
+saying a scratch server must run, and the Fuseki usage section started one on port 3030. With an in-memory
+Fuseki 5.6.0 on 3331, `develop` gave 1538 passed.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -392,3 +405,4 @@ findings, which the review put before any outreach.
 | Q-24 | R-9, R-19 | `specs/PROGRESS.md` (Eyeleng for later) |
 | Q-25 | R-8, R-13 | `specs/PROGRESS.md` (rebase, gh); `specs/BACKLOG.md` (B-5 progress) |
 | Q-26 | R-8, R-10, R-19 | `specs/BACKLOG.md` (B-5 merged, B-13); the merge of `feature/sparql12-targets` |
+| Q-27 | R-3, R-7, R-19 | B-6 (F-1 to F-6, F-16, F-29) on `fix/high-findings`; `CLAUDE.md`, `specs/runtime/fuseki-backend.md` (starting the test server) |

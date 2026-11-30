@@ -172,9 +172,10 @@ Per-quad and per-item Python work (R-14 facts): `term_text` string building per 
 ## Usage
 
 ```bash
-fuseki-server --update --mem /ds &                 # Fuseki 5.x
+fuseki-server --update --mem /ds &                 # Fuseki 5.x, port 3030: for SPARQLRULES_FUSEKI
 export SPARQLRULES_FUSEKI=http://127.0.0.1:3030/ds
-SPARQLRULES_FUSEKI_TEST=http://127.0.0.1:3331/ds .venv/bin/python -m pytest   # DROP ALL on it
+fuseki-server --update --mem --port 3331 /ds &     # a second, scratch server: the tests DROP ALL on it
+SPARQLRULES_FUSEKI_TEST=http://127.0.0.1:3331/ds .venv/bin/python -m pytest
 .venv/bin/sparqlrules conformance --backend fuseki --dialect jena
 ```
 
