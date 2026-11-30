@@ -343,6 +343,14 @@ Eyeleng stays outside the conformance suite, noted for later in `specs/PROGRESS.
 `specs/BACKLOG.md` once this branch is rebased onto `develop`). Its two arithmetic deviations (floating-point
 `xsd:decimal`; whole results typed `xsd:integer`) are not reported upstream.
 
+## Q-25. 2026-11-30, the rebase, and gh
+
+> Yes, go ahead with the rebase. Before you do that what do I need to do with gh to enable permissions
+
+Nothing: `gh` is logged in with an OAuth token whose `repo` scope reads pull requests, issues and Actions
+runs of both repositories (checked); the fine-grained token in `specs/PROGRESS.md` is gone. The branch was
+rebased onto `develop` `0a1b024`.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -372,3 +380,4 @@ Eyeleng stays outside the conformance suite, noted for later in `specs/PROGRESS.
 | Q-22 | R-1, R-2, R-12, R-19 | SRL-1.1, SRL-1.3 (changed); TGT-1 (draft date); `.claude/skills/sparql-engines/` (the 26 November draft) |
 | Q-23 | R-3, R-12, R-19 | SRL-1.14 (measured); `specs/testing/coverage-matrix.md`; `.claude/skills/sparql-engines/` (Eyeleng, `spikes/eyeleng_conformance.py`) |
 | Q-24 | R-9, R-19 | `specs/PROGRESS.md` (Eyeleng for later) |
+| Q-25 | R-8, R-13 | `specs/PROGRESS.md` (rebase, gh); `specs/BACKLOG.md` (B-5 progress) |

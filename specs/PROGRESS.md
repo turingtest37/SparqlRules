@@ -71,6 +71,11 @@ untracked; leave it.
    expected, checked with `git merge-tree` on 2026-11-30: `specs/rules/requests.md`, where both sides
    add requests. Keep every request in number order (this branch's Q-15 to Q-19 and Q-21, `develop`'s
    Q-20) and every traceability row. No other file conflicts.
+   **Done 2026-11-30** (Q-25): backup `backup/sparql12-targets-before-work-plan-rebase` (`3e53e7a`); 36
+   commits replayed, 5 stops, all in `requests.md`, each resolved as the replayed commit's file plus
+   `develop`'s Q-20 section and row in number order. The tree differs from the backup by exactly
+   `develop`'s change (B-5 to B-12, Q-20). pytest 1066 passed, 9 skipped; conformance `srl` 145 PASS.
+   The Eyeleng note copied into B-5 of `specs/BACKLOG.md`.
 5. **Merge only on the developer's word** (R-8), together with SparqlPatterns' `feature/sparql12-targets`.
 
 In parallel, on its own branch from `develop`: B-6, the High findings (F-1 to F-6, then F-16 and F-29),
@@ -302,8 +307,9 @@ approach, B-2's four decisions, B-4 option 2 (revert by a new record, undo kept 
 - ~~Add the repository secret `SPARQLPATTERNS_TOKEN`~~: not needed. Both repos are public since 2026-11-28
   (Q-12), and CI checks SparqlPatterns out without a token (branch `fix/ci-no-token`).
 - `gh` 2.103.3 installed at `/usr/local/bin/gh` on 2026-10-30 (checksum verified against the release's
-  `gh_2.103.3_checksums.txt`). Logged in as turingtest37 with a fine-grained token (checked 2026-10-30):
-  it reads code and branches of semanticarts/SparqlRules and SparqlPatterns, but not pull requests,
-  issues, Actions runs or commit statuses (HTTP 403) until those read permissions are added.
+  `gh_2.103.3_checksums.txt`). ~~Fine-grained token without pull request, issue, Actions or status
+  reads~~: resolved. Checked 2026-11-30: logged in as turingtest37 with an OAuth token (scopes `repo`,
+  `read:org`, `gist`, `admin:public_key`); it reads pull requests, issues and Actions runs of
+  turingtest37/SparqlRules and SparqlPatterns.
 
 - Adopting these rules in SparqlPatterns (deferred by the developer, 2026-10-29).

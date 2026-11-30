@@ -297,8 +297,20 @@ SPARQL-RL engine is known" (2026-11-13) is out of date; correct it once one is m
    engine, add its inference graph to the input, and compare with `expected.trig` through the shared
    comparison (R-3). Report how many agree. A disagreement is a finding, never a loosened comparison.
 
+**Progress (`feature/sparql12-targets`, 2026-11-30).** Step 1 done (Q-22): SRL-1 follows the WD of
+26 November 2026; nothing `srl` writes changed but the header date. Step 4's spike done (Q-23): Eyeleng
+2.0.12 accepted all 39 `srl` texts of the cases whose `[srl]` table compiles, and 36 agree with
+`expected.trig` (the 3 `history/*` cases on the default graph); 2 differ as SRL-1.15 and SRL-1.16 say;
+1 differs by Eyeleng's floating-point `xsd:decimal`. Details: SRL-1.14 and the sparql-engines skill,
+whose `spikes/eyeleng_conformance.py` reruns it.
+
+**For later (Q-24):** Eyeleng is not in the conformance suite yet. When it is taken up, as a backend or a
+test reference (Eyeleng or its successor eyemind): `bindExpression/multiply-zero` needs a
+`[known_failures]` entry for its decimals, and its typing of whole results as `xsd:integer` shows only once
+F-5 is fixed. Neither is reported to Eyeleng yet (the developer, Q-24).
+
 **Decisions (R-19):** which engine; whether it is only a test reference or becomes a backend that runs
-`srl` rule bases for users; whether `srl` tracks each new draft or only Candidate Recommendations.
+`srl` rule bases for users. ~~Whether `srl` tracks each new draft~~: each Working Draft (Q-22).
 
 **SparqlPatterns:** its `feature/sparql12-targets` (`6116017`, the triple-term wording of
 `spat:SparqlPattern` and `spat:LiteralVariable`) is merged together with this branch.
