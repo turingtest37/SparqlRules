@@ -79,6 +79,12 @@ which the review put before any outreach.
 ### Open for the developer (R-19)
 
 - Which SPARQL-RL engine, and whether it stays a test reference or becomes a backend users can run.
+  **For later (Q-24):** not in the suite yet. When it is taken up: Eyeleng (or its successor eyemind) as
+  a `--target srl` run on an engine, through `spikes/eyeleng_conformance.py` turned into a backend or
+  reference (SRL-1.14's new requirement). Its decimal arithmetic would then need a `[known_failures]` entry for
+  `bindExpression/multiply-zero`, and its `xsd:integer` typing shows only once F-5 is fixed. Not reported
+  to Eyeleng yet (the developer, Q-24): floating-point `xsd:decimal`, whole results typed `xsd:integer`.
+  After the rebase, copy this note into B-5 of `specs/BACKLOG.md`.
 - ~~Whether `srl` follows every Working Draft or only Candidate Recommendations.~~ Every WD (Q-22).
 - The order of the B-6 fixes, and the choices B-6 lists for F-5 and F-16.
 

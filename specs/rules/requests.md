@@ -334,6 +334,15 @@ Step 2 of the handoff: the spike on an independent SPARQL-RL engine. The cases w
 compiles are 39 (14 with `expected.srl`, 25 `compiles = true`); all 39 were run. Results in SRL-1.14 and the
 sparql-engines skill. Which engine, and whether as backend or test reference, is still open (R-19).
 
+## Q-24. 2026-11-30, Eyeleng later; what is open
+
+> Don't put Eyeleng in the test suite just yet, but make a note of it for later. Don't report to Eyeleng
+> yet, either. What remains open or on the to-do list?
+
+Eyeleng stays outside the conformance suite, noted for later in `specs/PROGRESS.md` (and in B-5 of
+`specs/BACKLOG.md` once this branch is rebased onto `develop`). Its two arithmetic deviations (floating-point
+`xsd:decimal`; whole results typed `xsd:integer`) are not reported upstream.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -362,3 +371,4 @@ sparql-engines skill. Which engine, and whether as backend or test reference, is
 | Q-21 | R-9, R-13 | `specs/PROGRESS.md` (Handoff, 2026-11-30) |
 | Q-22 | R-1, R-2, R-12, R-19 | SRL-1.1, SRL-1.3 (changed); TGT-1 (draft date); `.claude/skills/sparql-engines/` (the 26 November draft) |
 | Q-23 | R-3, R-12, R-19 | SRL-1.14 (measured); `specs/testing/coverage-matrix.md`; `.claude/skills/sparql-engines/` (Eyeleng, `spikes/eyeleng_conformance.py`) |
+| Q-24 | R-9, R-19 | `specs/PROGRESS.md` (Eyeleng for later) |
