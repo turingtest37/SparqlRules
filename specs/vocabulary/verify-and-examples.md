@@ -136,6 +136,18 @@ script's behaviour and output exactly, and the content contract of the examples.
   `v:` = `…/badrules/var/`) holds one deliberately broken construct per entry in the table below.
   Its header says each rule violates exactly one constraint; in fact the run reports 61 results for
   39 listed findings (see Suspected bugs).
+- **VOC-5.23** `[since vNEXT]` (F-6, Q-27) **An example that carries its own data derives from it.** Run on
+  its own file (`Runner(RuleBase([f]), backend).load(f.read_text())`, then `run()`), each of the six
+  examples that hold data beside their rules adds at least one triple without a blank node:
+  `example_aggregation_rule.trig`, `example_archiving_rule.trig`, `example_binding_rule.trig`,
+  `example_for_each_rule_set.trig`, `example_graph_rule.trig`, `example_minting_function_rule.trig`.
+  The two whose header works out a result give that result, worked by hand from their data:
+  - aggregation: `ex:o1` total 65, line count 3, mean line 22 (65 / 3 rounded half away from zero);
+    `ex:o2` 7, 1 and 7; `ex:o3`, which has no lines, nothing;
+  - for-each: `ex:r1`, `ex:r2` and `ex:r4` accepted, `ex:r3` rejected, none left pending, and
+    `ex:gala` with 0 seats left.
+  Their data is in a named graph, so their patterns name it with `srul:inGraph`; the aggregation
+  writes its totals to the default graph, and the for-each set rewrites the data graph in place.
 
 ## Specifications
 
@@ -320,6 +332,7 @@ SPARQLPATTERNS_DIR=/path/to/SparqlPatterns python3 validation/verify.py
 | VOC-5.20 | `examples/*.trig`, `examples/README.md`; `tests/test_examples.py` `COMPILES`, `REFUSED` |
 | VOC-5.21 | `examples/README.md` "Conventions the compiler relies on" |
 | VOC-5.22 | `examples/example_rule_invalid.trig` |
+| VOC-5.23 | `examples/example_aggregation_rule.trig`, `examples/example_for_each_rule_set.trig` (`srul:inGraph`); `tests/test_examples.py` `test_an_example_derives_from_its_own_data`, `test_the_worked_examples_give_their_worked_results` |
 
 ## Testing
 
@@ -336,7 +349,7 @@ by `pytest` (CLAUDE.md: "everything below except verify.py"). At the time of wri
 
 ## Suspected bugs
 
-1. **Two examples never match their own data** (`examples/example_aggregation_rule.trig:38,71-72`,
+1. **Fixed in vNEXT (VOC-5.23, F-6).** **Two examples never match their own data** (`examples/example_aggregation_rule.trig:38,71-72`,
    `examples/example_for_each_rule_set.trig:33,49,77,104`). Their data sits in named graphs
    (`<http://example.org/orders/data>`, `<http://example.org/booking/data>`) but their patterns have
    no `srul:inGraph`, so they read the default graph only. Scenario: `Runner(RuleBase([f]),
