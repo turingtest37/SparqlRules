@@ -39,6 +39,10 @@ untracked; leave it.
    Then update SRL-1.1, the listing header of SRL-1.3, the draft date in TGT-1, the 14 `expected.srl`
    files whose header names the draft, and `src/` (16 lines on this branch name "12 November 2026"), and
    run `sparqlrules conformance --target srl` and pytest.
+   **In progress (Q-22), Claude Code, 2026-11-30.** Compared: `DATA` became `GROUND`; a new §4.2.3 on blank
+   nodes in a body (issue 1445, at risk); well-formedness is §4.2.4. None changes a text `srl` writes:
+   only the header date and the section numbers. The developer: follow every WD. Specs amended (SRL-1.1,
+   SRL-1.3, TGT-1); code, `expected.srl`, guide and skills next.
 2. **Check the `srl` output on an independent engine** (spike first, R-12). Reported implementations,
    neither installed nor measured here: Eyeleng, JavaScript, https://github.com/eyereasoner/eyeleng; and
    a Lean 4 one in factoidal-core, https://github.com/danbri/factoidal-core/pull/163, which reports 239 of
@@ -61,7 +65,7 @@ which the review put before any outreach.
 ### Open for the developer (R-19)
 
 - Which SPARQL-RL engine, and whether it stays a test reference or becomes a backend users can run.
-- Whether `srl` follows every Working Draft or only Candidate Recommendations.
+- ~~Whether `srl` follows every Working Draft or only Candidate Recommendations.~~ Every WD (Q-22).
 - The order of the B-6 fixes, and the choices B-6 lists for F-5 and F-16.
 
 ### Facts from the review (read 2026-11-29 on w3.org)

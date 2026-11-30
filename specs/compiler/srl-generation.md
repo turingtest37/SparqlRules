@@ -5,9 +5,10 @@ ID prefix `SRL-1.`. The developer's request is Q-7 (2026-11-13). This file speci
 - what it refuses;
 - the check that the SPARQL-RL rule set means what the srul: rules mean.
 
-It follows **SPARQL 1.2 RL, W3C Working Draft 12 November 2026** (`.claude/skills/sparql-engines/docs/
+It follows **SPARQL 1.2 RL, W3C Working Draft 26 November 2026** (`.claude/skills/sparql-engines/docs/
 w3c-sparql12-rl.html`, cited below as "SRL §n"). A later draft that changes anything used here is a
-change to these requirements, made with a `[changed …]` tag.
+change to these requirements, made with a `[changed …]` tag. The target follows each Working Draft as it
+is published, not only Candidate Recommendations (the developer, 2026-11-30, Q-22).
 
 ## Purpose
 
@@ -27,8 +28,14 @@ therefore checked against expected text written by hand, not by running it (SRL-
 
 ### What compiles, and what it means
 
-- **SRL-1.1** [since vNEXT] **Draft.** The output is SPARQL-RL as the WD of 12 November 2026 defines it:
-  the grammar of SRL §7.6, well-formed by SRL §4.2.
+- **SRL-1.1** [since vNEXT] [changed vNEXT: the WD of 26 November 2026, was 12 November, Q-22] **Draft.**
+  The output is SPARQL-RL as the WD of 26 November 2026 defines it: the grammar of SRL §7.6, well-formed
+  by SRL §4.2.
+  - What that draft changed from 12 November, and why none of it changes a text the target writes:
+    `WHERE DATA` and `NOT DATA` are now `WHERE GROUND` and `NOT GROUND` (the target writes neither);
+    a new SRL §4.2.3 says how blank nodes in a rule body are in use, a feature at risk (issue 1445),
+    and the target never writes a blank node in a body (RB-6.65 refuses one in a pattern); the
+    well-formedness section is therefore §4.2.4, was §4.2.3.
 - **SRL-1.2** [since vNEXT] **Scope and meaning.** A rule base compiles when SRL-1.11 finds no refusal.
   Then every step is a `srul:Rule` in assert mode with every pattern unscoped (the default graph),
   there is no `srul:forEach`, and the steps' order agrees with SPARQL-RL's dependencies (SRL-1.10).
@@ -41,10 +48,10 @@ therefore checked against expected text written by hand, not by running it (SRL-
 
 ### The document
 
-- **SRL-1.3** [since vNEXT] **`listing()` under `srl`** returns, in this order:
+- **SRL-1.3** [since vNEXT] [changed vNEXT: the header names the WD of 26 November 2026, SRL-1.1, Q-22] **`listing()` under `srl`** returns, in this order:
   1. The header, each line starting `# `:
      ```
-     # SPARQL 1.2 RL (W3C Working Draft 12 November 2026), compiled from <set or "rules">.
+     # SPARQL 1.2 RL (W3C Working Draft 26 November 2026), compiled from <set or "rules">.
      # The result is the inference graph: the new triples only. Evaluate it on the
      # default graph of the data with the reference data added, and add it to that graph.
      # Order the rules run in under sparqlrules, which SPARQL-RL's strata agree with:
@@ -91,7 +98,7 @@ therefore checked against expected text written by hand, not by running it (SRL-
 - **SRL-1.6** [since vNEXT] **Body order.**
   - The body elements come in the order the planner (EMIT-1) gives the WHERE body: match triples in join
     order, and each other element as soon as everything it reads is bound. SPARQL-RL needs that order:
-    a FILTER or SET may read only variables bound by earlier elements (SRL §4.2.3), and `NOT` is tried
+    a FILTER or SET may read only variables bound by earlier elements (SRL §4.2.4), and `NOT` is tried
     where it is written (SRL §6.5).
   - There are two differences, both because SPARQL-RL has no `VALUES`:
     - A `spat:oneOf` variable that constrains (EMIT-1, `enum_constraints`) is not bound at the start.
@@ -102,7 +109,7 @@ therefore checked against expected text written by hand, not by running it (SRL-
     - A variable that takes a pattern's identifier (EMIT-1.22, `Rule.pattern_ids`) is bound at the start
       by an assignment, `SET ( ?x := "id" )`, one per variable, sorted by name (inside the `GROUP` of an
       aggregation, where EMIT-1.22 puts its `VALUES`). A triple pattern after it that uses the variable
-      joins with that value: the variable is in scope and not in use (SRL §4.2.3). Proposed by the agent and
+      joins with that value: the variable is in scope and not in use (SRL §4.2.4). Proposed by the agent and
       accepted by the developer, 2026-11-30 (Q-19): the assignment makes the rule run-once (SRL-1.10).
       Pattern identifiers came with VOC-1.22 (Q-10), after these requirements were written.
 - **SRL-1.7** [since vNEXT] **Elements.** Each EMIT element maps to a SPARQL-RL element. The expression
@@ -121,7 +128,7 @@ therefore checked against expected text written by hand, not by running it (SRL-
   | `# why` + `FILTER NOT EXISTS { [VALUES] [datatype FILTERs] triples }` | `# why`, then `NOT {`, the triples in the join order the NOT EXISTS has them (EMIT-1.9), then for each `oneOf` variable only this condition reads a `FILTER(?v IN (...))`, then the datatype FILTERs, then `}` |
 
   Inside `NOT`, the FILTERs come after the triples because they read variables those triples bind (SRL
-  §4.2.3). SPARQL-RL's `NOT` holds only triples and FILTERs (SRL §7.6 [19], [20]).
+  §4.2.4). SPARQL-RL's `NOT` holds only triples and FILTERs (SRL §7.6 [19], [20]).
 - **SRL-1.8** [since vNEXT] **Local variables of a negative condition are renamed.**
   - A negative condition's *local* variables are those it binds and the rest of the rule does not.
     Each is written `?__n<k>_<name>`, where `<k>` is the condition's 1-based position in the rule's
@@ -134,7 +141,7 @@ therefore checked against expected text written by hand, not by running it (SRL-
     reads it as a local, and it is renamed too. That is also what the SPARQL text means: there the
     condition follows the aggregation's subquery, which does not project the variable (EMIT-1.17). Found
     by the review of 2026-11-30 (Q-19): `?c ex:flag ?x . ?x ex:limit ?amount`, with `?amount` summed,
-    was written with `?amount` unrenamed, which §4.2.3 forbids.
+    was written with `?amount` unrenamed, which §4.2.4 forbids.
   - The datatype FILTERs inside a `NOT` are those EMIT writes in its `NOT EXISTS` (EMIT-1.10's local
     datatype tests), whatever the names.
   - The new name is used everywhere in that condition: its triples and the FILTERs inside its `NOT`.
@@ -150,7 +157,7 @@ therefore checked against expected text written by hand, not by running it (SRL-
     condition, in that order of kinds, is placed as soon as everything it reads is bound, the first ready
     one first (EMIT-1.10's rule, with no triples left to join). The SPARQL text lists them in a fixed order
     after its subquery, which a FILTER allows anywhere in its group. A SPARQL-RL FILTER or SET may read
-    only what earlier elements bind (SRL §4.2.3).
+    only what earlier elements bind (SRL §4.2.4).
   - **With keys:** `GROUP BY <keys> { <inner> } [ <assignments> ]`.
     - `<keys>` are the variables EMIT-1 groups by (`_where`'s `group`), sorted, separated by spaces.
     - `<inner>` is the planned match with its datatype checks, verified variables and `oneOf`
@@ -345,4 +352,4 @@ available, tests them first:
 2. Whether SPARQL-RL's `NOT`, tried where it is written, means `FILTER NOT EXISTS` once every variable the
    condition shares with the rule is bound before it. SRL-1.6 places it after those variables.
 3. Whether the draft keeps `IN` in filters. SRL-1.7 uses it for `oneOf` and datatype checks. §7.6 has it
-   in the WD of 12 November 2026.
+   in the WDs of 12 and 26 November 2026.

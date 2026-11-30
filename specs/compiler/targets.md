@@ -11,7 +11,7 @@ Until now a rule base compiled only to SPARQL 1.1. A *target* is the language th
 written in:
 - `sparql11`, the default, is today's text;
 - `sparql12` is the same text announced as SPARQL 1.2, and it allows RDF 1.2 triple terms in patterns;
-- `srl` is one SPARQL 1.2 RL rule set (W3C Working Draft 12 November 2026).
+- `srl` is one SPARQL 1.2 RL rule set (W3C Working Draft 26 November 2026, SRL-1.1).
 
 A target is not a property of the rules: the same rule files compile to any target that can express
 them. It is separate from the *dialect* (EMIT-2.1), which adapts SPARQL text to one engine's quirks.

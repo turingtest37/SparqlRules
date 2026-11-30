@@ -309,6 +309,23 @@ developer's Phase 5 request; it was renumbered Q-20 before the merge, and `devel
 Asked in the claude.ai session that wrote the review and the work plan (Q-20, recorded on `develop`). The
 answer is the "Handoff, 2026-11-30" section of `specs/PROGRESS.md`.
 
+## Q-22. 2026-11-30, continuing the SPARQL 1.2 work on the command line
+
+> Pick up the development work for Sparql 1.2 support
+
+Following the handoff (Q-21), step 1 of B-5: the agent compared the SPARQL 1.2 RL Working Drafts of 12 and
+26 November 2026 (`DATA` renamed `GROUND`; a new §4.2.3 on blank nodes in a rule body, a feature at risk,
+issue 1445; well-formedness renumbered §4.2.4) and asked. The developer's answers:
+
+> Follow every WD (Recommended)
+
+> Yes, restore them (Recommended)
+
+The first settles one of the questions the handoff left open (R-19): `srl` follows each Working Draft, not
+only Candidate Recommendations. The second let the agent restore `specs/PROGRESS.md` and
+`specs/rules/requests.md` in the checkout to the handoff commit, which git plumbing had left out of the
+index and working copy.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -335,3 +352,4 @@ answer is the "Handoff, 2026-11-30" section of `specs/PROGRESS.md`.
 | Q-19 | R-10, R-11, R-12, R-19 | SRL-1.6, SRL-1.10 (decided); `documentation/sparql-rl.md`; `skills/`; the review of `feature/sparql12-targets` |
 | Q-20 | R-1, R-19, R-20 | `specs/BACKLOG.md` (B-5 to B-12) |
 | Q-21 | R-9, R-13 | `specs/PROGRESS.md` (Handoff, 2026-11-30) |
+| Q-22 | R-1, R-2, R-12, R-19 | SRL-1.1, SRL-1.3 (changed); TGT-1 (draft date); `.claude/skills/sparql-engines/` (the 26 November draft) |
