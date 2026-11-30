@@ -18,8 +18,8 @@ upgrade changes it. For Fuseki 5.6.0 only some cells have been measured.
 | `4 / 2`, `0.1 + 0.2` | `2`, `0.3`, decimals | the same | not measured | exact decimals |
 | `1 / 0` (integers or decimals) | error | error | not measured | error |
 | `1e0 / 0` (a double) | `INF` | error | not measured | `INF` |
-| an integer past 64 bits, a decimal with more than 18 fraction digits | error | exact | not measured | any size |
-| `10000000000000000000 * 10` | error | a decimal | not measured | an integer |
+| an integer past 64 bits, a decimal with more than 18 fraction digits | error | exact | not measured | a store may limit precision and give an error past it; it must keep at least 18 decimal digits |
+| `10000000000000000000 * 10` | error | a decimal | not measured | an error, or an integer |
 | a float times an integer | a float | a decimal | not measured | a float |
 | `ROUND` of a half | toward positive infinity: `-2.5` → `-2` | the same | the same | toward positive infinity |
 | `-ROUND(x)`, `x` a decimal | a decimal | an integer | a decimal | a decimal |
@@ -31,15 +31,20 @@ rdflib a negative result comes back as an integer rather than a decimal, the las
 
 When a computation fails (a division by zero, or a number too large for oxigraph) the value is left
 unbound, as SPARQL does. The rule still fires, and writes its construct pattern **without the triples
-that hold that value**: a rule writing `?n ex:share ?q ; ex:done true` writes `ex:done true` alone. So
-the same rule on the same data can write a triple on rdflib and leave it out on oxigraph, without any
-error. (RUN-2.6, measured on both.)
+that hold that value**, or anything computed from it: a rule writing `?n ex:share ?q ; ex:done true`
+writes `ex:done true` alone. So the same rule on the same data can write a triple on rdflib and leave it
+out on oxigraph, without any error. (RUN-2.6, measured on both; Fuseki not measured.)
+
+SPARQL-RL does otherwise: there a failed computation drops the match, and the rule writes nothing for it.
+So under the `srl` target such a rule means something else (F-37, not yet resolved).
 
 ## What to do
 
-- **Guard a division**, so that a rule which cannot compute its value does not fire at all: a filter
-  that the divisor is positive (`srul:_Function_lessThan` with `0` first), or the SPARQL text
-  `srul:filterText "?b != 0"`. The `srul:Function` members have no "not equal".
+- **Guard a division**, so that a rule which cannot compute its value does not fire at all. The
+  `srul:Function` members have no "not equal", but a filter tree can say it:
+  `srul:_Function_if( lessThan(?b, 0), true, lessThan(0, ?b) )`, or just `lessThan(0, ?b)` when the divisor
+  is never negative. The SPARQL text `srul:filterText "?b != 0"` works too, but text is outside the
+  Datalog line (`documentation/datalog-fragment.md`).
 - **Round before you compare or mint.** Digits past the 18th differ between stores. Round with
   `srul:_Function_roundHalfAwayFromZero` before a value is compared, used in a filter, or written into an
   IRI. It rounds to a whole number; for cents, multiply by 100 first and divide after.

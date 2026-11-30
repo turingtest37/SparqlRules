@@ -2,4 +2,5 @@ description = """A division by zero leaves the value unbound, and the rule still
 features = ["assert", "bindExpression", "fn/divide"]
 
 [srl]
+# It compiles, but SPARQL-RL's SET drops the match where sparqlrules' BIND keeps it: F-37, not resolved.
 compiles = true

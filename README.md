@@ -223,7 +223,7 @@ graph makes a pattern with no `srul:inGraph` match every graph. See `backends/fu
 
 Part of what `srul:` rules can say is a logic program: assert rules over the default graph, with
 negative conditions and aggregations, mean what the same rules mean in SPARQL 1.2 RL, the W3C's
-Datalog-style rules language, and the `srl` target writes them in it. Rewrite and Construct modes, named
+Datalog-style rules language, with three stated exceptions, and the `srl` target writes them in it. Rewrite and Construct modes, named
 graphs, `srul:forEach` and the rest are outside that line: there `srul:` is a graph-transformation
 language with a meaning of its own. [`documentation/datalog-fragment.md`](documentation/datalog-fragment.md)
 says where the line runs and why; `sparqlrules compile --target srl` tells you which side a rule base is on.
@@ -234,7 +234,9 @@ A negative condition is negation as failure: "no such triple" means "no such tri
 the rule runs". That is a closed-world reading. OWL reads the world as open, so a reasoner may later
 entail a triple that makes a condition match, and a conclusion a rule drew without it stays. Rules see
 what is in the store, nothing more: if they should see entailments, materialise them (run the reasoner
-and add its inferences) before the rules run, and run the rules again after anything they read changes.
+and add its inferences) before the rules run. Running assert rules again after the data changes adds
+what is newly true, but never withdraws a conclusion drawn from an absence that has since been filled;
+only a Rewrite or a Construct rule removes what it wrote.
 
 ## Validation
 

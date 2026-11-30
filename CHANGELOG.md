@@ -139,10 +139,14 @@ before this file was started (2026-10-28) are not listed; the published history 
   `srul:Function` and `documentation/numeric-model.md` say what each store computes at the edges (BE-1.19,
   measured, pinned by `tests/test_numeric_model.py`), including that a failed computation writes R without
   the triples holding its value. Two conformance cases, `bindExpression/decimal-exact` and
-  `divide-by-zero`, pin what every store agrees on. `srul:_Function_divide`'s definition no longer says
-  "exactly". Found: F-36, rdflib's numeric datatypes at the edges.
+  `divide-by-zero`, pin what every store agrees on. Found: F-36, rdflib's numeric datatypes at the
+  edges, and F-37: under the `srl` target a failed computation drops the match, which SRL-1.2 now lists
+  as an exception, not resolved.
 
 ### Changed
+- `srul:_Function_divide`'s definition no longer says "exactly": integer arguments give a decimal, kept to
+  the precision of the store (BE-1.19, VOC-2.12). The scope notes of `srul:hasNegativeCondition` no longer
+  say a rule has exactly one construct pattern (VOC-1.21).
 - A rule with two or more construct patterns now loads, where it was refused (RB-6.56 now reads `needs at least
   one srul:hasConstructPattern`); `sruls:RuleShape` drops its `maxCount 1`, and `sruls:ConstructModeShape` checks
   every construct pattern of a Construct rule, with the message `each of its construct patterns needs a

@@ -125,7 +125,8 @@ Each message is quoted as the compiler prints it.
   run if a condition should see them.
 - **A computation that fails writes part of R.** A division by zero (or, on oxigraph, an integer past
   64 bits) leaves the value unbound; the rule still fires and writes R without the triples holding it,
-  silently. Guard a division with a filter that the divisor is positive. Digits past the 18th, and some
+  silently (under `target = "srl"`, SPARQL-RL drops the match instead: F-37). Guard a division with a
+  filter tree: `_Function_if( lessThan(?b, 0), true, lessThan(0, ?b) )`. Digits past the 18th, and some
   result datatypes, differ between stores: `SparqlRules/documentation/numeric-model.md`.
 - **Triple terms** (RDF 1.2, `target = "sparql12"` or `"srl"`; guide: `SparqlRules/documentation/triple-terms.md`,
   examples: `SparqlRules/examples/triple-terms/`): a variable inside `<<( … )>>` is one of the

@@ -34,6 +34,9 @@ CELLS = {
     "ROUND(-2.5)": {"oxigraph": ("-2", "decimal"), "rdflib": ("-2", "decimal"), "fuseki": ("-2", "decimal")},
     "-ROUND(2.5)": {"oxigraph": ("-3", "decimal"), "rdflib": ("-3", "integer"),                  # F-5
                     "fuseki": ("-3", "decimal")},
+    "ROUND(-0.5e0)": {"oxigraph": ("-0", "double"), "rdflib": ("0", "double"), "fuseki": NOT_MEASURED},
+    '"01"^^<http://www.w3.org/2001/XMLSchema#integer> = 1': {"oxigraph": ("true", "boolean"),
+                                                            "rdflib": ("true", "boolean"), "fuseki": NOT_MEASURED},
     "1 = 1.0": {"oxigraph": ("true", "boolean"), "rdflib": ("true", "boolean"), "fuseki": NOT_MEASURED},
     "1 = 1e0": {"oxigraph": ("true", "boolean"), "rdflib": ("true", "boolean"), "fuseki": NOT_MEASURED},
 }
@@ -45,7 +48,7 @@ def _value(backend, expression):
     projected variable is unbound."""
     b = make_backend(backend)
     rows = b.select(f"SELECT ?x ?v WHERE {{ VALUES ?x {{ 1 }} BIND({expression} AS ?v) }}", ["?x", "?v"], {})
-    assert len(rows) == 1                     # an error leaves ?v unbound and keeps the row (§18.6)
+    assert len(rows) == 1                     # an error leaves ?v unbound and keeps the row (§18.5, Extend)
     v = rows[0].get("?v")
     return None if v is None else (v.toPython(), str(v.datatype).removeprefix(XSD))
 
