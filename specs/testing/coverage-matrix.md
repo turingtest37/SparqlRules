@@ -11,7 +11,7 @@ oxigraph and rdflib). Specs: [01-pytest-suite.md](01-pytest-suite.md) (TEST-1),
 
 | Code | Reference | Independent? |
 |---|---|---|
-| **H** | hand-worked `expected.trig`, or `expect_error`, compared by `conformance.run_case` | yes (by policy, CONF-2.7), but compared with a numeric tolerance (CONF-3.B1); every comparison recorded in `build/reports/` since vNEXT (CONF-3.13 to 3.15) |
+| **H** | hand-worked `expected.trig`, or `expect_error`, compared by `conformance.run_case` | yes (by policy, CONF-2.7); numbers compared by datatype and value, any lexical form (CONF-3.3); every comparison recorded in `build/reports/` since vNEXT (CONF-3.13 to 3.15) |
 | **A** | expected values written by hand inside a test (`assert x == {...}`, substrings) | partial: a hand calculation of selected facts, not the whole output, not through a shared helper, no report |
 | **X** | cross-check between two implementations (SparqlPatterns shapes vs the compiler) plus a hand table | yes |
 | **S** | smoke only: it parses, compiles or runs without error | no |
@@ -30,7 +30,7 @@ There are **no golden files** in this repository (golden files are an applicatio
 | `construct` (own graph, cleared once per run) | `construct/basic`, `reader-after`, `refresh`, `two-writers` + 8 refusals | H |
 | `history` (RUN-4: records, net change, construct and archive under history, refusals) | `history/*` cases; `tests/test_history.py` (sequence numbers across runners, reading, revert, rollback, the shape) | H, A |
 | `bindText` | `bindText/concat`, `order/derived`, `order/sequence` | H |
-| `bindExpression`, `fn/*` (all 10 functions) | `bindExpression/*` (6), `forEach/order`, `requiresDatatype/computed-*` | H — result **datatypes not checked** (CONF-3.B1) |
+| `bindExpression`, `fn/*` (all 10 functions) | `bindExpression/*` (6), `forEach/order`, `requiresDatatype/computed-*` | H, result datatypes checked (CONF-3.3) |
 | `filterText` | `filterText`, `filterText/reads-minted` | H |
 | `filterExpression` | `filterExpression` (only `fn/lessThan`) | H |
 | `aggregation`, `agg/*` (all 5) | `aggregation`, `aggregation/ungrouped`, `ungrouped-empty`, `oneOf/*-aggregation`, `requiresDatatype/folded` | H — datatypes not checked |

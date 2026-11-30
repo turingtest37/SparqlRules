@@ -38,15 +38,17 @@ pytest with one test per case and backend.
      - otherwise: compare (CONF-3.3).
   7. If `known`: `("XPASS", "passes, though listed as a known failure (<known>)")` when ok, else
      `("XFAIL", <known>)`. Without `known`: `("PASS", "")` or `("FAIL", <detail>)`.
-- **CONF-3.3** `[since v0.1.0]` Comparison (`conformance.quads`): each dataset becomes a Python
+- **CONF-3.3** `[since v0.1.0]` `[changed vNEXT: numbers compared by datatype and value, F-5, D1 of Q-27]` Comparison (`conformance.quads`): each dataset becomes a Python
   `set` of `(s, p, o, g)`:
   - `g` is the graph IRI, or `None` for the default graph (the default graph is identified by
     `rulebase.default_graph(ds).identifier`, which handles rdflib's `default_graph` /
     `default_context` naming);
   - an object literal whose datatype IRI string ends with one of `#decimal`, `#integer`,
-    `#double`, `#float`, `#int`, `#long` becomes `("number", o.toPython())`, so numbers compare by
-    Python value **across datatypes** (`9`, `9.0`, `"9.0E0"^^xsd:double` are equal;
-    CONF-3.B1); other numeric datatypes (`xsd:short`, `xsd:nonNegativeInteger`, …) compare as
+    `#double`, `#float`, `#int`, `#long` becomes `("number", <datatype IRI>, o.toPython())`, so a
+    number equals another of the **same datatype** and the same value, whatever its lexical form
+    (`2.50` and `2.5` as `xsd:decimal`; `"9.0E0"` and `"9e0"` as `xsd:double`), and never one of
+    another datatype (`9`, `9.0`, `"9.0E0"^^xsd:double` are three different results). Before vNEXT
+    the datatype was not part of the comparison (CONF-3.B1); other numeric datatypes (`xsd:short`, `xsd:nonNegativeInteger`, …) compare as
     RDF terms;
   - every other term compares by rdflib term equality; **blank nodes compare by identifier**,
     so a blank node never matches across the two datasets (CONF-3.B3).
@@ -234,7 +236,8 @@ of their own. Behaviour stated above for those paths was confirmed on 2026-10-29
 
 ## Suspected bugs
 
-- **CONF-3.B1** `src/sparqlrules/conformance.py:36, 55–56`: numbers are compared by Python value
+- **CONF-3.B1** (**fixed in vNEXT**, CONF-3.3, F-5; the two references it hid, `aggregation`'s means and
+  `bindExpression/roundHalfAwayFromZero`, re-worked by hand as `xsd:decimal`) `src/sparqlrules/conformance.py:36, 55–56`: numbers are compared by Python value
   across datatypes. Confirmed: changing `bindExpression/arithmetic`'s expected `ex:calc 9.0`
   (decimal) to `"9"^^xsd:integer` or `"9.0E0"^^xsd:double` still PASSes on oxigraph and rdflib.
   So the case's own claim "Dividing integers gives a decimal" is not checked, nor is the result
