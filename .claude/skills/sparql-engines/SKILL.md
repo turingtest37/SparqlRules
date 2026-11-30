@@ -130,8 +130,9 @@ on, from `w3c-sparql12-rl.html`:
   `docs/`): `WHERE DATA` / `NOT DATA` (match the base graph only, `.evaldata`) are renamed `WHERE GROUND` /
   `NOT GROUND` (`.evalground`), grammar [11] and [18]; a new §4.2.3 "In-use Blank Nodes" (feature at risk,
   issue 1445): a labelled blank node in a body is a variable, and, as in SPARQL Query, should not occur
-  across what would be two BGPs; well-formedness moved to §4.2.4. Nothing else changed: the grammar
-  otherwise, §3.6, §4.3, §4.4, §6.5 and the aggregates are word for word the same. srul: patterns cannot
+  across what would be two BGPs; well-formedness moved to §4.2.4. Apart from that rename (which
+  also reaches §4.1, §4.3, §4.3.2 and §6.5) and editorial changes (§3.9 adds "the ground facts", the
+  media type's `\U` note, cited dates), the grammar, §3.6, §4.3, §4.4, §6.5 and the aggregates are the same. srul: patterns cannot
   hold a blank node (RB-6.65), so issue 1445 does not reach the `srl` output.
 
 ### Eyeleng (measured 2026-11-30, Q-23)

@@ -277,12 +277,10 @@ night as Phase 4 of Q-7 (Q-18); this item keeps what remains.
 **What exists.** On `feature/sparql12-targets`: the target setting (TGT-1), `sparql12` with triple terms
 (TT-1) and `srl` (SRL-1), with the guide `documentation/sparql-rl.md` and the skills (Phase 5, reviewed:
 APPROVE, 2026-11-30). `srl` is compile-only, checked against documents written by hand and refusals in
-the conformance suite. SRL-1.1 pins the Working Draft of 12 November 2026. Since then SPARQL-RL has had drafts dated
-15 and 26 November; the 26 November draft marks issue 1445 (blank nodes in rule bodies under the in-use
-conditions) as a feature at risk. Two independent implementations are reported, neither installed or
-run here: Eyeleng, in JavaScript (github.com/eyereasoner/eyeleng), and a Lean 4 one in factoidal-core
-whose pull request 163 reports 239 of 239 W3C suite cases passing. The sparql-engines skill's "no
-SPARQL-RL engine is known" (2026-11-13) is out of date; correct it once one is measured (R-12).
+the conformance suite. When this item was written (Q-20), SRL-1.1 pinned the Working Draft of 12 November
+2026, and two independent implementations were reported but not run here: Eyeleng, in JavaScript
+(github.com/eyereasoner/eyeleng), and a Lean 4 one in factoidal-core whose pull request 163 reports 239 of
+239 W3C suite cases passing. Both points have moved since: see Progress below.
 
 **Steps.**
 

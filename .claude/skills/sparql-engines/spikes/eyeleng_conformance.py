@@ -6,8 +6,8 @@ from pathlib import Path
 import pyoxigraph as ox
 from rdflib import Dataset
 
-from sparqlrules.conformance import quads, parse, _show
-from sparqlrules.rulebase import RuleBase, default_graph
+from sparqlrules.conformance import quads, parse, _show  # _show is private: fine for a spike
+from sparqlrules.rulebase import RuleBase
 from sparqlrules import rdfio
 
 def term(x):

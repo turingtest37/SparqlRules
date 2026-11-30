@@ -39,7 +39,7 @@ untracked; leave it.
    Then update SRL-1.1, the listing header of SRL-1.3, the draft date in TGT-1, the 14 `expected.srl`
    files whose header names the draft, and `src/` (16 lines on this branch name "12 November 2026"), and
    run `sparqlrules conformance --target srl` and pytest.
-   **Done (Q-22), Claude Code, 2026-11-30** (`bd8dd1c` specs, `fe26449` code). Compared: `DATA` became
+   **Done (Q-22), Claude Code, 2026-11-30** (`36ce0c6` specs, `4916f64` code). Compared: `DATA` became
    `GROUND`; a new §4.2.3 on blank nodes in a body (issue 1445, at risk); well-formedness is §4.2.4. None
    changes a text `srl` writes: only the header date and the section numbers. The developer: follow every
    WD. The 12 November copy is kept as `docs/w3c-sparql12-rl-20261112.html`. Only 2 lines in `src/` named

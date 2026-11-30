@@ -10,8 +10,9 @@ each Working Draft as it is published, so the output may change with it. The exa
 [`specs/compiler/srl-generation.md`](../specs/compiler/srl-generation.md) (SRL-1) and
 [`specs/compiler/targets.md`](../specs/compiler/targets.md) (TGT-1).
 
-**Compile-only.** No SPARQL-RL engine is known yet. SparqlRules writes the text but cannot run it:
-`Runner` refuses an `srl` rule base. The text is checked against documents written by hand, not by
+**Compile-only.** SparqlRules writes the text but cannot run it: `Runner` refuses an `srl` rule base.
+Independent engines exist (Eyeleng ran every compiling case once, outside the test suite, on 2026-11-30;
+see SRL-1.14), but none is part of SparqlRules yet. The text is checked against documents written by hand, not by
 running it (see *What is checked* below).
 
 ## Turning it on

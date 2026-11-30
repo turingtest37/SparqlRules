@@ -387,7 +387,7 @@ def test_other_targets_are_unchanged_by_the_srl_checks(tmp_path):
 
 
 def test_every_expected_srl_is_the_whole_listing():
-    """CONF-2.14, SRL-1.15: the suite's expected.srl files are whole documents, header comments included
+    """SRL-1.3, CONF-3.18: the suite's expected.srl files are whole documents, header comments included
     (CONF-3.18 compares them without comments); only the first line, which says they were written by hand,
     is not the compiler's."""
     from pathlib import Path

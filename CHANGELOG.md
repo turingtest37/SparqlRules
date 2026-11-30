@@ -99,7 +99,7 @@ before this file was started (2026-10-28) are not listed; the published history 
   6.135): named graphs, Rewrite, Construct, archiving, `srul:forEach`, a `oneOf` generator, `bindText` and
   `filterText`, an aggregation over a negative condition, and an order SPARQL-RL's dependencies disagree
   with. Compile-only: `Runner` refuses it, and the methods that write SPARQL raise RB-6.123. The
-  conformance suite checks every case under `srl` against its new `[srl]` table (13 documents written by
+  conformance suite checks every case under `srl` against its new `[srl]` table (14 documents written by
   hand, 52 refusals, 25 that compile; CONF-2.14, CONF-3.18), and `tests/test_srl.py` the rest. The WHERE
   planner now builds typed elements that the SPARQL and SPARQL-RL writers render; every SPARQL text is
   unchanged (4,782 compared). New case `nac/shared-local-name`: two negative conditions each with their own
@@ -113,7 +113,8 @@ before this file was started (2026-10-28) are not listed; the published history 
   `KeyError`. `rdflib<8` in `pyproject.toml`, since `rdfio` uses two rdflib internals.
 - From the re-review: a text announces `VERSION "1.2"` only when the item variables it writes hold a triple
   term (TGT-1.6), not when another of the item's values does; such a rule then runs on rdflib, where it
-  failed with a parser error.
+  failed with a parser error. A test checks that every `expected.srl` in the suite is the whole listing,
+  header comments included (SRL-1.3).
 
 - Several `srul:hasConstructPattern` per rule (VOC-1.21): one R, their union, each pattern written into the graph
   its own `srul:inGraph` names, all from the same solution of L. Assert, rewrite and Construct rules; a Construct
