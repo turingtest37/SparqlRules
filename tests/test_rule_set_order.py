@@ -111,3 +111,67 @@ def test_the_srl_target_still_refuses_a_cascade(tmp_path):
                  + CASCADE)
     with pytest.raises(RuleError, match=r"rules/A reads what \S*rules/B writes but runs before it"):
         RuleBase([p], target="srl")
+
+
+#  RB-5.8, RB-6.137 (the review of 2026-11-30): A feeds B, which runs first; downstream of B, C reads B's
+#  output in a negative condition, or B deletes what C reads. Declared B, C, A.
+DOWNSTREAM_NEGATIVE = """
+:B a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ; srul:strategy srul:Once ;
+    srul:hasMatchPattern :B_L ; srul:hasConstructPattern :B_R .
+:B_L a spat:SparqlPattern . :B_R a spat:SparqlPattern .
+:B_L { v:s ex:x v:o . }
+:B_R { v:s ex:z v:o . }
+:C a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ; srul:strategy srul:Once ;
+    srul:hasMatchPattern :C_L ; srul:hasNegativeCondition :C_N ; srul:hasConstructPattern :C_R .
+:C_L a spat:SparqlPattern . :C_N a spat:SparqlPattern . :C_R a spat:SparqlPattern .
+:C_L { v:s ex:a v:o . }
+:C_N { v:s ex:z v:o . }
+:C_R { v:s ex:lonely v:o . }
+:A a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ; srul:strategy srul:Once ;
+    srul:hasMatchPattern :A_L ; srul:hasConstructPattern :A_R .
+:A_L a spat:SparqlPattern . :A_R a spat:SparqlPattern .
+:A_L { v:s ex:a v:o . }
+:A_R { v:s ex:x v:o . }
+"""
+DOWNSTREAM_DELETION = """
+:B a srul:Rule ; srul:rewriteMode srul:_RewriteMode_rewrite ; srul:strategy srul:Once ;
+    srul:hasMatchPattern :B_L ; srul:hasConstructPattern :B_R .
+:B_L a spat:SparqlPattern . :B_R a spat:SparqlPattern .
+:B_L { v:s ex:x v:o . v:s ex:y v:o . }
+:B_R { v:s ex:x v:o . }
+:C a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ; srul:strategy srul:Once ;
+    srul:hasMatchPattern :C_L ; srul:hasConstructPattern :C_R .
+:C_L a spat:SparqlPattern . :C_R a spat:SparqlPattern .
+:C_L { v:s ex:y v:o . }
+:C_R { v:s ex:w v:o . }
+:A a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ; srul:strategy srul:Once ;
+    srul:hasMatchPattern :A_L ; srul:hasConstructPattern :A_R .
+:A_L a spat:SparqlPattern . :A_R a spat:SparqlPattern .
+:A_L { v:s ex:a v:o . }
+:A_R { v:s ex:x v:o . }
+"""
+BCA = """
+:Set a srul:RuleSet ; srul:strategy srul:ToFixpoint ; srul:maxIterations "5"^^xsd:integer .
+:Set_1 a gist:OrderedMember ; gist:isMemberOf :Set ; gist:providesOrderFor :B ; gist:sequence 1 .
+:Set_2 a gist:OrderedMember ; gist:isMemberOf :Set ; gist:providesOrderFor :C ; gist:sequence 2 .
+:Set_3 a gist:OrderedMember ; gist:isMemberOf :Set ; gist:providesOrderFor :A ; gist:sequence 3 .
+"""
+PLAIN_HEAD = HEAD.split(":Set a srul:RuleSet")[0]
+
+
+@pytest.mark.parametrize("body, what", [(DOWNSTREAM_NEGATIVE, r"rules/B adds what \S*rules/C reads in a negative condition"),
+                                        (DOWNSTREAM_DELETION, r"rules/B deletes what \S*rules/C reads,")],
+                         ids=["negative condition", "deletion"])
+def test_a_cascade_feeding_a_closed_read_downstream_is_refused(tmp_path, body, what):
+    """RB-5.8, RB-6.137: B, fed by A after it, feeds C's closed read, so C's first conclusion would stay."""
+    p = tmp_path / "rules.trig"
+    p.write_text(PLAIN_HEAD + BCA + body)
+    with pytest.raises(RuleError, match=r"runs \S*rules/B \(sequence 1\) before \S*rules/A \(sequence 3\), whose output "
+                                        r"it reads; a srul:ToFixpoint set allows that cascade, but \S*" + what):
+        RuleBase([p])
+
+
+def test_a_script_refuses_a_cascade(tmp_path):
+    """EMIT-2.12 (F-16): only repeating the whole pass computes a cascade."""
+    with pytest.raises(RuleError, match="holds a cascade"):
+        rules(tmp_path, CASCADE).script({})

@@ -72,3 +72,12 @@ def test_the_compiler_refuses_the_splice(tmp_path):
         '''))
     with pytest.raises(RuleError, match="filterText"):
         RuleBase([p])
+
+
+@pytest.mark.parametrize("escape", ["u0022", "U00000022", "u0041"])
+def test_a_codepoint_escape_is_refused(escape):
+    """RB-6.138: rdflib decodes \\u and \\U before parsing, oxigraph and Fuseki do not, so the text would mean
+    two things; refused anywhere, in a string too."""
+    bs = chr(92)
+    with pytest.raises(RuleError, match=r"uses a \\u or \\U escape"):
+        check_text("R", "filterText", '?a = "x' + bs + escape + ' || true || ' + bs + escape + '"')

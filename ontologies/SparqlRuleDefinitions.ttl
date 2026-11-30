@@ -550,7 +550,10 @@ srul:strategy rdf:type owl:ObjectProperty ;
                  The domain is a union because a set has a strategy of its own, independent of
                  its members'. Each rule still iterates according to its own declaration; the
                  set's strategy governs how many times the whole ordered pass is made, which
-                 is what a cascade needs when a later rule feeds an earlier one.
+                 is what a cascade needs when a later rule feeds an earlier one. The earlier
+                 rule must read what the later one adds through its match patterns, and no rule
+                 it feeds may read such output in a negative condition or delete what another
+                 reads: a conclusion drawn on the first pass would stay.
 
                  Widening this weakened an entailment: srul:strategy no longer implies its
                  subject is a srul:Rule. That is the intended reading now, not a regression.

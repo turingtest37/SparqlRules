@@ -39,6 +39,9 @@ def check_text(label: str, kind: str, text: str):
     bare = TEXT_SKIP.sub('""', text)
     if re.search("[\"']", TEXT_SKIP.sub(" ", text)):                    # RB-6.136: a string left open
         raise RuleError(f"{label}: {kind} {text!r} has a quote that does not close a string")
+    if re.search(r"\\[uU]", text):                                       # RB-6.138: decoded before parsing
+        raise RuleError(f"{label}: {kind} {text!r} uses a \\u or \\U escape, which some stores decode before "
+                        "they parse the text; write the character itself")
     for ch in "{};#":
         if ch in bare:
             raise RuleError(f"{label}: {kind} {text!r} contains {ch!r} outside a string or IRI")
@@ -136,8 +139,9 @@ class Expressions:
         if name == "if":
             return f"IF({a[0]}, {a[1]}, {a[2]})"
         if name == "roundHalfAwayFromZero":
-            # SPARQL's ROUND rounds halves toward positive infinity (rdflib rounds them away
-            # from zero, against the spec); written this way every store agrees.
+            # SPARQL's ROUND rounds halves toward positive infinity, on every backend (BE-1.12);
+            # this rounds them away from zero. The value agrees everywhere; rdflib 7.6.0 types
+            # -ROUND(x) as xsd:integer where SPARQL gives xsd:decimal (F-5, a [known_failures] entry).
             x = a[0]
             return f"IF({x} < 0, -ROUND(-{x}), ROUND({x}))"
         raise RuleError(f"unknown function {fn}")

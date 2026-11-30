@@ -24,7 +24,19 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 | 5 | F-5 | numbers compared by datatype and value; `aggregation` and `bindExpression/roundHalfAwayFromZero` re-worked by hand (both engines give `xsd:decimal`, measured 2026-11-30) | done (`66d89af`, `d591fcf`): CONF-3.3; two references re-worked by hand; rdflib's `-ROUND(x)` as `xsd:integer` a `[known_failures]` entry |
 | 6 | F-4 | refuse `--script` on a forEach set without `--item` | done (`e9edcbe`, `aadc0f0`): CLI-1.16; `RuleBase.script({})` unchanged |
 | 7 | F-1 | a class read through a variable meets a class written as a constant, both ways; measure order changes first | done (`a15ee5a`, `cdea1f2`): RB-5.5; none of 163 rule bases (examples, suite, lab-safety) changed order, edges or acceptance; srl's F-1 test now compiles, RB-6.133 tested through reference data |
-| 8 | F-16 | later-feeds-earlier edges allowed inside a `ToFixpoint` set; F-31 looked at, not fixed | done (`a6ccca1`, next commit): RB-5.8, a *cascade*: accepted when the earlier rule reads the later one's additions through match patterns only; through a negative condition or a rewrite's deletion still refused (the first pass's conclusion would stay); `srl` still refuses (SRL-1.10). No rule base of the repo changed. F-31 untouched: a rewrite's interface still counts as written, so in a ToFixpoint set its false edge is now accepted as a cascade when read only by match patterns |
+| 8 | F-16 | later-feeds-earlier edges allowed inside a `ToFixpoint` set; F-31 looked at, not fixed | done (`a6ccca1`, `42a1be0`): RB-5.8, a *cascade*: accepted when the earlier rule reads the later one's additions through match patterns only; through a negative condition or a rewrite's deletion still refused (the first pass's conclusion would stay); `srl` still refuses (SRL-1.10). No rule base of the repo changed. F-31 untouched: a rewrite's interface still counts as written, so in a ToFixpoint set its false edge is now accepted as a cascade when read only by match patterns |
+
+**Review 1 (R-10), 2026-11-30: CHANGES REQUESTED.** Blocking: F-16 accepted a cascade feeding a closed read
+downstream (B, C, A with C's negative condition on B's output; or B deleting what C reads), whose stale
+first-pass conclusion `develop` refused. Fixed spec-first (`9447483`, then the next commit): RB-6.137
+checks every rule the cascade feeds. Non-blocking, fixed: `script()` refuses a cascade (EMIT-2.12); F-1's
+new cyclic refusal without a rule set written down (RB-5.5; for the developer to confirm, R-19); `\u`/`\U`
+escapes refused (RB-6.138, measured: rdflib decodes them before parsing); a stale comment in `expr.py`;
+EMIT-2.19's byte-identity claim corrected (U+2028 and kin); the four-quote case; the Fuseki conformance
+command; the worked example's datatypes; the `srul:strategy` scope note; CONF-2.4's tag. The reviewer
+compiled the three applications that pin this repository on both branches: none changed acceptance or
+order. pytest with Fuseki 1628 passed, 1 xfailed; conformance 145 PASS (oxigraph, Fuseki generic and jena,
+srl), rdflib 144 PASS 1 XFAIL; orders, edges, refusals and 3708 texts unchanged.
 
 ## Handoff, 2026-11-30: the SPARQL 1.2 work (done, merged)
 

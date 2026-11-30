@@ -339,6 +339,7 @@ class RuleBase(Emitter):
         if self.for_each is not None:
             self._check_for_each()
         self.set_strategy, self.set_max_iterations = SRUL.Once, None
+        self.cascades = []          # (writer, reader) edges a ToFixpoint set accepts (RB-5.8)
         if self.rule_set is None:
             self.rules = self.derived_order()
         else:
@@ -1114,13 +1115,18 @@ class RuleBase(Emitter):
         reads -- except in a srul:forEach set, where a later member reading an earlier one's
         output is the next item reading this one's."""
         rs = self.rule_set
+        strategy, limit = self._strategy(rs, self.label)
         if self.for_each is None:
-            fixpoint = self._strategy(rs, self.label)[0] == SRUL.ToFixpoint
-            for a, b in self.dependency_edges():
-                if self.positions[a.iri] >= self.positions[b.iri] and not (fixpoint and self._cascade(a, b)):
+            edges = self.dependency_edges()
+            for a, b in edges:
+                if self.positions[a.iri] < self.positions[b.iri]:
+                    continue
+                if not (strategy == SRUL.ToFixpoint and self._cascade(a, b)):        # RB-5.8, RB-6.91
                     raise RuleError(f"{self.label}: runs {b.label} (sequence {self.positions[b.iri]}) no "
                                     f"later than {a.label} (sequence {self.positions[a.iri]}), whose output it reads")
-        strategy, limit = self._strategy(rs, self.label)
+                self.cascades.append((a, b))
+            for a, b in self.cascades:
+                self._check_downstream(a, b, edges)
         if strategy == SRUL.ToFixpoint:
             for a in self.archives:
                 raise RuleError(f"{self.label}: {a.label} is an archiving rule, which copies a graph once per run; "
@@ -1223,18 +1229,45 @@ class RuleBase(Emitter):
 
         return _meet(a.writes, b.reads)
 
+    def _closed(self, a: Rule, b: Rule) -> str | None:
+        """How b reads a's output in a way a repeated pass cannot revise (RB-5.8): "negative" when what a
+        adds meets b's negative conditions, "deletion" when what a rewrite deletes meets what b reads."""
+        def keys(r, parts):
+            ctx = [t for part in (*r.match, *r.negatives) for t in part.triples]
+            return {(self._graph(scope), k) for scope, ts in parts for k in self._keys(ts, ctx)}
+        if _meet(keys(a, [(p.scope, p.triples) for p in a.construct_patterns]),
+                 keys(b, [(p.scope, p.triples) for p in b.negatives])):
+            return "negative"
+        if a.rewrite and _meet(keys(a, self.rewrite_templates(a)[0]), b.reads):
+            return "deletion"
+        return None
+
     def _cascade(self, a: Rule, b: Rule) -> bool:
         """RB-5.8 (F-16): may a srul:ToFixpoint set run b before a, which feeds it? Only if b reads a's
         output through its match patterns alone: a repeated pass then gives b what a added. What b reads
         in a negative condition, or what a rewrite a deletes, would leave b's first conclusion standing."""
-        def keys(r, parts):
-            ctx = [t for part in (*r.match, *r.negatives) for t in part.triples]
-            return {(self._graph(scope), k) for scope, ts in parts for k in self._keys(ts, ctx)}
-        adds = keys(a, [(p.scope, p.triples) for p in a.construct_patterns])
-        deletes = keys(a, self.rewrite_templates(a)[0] if a.rewrite else [])
-        negatives = keys(b, [(p.scope, p.triples) for p in b.negatives])
         clears = any(graphs_meet(g, gr) for g in a.clears for gr in b.graph_reads)
-        return not clears and not _meet(adds, negatives) and not _meet(deletes, b.reads)
+        return not clears and self._closed(a, b) is None
+
+    def _check_downstream(self, a: Rule, b: Rule, edges: list):
+        """RB-5.8, RB-6.137: every rule fed by b, b included, keeps adding over the passes, so none of them
+        may feed a closed read, which would see its output before the cascade is complete."""
+        fed, todo = {b.iri}, [b]
+        while todo:
+            r = todo.pop()
+            for x, y in edges:
+                if x is r and y.iri not in fed:
+                    fed.add(y.iri)
+                    todo.append(y)
+        for x, y in edges:
+            how = self._closed(x, y) if x.iri in fed else None
+            if how:
+                what = f"adds what {y.label} reads in a negative condition" if how == "negative" \
+                    else f"deletes what {y.label} reads"
+                raise RuleError(f"{self.label}: runs {b.label} (sequence {self.positions[b.iri]}) before {a.label} "
+                                f"(sequence {self.positions[a.iri]}), whose output it reads; a srul:ToFixpoint set "
+                                f"allows that cascade, but {x.label} {what}, so a conclusion drawn on the first pass "
+                                "would stay")
 
     def dependency_edges(self) -> list:
         return [(a, b) for a in self.rules for b in self.rules if a is not b and self._feeds(a, b)]

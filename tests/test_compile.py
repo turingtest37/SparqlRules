@@ -372,7 +372,7 @@ def test_the_update_writes_a_long_string_unindented(tmp_path, shape):
     ('?a ?b "x" .\n?c ?d ?e .', '  ?a ?b "x" .\n  ?c ?d ?e .'),                     # no long string
     ('?a ?b """one\ntwo""" .\n?c ?d ?e .', '  ?a ?b """one\ntwo""" .\n  ?c ?d ?e .'),
     ("FILTER(?n = '''one\n  two''')\n?c ?d ?e .", "  FILTER(?n = '''one\n  two''')\n  ?c ?d ?e ."),
-    ('?a ?b """say "hi""""\n?c ?d ?e .', '  ?a ?b """say "hi""""\n  ?c ?d ?e .'),       # a run of four
+    ('?a ?b """say "hi" \nthere"""\n?c ?d ?e .', '  ?a ?b """say "hi" \nthere"""\n  ?c ?d ?e .'),   # a quote inside
     ('?a <http://x/it\'s#"""> ?b .\n?c ?d ?e .', '  ?a <http://x/it\'s#"""> ?b .\n  ?c ?d ?e .'),
     ('?a ?b "\\"""" .\n?c ?d ?e .', '  ?a ?b "\\"""" .\n  ?c ?d ?e .'),             # escaped, then a short ""
     ('# a """ in a comment\n?c ?d ?e .', '  # a """ in a comment\n  ?c ?d ?e .'),
@@ -440,3 +440,11 @@ def test_a_reader_of_classes_sees_the_written_class(tmp_path, backend):
     run.run()
     had = {str(o) for s, p, o in run.backend.dataset().triples((None, URIRef("https://example.org/t/hadClass"), None))}
     assert had == {"https://example.org/t/Flagged"}
+
+
+@pytest.mark.parametrize("sep", [0x2028, 0x2029, 0x85, 0x0b, 0x0c, 0x1c])
+def test_indent_sparql_splits_lines_at_newlines_only(sep):
+    """EMIT-2.19: textwrap.indent also split at these, inside a short string; indent_sparql does not."""
+    from sparqlrules.emit import indent_sparql
+    text = '?a ?b "x' + chr(sep) + 'y" .\n?c ?d ?e .'
+    assert indent_sparql(text, "  ") == '  ?a ?b "x' + chr(sep) + 'y" .\n  ?c ?d ?e .'

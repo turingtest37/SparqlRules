@@ -195,10 +195,12 @@ def test_the_worked_examples_give_their_worked_results(backend):
     their headers."""
     EX = Namespace("http://example.org/orders/")
     _, after = _run_on_itself("example_aggregation_rule.trig", backend)
-    got = {(s, p, o.toPython()) for s, p, o, g in after
+    got = {(s, p, str(o.datatype).split("#")[-1], o.toPython()) for s, p, o, g in after
            if g is None and p in (EX.total, EX.lineCount, EX.meanLine)}
-    assert got == {(EX.o1, EX.total, 65), (EX.o1, EX.lineCount, 3), (EX.o1, EX.meanLine, 22),
-                   (EX.o2, EX.total, 7), (EX.o2, EX.lineCount, 1), (EX.o2, EX.meanLine, 7)}
+    #  SUM and COUNT of integers are integers; ROUND of a decimal division is a decimal (CONF-3.3)
+    assert got == {(EX.o1, EX.total, "integer", 65), (EX.o1, EX.lineCount, "integer", 3),
+                   (EX.o1, EX.meanLine, "decimal", 22), (EX.o2, EX.total, "integer", 7),
+                   (EX.o2, EX.lineCount, "integer", 1), (EX.o2, EX.meanLine, "decimal", 7)}
 
     BK = Namespace("http://example.org/booking/")
     _, after = _run_on_itself("example_for_each_rule_set.trig", backend)

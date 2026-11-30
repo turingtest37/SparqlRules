@@ -45,9 +45,8 @@ def _long_string_at_end(line: str, inside: str | None) -> str | None:
         if inside:
             if c == "\\":
                 i += 2
-            elif line.startswith(inside, i):
-                run = len(line[i:]) - len(line[i:].lstrip(inside[0]))
-                i, inside = i + run, None          # a run of 4 or 5 quotes ends with the string's own
+            elif line.startswith(inside, i):       # the first delimiter closes it (§19.8)
+                i, inside = i + 3, None
             else:
                 i += 1
         elif c == "#":
@@ -638,6 +637,10 @@ class Emitter:
         `unroll` times: a static script cannot say 'until nothing changes'. An archiving rule
         needs the run's time, `now`, to name its copy."""
         self._sparql_only("script")
+        if getattr(self, "cascades", None):         # EMIT-2.12 (F-16)
+            raise RuleError(f"{self.label}: holds a cascade (a later rule feeds an earlier one), which only "
+                            "repeating the whole pass until nothing changes computes; a script cannot, so run it "
+                            "with the runner")
         from .rulebase import Archive
         ops, cleared = [], set()
         for i, r in enumerate(self.steps, 1):

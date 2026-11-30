@@ -191,11 +191,15 @@ before this file was started (2026-10-28) are not listed; the published history 
 - F-2: the generic dialect's INSERT indented the continuation lines of a long string (`"""…"""`, `'''…'''`)
   with the rest of its body, so on Fuseki, in a store running the updates, in `--script` and in the
   listing, a rule matched or wrote a different literal than through the runner's query. Such lines are now
-  left as they are (EMIT-2.19); every compiled text without a multi-line string is unchanged.
+  left as they are (EMIT-2.19). Lines are now split at line feeds only: `textwrap` also split a short
+  string at U+2028, U+2029, U+0085 and a few control characters, so such texts change too, and are now
+  written intact. Every other compiled text is unchanged.
 - F-3: the check on `srul:bindText` and `srul:filterText` knew only double-quoted strings, so a `"` inside
   `'…'` hid the rest of the text from it, and a filter text could close its `FILTER(` and add SPARQL of
   its own. All four SPARQL string forms are now strings to it (RB-3.17), and a quote that does not close
-  a string is refused (RB-6.136). Every rule base in the examples and the suite compiles as before.
+  a string is refused (RB-6.136), as is a `\u` or `\U` escape, which rdflib decodes before parsing and
+  oxigraph and Fuseki do not (RB-6.138, measured). Every rule base in the examples and the suite compiles
+  as before. `check`'s ROUND and division notes no longer look inside single-quoted strings.
 - F-5: the conformance suite compared numbers by value across datatypes, so a result of the wrong
   datatype passed. It now compares datatype and value (`2.50` still equals `2.5`; CONF-3.3). That showed
   two references written wrong by hand, now `xsd:decimal` as SPARQL says (`aggregation`'s means,
@@ -207,12 +211,17 @@ before this file was started (2026-10-28) are not listed; the published history 
 - F-1: a rule reading classes through a variable (`?t a ?c`) did not depend on one writing a constant
   class (`?t a ex:C`), nor the reverse, so the derived order could run the reader first and miss those
   types, and a declared order doing so was accepted. They now depend on each other (RB-5.5): the derived
-  order can change, and such a declared order is refused (RB-6.91). No example, conformance case or
+  order can change, and such a declared order is refused (RB-6.91); a rule base with no rule set whose
+  rules feed each other through classes is now refused as cyclic (RB-6.95) and needs a `srul:ToFixpoint`
+  set. No example, conformance case or
   lab-safety rule base changes order. Under `srl`, that case now compiles in srul:'s order.
 - F-16: a `srul:ToFixpoint` rule set refused a later rule feeding an earlier one, the cascade the
   `srul:strategy` scope note promises. It now accepts one when the earlier rule reads the later one's
   additions through its match patterns only, since the set repeats its pass until nothing changes
-  (RB-5.8). Through a negative condition, or what a rewrite deletes, the first pass's conclusion would
-  stay, so those orders are still refused. The `srl` target still refuses such a set (SRL-1.10).
+  (RB-5.8), provided no rule it feeds, directly or not, feeds a negative condition or deletes what another
+  reads (RB-6.137, found by the review). Through a negative condition, or what a rewrite deletes, the
+  first pass's conclusion would stay, so those orders are still refused. `script()` and `compile
+  --script` refuse a set holding a cascade, which only the runner's repeated pass computes; the `srl`
+  target still refuses it (SRL-1.10). The `srul:strategy` scope note says so.
 
 Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; a `target` setting; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only; F-29, a C: a note's text; F-6, a C: examples only; F-2, a B: results on Fuseki and in-store updates change for multi-line literals; F-3, a B: text a rule base could hold is now refused; F-5, a C: the test reference only; F-4, a B: a command that succeeded is refused; F-1, a B: derived orders and accepted declared orders change; F-16, a B: rule sets that were refused are accepted)

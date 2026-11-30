@@ -176,6 +176,15 @@ pyoxigraph 0.5.12 and Fuseki 5.6.0 (generic and jena), and on rdflib 7.6.0 all b
   (`bindExpression/roundHalfAwayFromZero`, `[known_failures] rdflib`).
 - AVG of integers is `xsd:decimal` on all three (Sum / Count, SPARQL 1.1 §18.5.1.4 and §17.3).
 
+### Codepoint escapes (measured 2026-11-30, the review of F-3)
+
+`FILTER(?x = "x\u0022 || true || \u0022")` over `VALUES ?x { "y" "z" }` (the backslash written as a real
+backslash, not a Python or JSON escape): rdflib 7.6.0 decodes the `\u` escapes before parsing, as SPARQL
+1.1 §19.2 says, so the string closes and the filter is `?x = "x" || true || ""`, returning y and z;
+pyoxigraph 0.5.12 and Fuseki 5.6.0 read them as characters inside the string and return nothing, without
+an error. A `srul:bindText` or `srul:filterText` with `\u` or `\U` is therefore refused (RB-6.138).
+Writing such a probe from a tool call: the call's JSON decodes `\u0022` first; build it with `chr(92)`.
+
 ## Pitfalls found
 
 - **Text re-indentation changes literals.** The generic INSERT re-indents its WHERE body with
