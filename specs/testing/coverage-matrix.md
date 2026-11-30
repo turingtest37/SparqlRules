@@ -30,7 +30,7 @@ There are **no golden files** in this repository (golden files are an applicatio
 | `construct` (own graph, cleared once per run) | `construct/basic`, `reader-after`, `refresh`, `two-writers` + 8 refusals | H |
 | `history` (RUN-4: records, net change, construct and archive under history, refusals) | `history/*` cases; `tests/test_history.py` (sequence numbers across runners, reading, revert, rollback, the shape) | H, A |
 | `bindText` | `bindText/concat`, `order/derived`, `order/sequence` | H |
-| `bindExpression`, `fn/*` (all 10 functions) | `bindExpression/*` (6), `forEach/order`, `requiresDatatype/computed-*` | H, result datatypes checked (CONF-3.3) |
+| `bindExpression`, `fn/*` (all 10 functions) | `bindExpression/*` (8, two of them the numeric edges every store agrees on, BE-1.19), `forEach/order`, `requiresDatatype/computed-*` | H, result datatypes checked (CONF-3.3) |
 | `filterText` | `filterText`, `filterText/reads-minted` | H |
 | `filterExpression` | `filterExpression` (only `fn/lessThan`) | H |
 | `aggregation`, `agg/*` (all 5) | `aggregation`, `aggregation/ungrouped`, `ungrouped-empty`, `oneOf/*-aggregation`, `requiresDatatype/folded` | H — datatypes not checked |

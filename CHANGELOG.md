@@ -131,6 +131,16 @@ before this file was started (2026-10-28) are not listed; the published history 
   `examples/example_pattern_id_rule.trig`, the conformance feature `patternId` with 17 cases
   (`validation/conformance/patternId/`), and `tests/test_pattern_id.py`. No rule without an identifier triple
   compiles differently.
+- Where the Datalog fragment ends (B-7, SRL-1.17): `documentation/datalog-fragment.md` says which rule bases
+  mean what SPARQL 1.2 RL means, which part of Datalog they use, and why each feature outside the line is
+  outside; a test keeps its table in step with the `srl` refusals. The README links it.
+- The closed world and the numeric model (B-11): a scope note on `srul:hasNegativeCondition` says it is
+  negation as failure, and the README how to run rules beside OWL reasoning; a scope note on
+  `srul:Function` and `documentation/numeric-model.md` say what each store computes at the edges (BE-1.19,
+  measured, pinned by `tests/test_numeric_model.py`), including that a failed computation writes R without
+  the triples holding its value. Two conformance cases, `bindExpression/decimal-exact` and
+  `divide-by-zero`, pin what every store agrees on. `srul:_Function_divide`'s definition no longer says
+  "exactly". Found: F-36, rdflib's numeric datatypes at the edges.
 
 ### Changed
 - A rule with two or more construct patterns now loads, where it was refused (RB-6.56 now reads `needs at least
@@ -224,4 +234,4 @@ before this file was started (2026-10-28) are not listed; the published history 
   --script` refuse a set holding a cascade, which only the runner's repeated pass computes; the `srl`
   target still refuses it (SRL-1.10). The `srul:strategy` scope note says so.
 
-Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; a `target` setting; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only; F-29, a C: a note's text; F-6, a C: examples only; F-2, a B: results on Fuseki and in-store updates change for multi-line literals; F-3, a B: text a rule base could hold is now refused; F-5, a C: the test reference only; F-4, a B: a command that succeeded is refused; F-1, a B: derived orders and accepted declared orders change; F-16, a B: rule sets that were refused are accepted)
+Version bump: A (several construct patterns per rule and a pattern's identifier, both B, ride on it; the vocabularies' namespaces, ontology IRIs and file names change, and the Python names `GISTR`/`GISTP` become `SRUL`/`SPAT`; before that, B: a run's history: new vocabulary terms and an opt-in Runner option; a `target` setting; F-30 changes results on Fuseki for runner-applied rewrites over non-canonical literals; F-20, a B: `check` reports what it crashed on; F-32, a C: listing order only; F-29, a C: a note's text; F-6, a C: examples only; F-2, a B: results on Fuseki and in-store updates change for multi-line literals; F-3, a B: text a rule base could hold is now refused; F-5, a C: the test reference only; F-4, a B: a command that succeeded is refused; F-1, a B: derived orders and accepted declared orders change; F-16, a B: rule sets that were refused are accepted; B-7 and B-11, a C: documentation, scope notes and tests)

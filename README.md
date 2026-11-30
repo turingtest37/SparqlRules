@@ -196,12 +196,14 @@ whether its working copy had uncommitted changes, and a hash of every file read;
 | | pyoxigraph | rdflib | Fuseki (Jena 5) |
 |---|---|---|---|
 | Speed | fast store; each query is parsed afresh | slow store; queries prepared once | a server; rules run in it as updates, sent in batches |
-| Arithmetic | 18 fraction digits, division truncates, `ROUND` per the SPARQL spec | Python `Decimal`, 28 significant digits; `ROUND` per the SPARQL spec | 24 fraction digits, division rounds, `ROUND` per the SPARQL spec |
+| Arithmetic | 18 fraction digits, division truncates, `ROUND` per the SPARQL spec; integers within 64 bits | Python `Decimal`, 28 significant digits; `ROUND` per the SPARQL spec; some result datatypes differ from SPARQL's | 24 fraction digits, division rounds, `ROUND` per the SPARQL spec |
 
 A ruleset chooses its backend in `sparqlrules.toml`: `oxigraph`, `rdflib`, or
 `fuseki:<dataset URL>` (`fuseki` alone reads the URL from `$SPARQLRULES_FUSEKI`).
-`srul:_Function_roundHalfAwayFromZero` compiles to `IF(x < 0, -ROUND(-x), ROUND(x))`, which
-every backend agrees on. pyoxigraph 0.4.11
+`srul:_Function_roundHalfAwayFromZero` compiles to `IF(x < 0, -ROUND(-x), ROUND(x))`, whose value
+every backend agrees on (rdflib types a negative result as an integer). Where the backends' arithmetic
+differs, and what a rule does when a computation fails, is in
+[`documentation/numeric-model.md`](documentation/numeric-model.md). pyoxigraph 0.4.11
 to 0.5.11 had a bug where zero times a fractional decimal left the variable unbound; the package
 requires 0.5.12 or later, and the conformance case `bindExpression/multiply-zero` guards it.
 
@@ -214,6 +216,25 @@ Jena keeps a set of quads, so the general INSERT's "only what is not there yet" 
 buys nothing (100,000 drugs on TDB2: 18.6 s general, 4.1 s plain, 65 s as SELECT and apply).
 Configure the dataset with `tdb2:unionDefaultGraph false`, as is the default: a union default
 graph makes a pattern with no `srul:inGraph` match every graph. See `backends/fuseki.py`.
+
+## What the rules mean
+
+### Where the Datalog fragment ends
+
+Part of what `srul:` rules can say is a logic program: assert rules over the default graph, with
+negative conditions and aggregations, mean what the same rules mean in SPARQL 1.2 RL, the W3C's
+Datalog-style rules language, and the `srl` target writes them in it. Rewrite and Construct modes, named
+graphs, `srul:forEach` and the rest are outside that line: there `srul:` is a graph-transformation
+language with a meaning of its own. [`documentation/datalog-fragment.md`](documentation/datalog-fragment.md)
+says where the line runs and why; `sparqlrules compile --target srl` tells you which side a rule base is on.
+
+### Rules beside OWL reasoning
+
+A negative condition is negation as failure: "no such triple" means "no such triple in the store when
+the rule runs". That is a closed-world reading. OWL reads the world as open, so a reasoner may later
+entail a triple that makes a condition match, and a conclusion a rule drew without it stays. Rules see
+what is in the store, nothing more: if they should see entailments, materialise them (run the reasoner
+and add its inferences) before the rules run, and run the rules again after anything they read changes.
 
 ## Validation
 

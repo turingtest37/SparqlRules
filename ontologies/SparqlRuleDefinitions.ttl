@@ -401,8 +401,8 @@ srul:hasNegativeCondition rdf:type owl:ObjectProperty ;
                  rather than filtering the match.
                  """ ,
                                          """
-                 Zero or more, unlike hasConstructPattern which is exactly one (and
-                 hasMatchPattern, which is at least one). Each condition is its own named graph and compiles to its own
+                 Zero or more, unlike hasConstructPattern and hasMatchPattern, which are
+                 at least one. Each condition is its own named graph and compiles to its own
                  FILTER NOT EXISTS, so several are conjunctive: every one of them must fail
                  to match.
 
@@ -411,6 +411,13 @@ srul:hasNegativeCondition rdf:type owl:ObjectProperty ;
                  condition reads \"... and there is no such thing for THIS binding\". A
                  variable appearing only inside the condition is existentially quantified
                  there by ordinary SPARQL scoping: \"there is no X at all such that ...\".
+                 """ ,
+                                         """
+                 Negation as failure, a closed-world reading: \"does not match\" means \"is
+                 not in the store when the rule runs\". OWL's open world would not conclude
+                 from absence, and a reasoner may later entail a triple that makes the
+                 condition match; the conclusion drawn without it stays. For a rule to see
+                 entailments, materialise them before the rules run.
                  """ .
 
 
@@ -812,6 +819,14 @@ srul:Function rdf:type owl:Class ;
                  language, down to rounding and arity. Where SPARQL's built-in differs from
                  that meaning, as ROUND does for negative halves, the definition wins and
                  the compiler emits whatever SPARQL reproduces it.
+                 """ ,
+                             """
+                 Numbers are SPARQL's: integer, decimal, float and double, with XPath's
+                 promotions, so an integer divided by an integer is a decimal. How many digits
+                 a decimal keeps, how large an integer may grow and some result datatypes are
+                 the store's, and stores differ at those edges. A computation that fails, such
+                 as a division by zero, leaves the value unbound, and the rule then writes its
+                 construct pattern without the triples that hold it.
                  """ .
 
 
@@ -1061,7 +1076,7 @@ srul:_Function_and rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/sparqlrules/ns/_Function_divide
 srul:_Function_divide rdf:type owl:NamedIndividual ,
                                srul:Function ;
-                      skos:definition "The first of two numeric arguments divided by the second, exactly: integer arguments give a decimal, never a truncated integer." ;
+                      skos:definition "The first of two numeric arguments divided by the second: integer arguments give a decimal, never a truncated integer, kept to the precision of the store." ;
                       skos:prefLabel "divide" .
 
 

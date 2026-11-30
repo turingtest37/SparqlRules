@@ -1,0 +1,5 @@
+description = """A division by zero leaves the value unbound, and the rule still fires: it writes its construct pattern without the triple that holds the value (RUN-2.6, BE-1.19), on every store."""
+features = ["assert", "bindExpression", "fn/divide"]
+
+[srl]
+compiles = true

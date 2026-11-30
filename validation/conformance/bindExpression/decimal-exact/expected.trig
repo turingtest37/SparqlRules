@@ -1,0 +1,10 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:n1 ex:a 0.1 ; ex:b 0.2 ; ex:c 7 ; ex:d 2 .
+d:n2 ex:a 1.5 ; ex:b -1.5 ; ex:c 1 ; ex:d 4 .
+# Worked by hand: decimals add exactly (0.1 + 0.2 = 0.3; 1.5 + -1.5 = 0.0), and integer / integer is an
+# xsd:decimal (SPARQL 1.1 §17.3): 7 / 2 = 3.5, 1 / 4 = 0.25.
+d:n1 ex:sum 0.3 ; ex:q 3.5 .
+d:n2 ex:sum 0.0 ; ex:q 0.25 .

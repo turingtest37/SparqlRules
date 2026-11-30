@@ -1,0 +1,33 @@
+# bindExpression/decimal-exact: decimal arithmetic is exact, and integer division gives a decimal (BE-1.19).
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Calc a srul:Rule ;
+    skos:prefLabel "a + b, and c / d" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Calc_L ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:sum ;
+                     srul:bindExpression [ srul:function srul:_Function_add ; srul:args ( v:a v:b ) ] ] ,
+                   [ a srul:Binding ; srul:bindsVariable v:q ;
+                     srul:bindExpression [ srul:function srul:_Function_divide ; srul:args ( v:c v:d ) ] ] ;
+    srul:hasConstructPattern :Calc_R .
+:Calc_L a spat:SparqlPattern .
+:Calc_L { v:n ex:a "?a"^^spat:var ; ex:b "?b"^^spat:var ; ex:c "?c"^^spat:var ; ex:d "?d"^^spat:var . }
+v:n a spat:SparqlVariable ; spat:variableText "?n" .
+v:a a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?a" ; spat:requiresDatatype xsd:decimal .
+v:b a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?b" ; spat:requiresDatatype xsd:decimal .
+v:c a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?c" ; spat:requiresDatatype xsd:integer .
+v:d a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?d" ; spat:requiresDatatype xsd:integer .
+:Calc_R a spat:SparqlPattern .
+:Calc_R { v:n ex:sum "?sum"^^spat:var ; ex:q "?q"^^spat:var . }
+v:sum a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?sum" ; spat:requiresDatatype xsd:decimal .
+v:q a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?q" ; spat:requiresDatatype xsd:decimal .

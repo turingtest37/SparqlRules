@@ -120,6 +120,13 @@ Each message is quoted as the compiler prints it.
   the full IRI.
 - **Construct mode clears its graph each run**, before its first writer, and needs a constant
   graph. To write one graph per item (minted), use Assert.
+- **A negative condition reads the store as it is** when the rule runs (negation as failure, a closed
+  world). It does not see what an OWL reasoner would entail: materialise inferences before the rules
+  run if a condition should see them.
+- **A computation that fails writes part of R.** A division by zero (or, on oxigraph, an integer past
+  64 bits) leaves the value unbound; the rule still fires and writes R without the triples holding it,
+  silently. Guard a division with a filter that the divisor is positive. Digits past the 18th, and some
+  result datatypes, differ between stores: `SparqlRules/documentation/numeric-model.md`.
 - **Triple terms** (RDF 1.2, `target = "sparql12"` or `"srl"`; guide: `SparqlRules/documentation/triple-terms.md`,
   examples: `SparqlRules/examples/triple-terms/`): a variable inside `<<( … )>>` is one of the
   pattern's variables like any other, at any depth, so L binds it and R may use it. A triple term is a

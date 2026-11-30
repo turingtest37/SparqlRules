@@ -1,0 +1,10 @@
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+
+d:n1 ex:a 1.0 ; ex:b 0.0 .
+d:n2 ex:a 1.0 ; ex:b 4.0 .
+# Worked by hand: 1.0 / 0.0 is an error, so ?q is unbound for n1 and only the triple without it is
+# written (a template triple with an unbound variable is skipped, SPARQL 1.1 Update §3.1.3; RUN-2.6).
+d:n1 ex:done ex:Yes .
+d:n2 ex:share 0.25 ; ex:done ex:Yes .

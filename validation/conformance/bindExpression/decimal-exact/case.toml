@@ -1,0 +1,5 @@
+description = """Decimals are exact on every store (BE-1.19): 0.1 + 0.2 is 0.3, and 7 / 2 and 1 / 4 are the decimals 3.5 and 0.25, where a store computing in floating point would give 0.30000000000000004."""
+features = ["assert", "bindExpression", "fn/add", "fn/divide"]
+
+[srl]
+compiles = true

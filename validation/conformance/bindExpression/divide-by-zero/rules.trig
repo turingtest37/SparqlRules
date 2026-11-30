@@ -1,0 +1,28 @@
+# bindExpression/divide-by-zero: an error leaves the value unbound; the rest of R is written (RUN-2.6, BE-1.19).
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix spat: <https://w3id.org/sparqlpatterns/ns/> .
+@prefix srul: <https://w3id.org/sparqlrules/ns/> .
+@prefix ex:    <https://example.org/conformance/> .
+@prefix d:     <https://example.org/conformance/data/> .
+@prefix v:     <https://example.org/conformance/var/> .
+@prefix :      <https://example.org/conformance/rules/> .
+
+:Share a srul:Rule ;
+    skos:prefLabel "Each part's share" ;
+    srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:strategy srul:Once ;
+    srul:hasMatchPattern :Share_L ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:q ;
+                     srul:bindExpression [ srul:function srul:_Function_divide ; srul:args ( v:a v:b ) ] ] ;
+    srul:hasConstructPattern :Share_R .
+:Share_L a spat:SparqlPattern .
+:Share_L { v:n ex:a "?a"^^spat:var ; ex:b "?b"^^spat:var . }
+v:n a spat:SparqlVariable ; spat:variableText "?n" .
+v:a a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?a" ; spat:requiresDatatype xsd:decimal .
+v:b a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?b" ; spat:requiresDatatype xsd:decimal .
+:Share_R a spat:SparqlPattern .
+:Share_R { v:n ex:share "?q"^^spat:var ; ex:done ex:Yes . }
+v:q a spat:LiteralVariable , spat:SparqlVariable ; spat:variableText "?q" ; spat:requiresDatatype xsd:decimal .

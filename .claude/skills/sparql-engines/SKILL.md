@@ -176,6 +176,17 @@ pyoxigraph 0.5.12 and Fuseki 5.6.0 (generic and jena), and on rdflib 7.6.0 all b
   (`bindExpression/roundHalfAwayFromZero`, `[known_failures] rdflib`).
 - AVG of integers is `xsd:decimal` on all three (Sum / Count, SPARQL 1.1 §18.5.1.4 and §17.3).
 
+### Numbers at the edges (measured 2026-11-30, B-11)
+
+BE-1.19 holds the table, pinned by `tests/test_numeric_model.py`: digits kept by division, errors
+(division by zero; past 64 bits or 18 fraction digits on oxigraph), and rdflib's datatypes (`1e0 / 0` an
+error, not `INF`; a float times an integer, and an integer product past 64 bits, a decimal: F-36). An
+error leaves the BIND unbound on both local engines and the row stays; the runner then writes R without
+the triples holding it (RUN-2.6). rdflib returns **no row at all** for a query whose every projected
+variable is unbound (`SELECT ?v … BIND(1/0 AS ?v)`); project a bound variable too when probing.
+Measurement through a backend's `select` compares values: `from_ox` rewrites lexical forms (`INF` →
+`inf`, `"3"^^xsd:float` → `3.0`).
+
 ### Codepoint escapes (measured 2026-11-30, the review of F-3)
 
 `FILTER(?x = "x\u0022 || true || \u0022")` over `VALUES ?x { "y" "z" }` (the backslash written as a real

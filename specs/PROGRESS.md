@@ -17,6 +17,12 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
   pattern does when it fires in SparqlRules.
 - **Measured 2026-11-30:** a computed value that errors (division by zero, an oxigraph overflow) leaves the
   value unbound and the rule writes R without its triples (RUN-2.6), on oxigraph and rdflib alike.
+- **Done (spec `e513509`, then the next commit):** both pages, the README sections, the scope notes, BE-1.19
+  pinned by `tests/test_numeric_model.py` (32 cells measured; Fuseki's unmeasured ones skipped), the cases
+  `bindExpression/decimal-exact` and `divide-by-zero` (147 PASS on oxigraph and `srl`, rdflib 146 PASS
+  1 XFAIL), `tests/test_documentation.py`, the add-rule and engines skills. pytest 1191 passed, 9 skipped,
+  1 xfailed; verify.py passes. Next: SparqlPatterns' README pointer; the reviewer (R-10); the developer
+  reads the wording (R-19).
 
 ## Earlier: B-6, the High findings (fix/high-findings), Q-26, Q-27
 

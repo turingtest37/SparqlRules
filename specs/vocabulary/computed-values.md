@@ -156,7 +156,7 @@ Arity is from the definitions and from the compiler's `ns.ARITY` (fewest, most);
 | `_Function_add` | add | The sum of two or more numeric arguments. | 2..∞ | `(a + b + …)` |
 | `_Function_subtract` | subtract | The first of two numeric arguments minus the second. | 2 | `(a - b)` |
 | `_Function_multiply` | multiply | The product of two or more numeric arguments. | 2..∞ | `(a * b * …)` |
-| `_Function_divide` | divide | The first of two numeric arguments divided by the second: integer arguments give a decimal, never a truncated integer. [changed vNEXT: "exactly" removed, B-11] | 2 | `(a / b)` |
+| `_Function_divide` | divide | The first of two numeric arguments divided by the second: integer arguments give a decimal, never a truncated integer, kept to the precision of the store. [changed vNEXT: was "…by the second, exactly: …", B-11] | 2 | `(a / b)` |
 | `_Function_lessThan` | less than | True when the first of two arguments is less than the second. Both are numbers, compared numerically, or both are strings, compared by code point; mixing the two is an error. | 2 | `(a < b)` |
 | `_Function_lessThanOrEqual` | less than or equal | True when the first of two arguments is less than or equal to the second, compared as srul:_Function_lessThan compares them. | 2 | `(a <= b)` |
 | `_Function_and` | and | True when every one of two or more boolean arguments is true. | 2..∞ | `(a && b && …)` |
