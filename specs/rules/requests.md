@@ -351,6 +351,16 @@ Nothing: `gh` is logged in with an OAuth token whose `repo` scope reads pull req
 runs of both repositories (checked); the fine-grained token in `specs/PROGRESS.md` is gone. The branch was
 rebased onto `develop` `0a1b024`.
 
+## Q-26. 2026-11-30, merge, the cosmetic items, and the review's shortcomings
+
+> Go ahead and merge the feature branch. Put the two cosmetic items on the backlog with lower priority.
+> Then we'll tackle the major shortcomings that emerged from the review. Do you need to make a plan for
+> those?
+
+The merge of `feature/sparql12-targets` into `develop`, in SparqlRules and SparqlPatterns, local only
+(R-9: no push asked). The two cosmetic items are B-13. "The major shortcomings" are B-6, the High
+findings, which the review put before any outreach.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -381,3 +391,4 @@ rebased onto `develop` `0a1b024`.
 | Q-23 | R-3, R-12, R-19 | SRL-1.14 (measured); `specs/testing/coverage-matrix.md`; `.claude/skills/sparql-engines/` (Eyeleng, `spikes/eyeleng_conformance.py`) |
 | Q-24 | R-9, R-19 | `specs/PROGRESS.md` (Eyeleng for later) |
 | Q-25 | R-8, R-13 | `specs/PROGRESS.md` (rebase, gh); `specs/BACKLOG.md` (B-5 progress) |
+| Q-26 | R-8, R-10, R-19 | `specs/BACKLOG.md` (B-5 merged, B-13); the merge of `feature/sparql12-targets` |

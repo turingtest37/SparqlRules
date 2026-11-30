@@ -13,7 +13,7 @@ of the W3C rules drafts of November 2026.
 | B-2 | Validity dates on a rule set | **planned, decisions made**: ready to start | SparqlRules |
 | B-3 | Preview what a rule would change, without running it | backlog | SparqlRules |
 | B-4 | The scope of taking back a recorded change (rollback, revert) | **in progress** on `feature/revert` (Q-6): RUN-4.18 to 4.22 | SparqlRules |
-| B-5 | SPARQL 1.2 RL: re-pin to the latest draft, finish the targets, check the `srl` output on an independent engine | **next**: Phases 4 and 5 done, compile-only and reviewed, on `feature/sparql12-targets` (Q-18, Q-19); not merged | SparqlRules, SparqlPatterns (`feature/sparql12-targets` in both) |
+| B-5 | SPARQL 1.2 RL: re-pin to the latest draft, finish the targets, check the `srl` output on an independent engine | **merged** into `develop` 2026-11-30 (Q-26), in both repositories; left for later: an engine in the suite (Q-24) | SparqlRules, SparqlPatterns |
 | B-6 | Fix the High findings before the rules are offered to anyone outside | backlog, **priority** | SparqlRules |
 | B-7 | Say where the Datalog fragment ends | backlog | SparqlRules, SparqlPatterns (README) |
 | B-8 | Expression functions: align with SHACL 1.2 node expressions; named functions | backlog | SparqlRules |
@@ -21,6 +21,7 @@ of the W3C rules drafts of November 2026.
 | B-10 | An output in SHACL 1.2 Inference Rules | backlog, a spike first | SparqlRules |
 | B-11 | State the closed world and the numeric model in the vocabulary | backlog | SparqlRules, SparqlPatterns |
 | B-12 | Harder legacy programs as test cases | backlog | SparqlRules, applications |
+| B-13 | Two cosmetic leftovers of the `srl` review | backlog, **low priority** (Q-26) | SparqlRules |
 
 ---
 
@@ -439,3 +440,20 @@ loops and generated data. `srul:forEach` and the Rewrite mode now give stateful 
 **To do.** Encode programs with file handling and stateful loops in applications, each with a
 differential test against the legacy program's own output, and record here what the vocabulary could
 not express. Program and customer names stay in the applications, out of this repository (Q-12).
+
+---
+
+## B-13. Two cosmetic leftovers of the `srl` review
+
+**Source:** the Phase 5 review of `feature/sparql12-targets` (Q-19), non-blocking; put here with low
+priority by the developer on 2026-11-30 (Q-26).
+
+1. **The dialect message under `srl`.** `RuleBase(..., target="srl", dialect="foo")` is refused by RB-6.4,
+   which runs before RB-6.121, so the message offers `jena` and `allegrograph`, which `srl` then refuses
+   (reproduced 2026-11-30). Either check the target first or name only `generic` under `srl`. The message
+   is visible to applications, so the wording is the developer's (R-19).
+2. **`srl.compile(assume=)`.** The review's note on it was not saved. What the code does: `compile()`
+   under `srl` refuses an `item` (RB-6.123) but still passes `assume`, the variables the planner treats
+   as bound before the body, on to `rule_text`. SPARQL-RL has no `srul:forEach` and no `VALUES` to bind
+   them, so a non-empty `assume` can only place a FILTER or SET before what it reads, which SRL §4.2.4
+   forbids. To check first; then refuse a non-empty `assume` under `srl` or document it.
