@@ -12,9 +12,14 @@ from rdflib.namespace import XSD
 from .ns import ARITY, SPAT, SRUL
 
 TEXT_VAR = re.compile(r"[?$][A-Za-z_][A-Za-z0-9_]*")
-#  A string literal, or an IRI in angle brackets. An IRI holds no whitespace, so "?a < ?b"
-#  is a comparison, not an IRI.
-TEXT_SKIP = re.compile(r'"(?:[^"\\]|\\.)*"|<[^<>"{}|^`\\\s]*>')
+#  A string literal in any of SPARQL's four forms (§19.8: STRING_LITERAL_LONG2, _LONG1, 2, 1; long
+#  ones first), or an IRI in angle brackets. An IRI holds no whitespace, so "?a < ?b" is a
+#  comparison, not an IRI (RB-3.17, F-3).
+TEXT_SKIP = re.compile(r'''"""(?:(?:"|"")?(?:[^"\\]|\\.))*"""'''
+                       r"""|'''(?:(?:'|'')?(?:[^'\\]|\\.))*'''"""
+                       r'''|"(?:[^"\\\n\r]|\\.)*"'''
+                       r"""|'(?:[^'\\\n\r]|\\.)*'"""
+                       r'''|<[^<>"{}|^`\\\s]*>''')
 PREFIXED_NAME = re.compile(r"(?<![\w?$])[A-Za-z][\w.-]*:[A-Za-z_]")
 
 
@@ -32,6 +37,8 @@ def check_text(label: str, kind: str, text: str):
     braces, semicolon, comment or prefixed name outside a string or IRI, and balanced
     parentheses. Each would let the text change the query around it."""
     bare = TEXT_SKIP.sub('""', text)
+    if re.search("[\"']", TEXT_SKIP.sub(" ", text)):                    # RB-6.136: a string left open
+        raise RuleError(f"{label}: {kind} {text!r} has a quote that does not close a string")
     for ch in "{};#":
         if ch in bare:
             raise RuleError(f"{label}: {kind} {text!r} contains {ch!r} outside a string or IRI")
