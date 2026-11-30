@@ -168,9 +168,13 @@ the retrofit baseline (version 0.1.0).
   and EMIT-2.17 indent the body lines "two more spaces", a line that begins inside a long string
   (`"""…"""` or `'''…'''`, written by EMIT-1.1 for a constant with a line break, or inside a
   `srul:bindText` / `srul:filterText`) is written unchanged: the string is the same in the update as
-  in the query the runner sends (`select()`). Every other line is indented as before, so a text with
-  no line inside a long string is byte-identical to the one written before this requirement. Short
-  strings (`"…"`, `'…'`) cannot hold a line break; an IRI (`<…>`) and a `#` comment cannot open a string.
+  in the query the runner sends (`select()`). Every other line is indented as before. Lines are split
+  at `\n` only: `textwrap.indent` also split at U+2028, U+2029, U+0085, `\x0b`, `\x0c` and `\x1c` to
+  `\x1e`, which a short string may hold, and indented after them inside the string. So a text is
+  byte-identical to the one written before this requirement unless it holds a long string with a line
+  break, or one of those characters in a string, which it now writes intact (found by the review,
+  Q-27). Short strings (`"…"`, `'…'`) cannot hold a line break; an IRI (`<…>`) and a `#` comment cannot
+  open a string.
 
 ### Many operations as one request
 
@@ -213,7 +217,8 @@ the retrofit baseline (version 0.1.0).
   - the rule's `compile(r, item, prologue=False)`, once for srul:Once, else `unroll` times, each
     headed `#@op <i> (repeat <k> of <n>)` (just `#@op <i>` when written once).
 
-  All joined by `request()`. The rule set's own strategy is not unrolled, and a forEach set is
+  All joined by `request()`. [changed vNEXT: F-16] A rule base whose `srul:ToFixpoint` set holds a
+  cascade (RB-5.8) is refused (see Errors): only repeating the whole ordered pass computes it. The rule set's own strategy is not unrolled, and a forEach set is
   compiled for the one `item` given (none: item variables assumed bound, EMIT-1.7).
 - **EMIT-2.13** [since v0.1.0] **`sparqlrules compile [RULESET]`** (cli.py) writes to stdout:
   with `--script`, `script(item, unroll=--unroll, now=--now)` where `--now` is ISO 8601 and a trailing
@@ -314,6 +319,7 @@ No warnings. Errors (all `RuleError`, a `ValueError`; the CLI prints `sparqlrule
 | When | Message |
 |---|---|
 | unknown dialect (`RuleBase.__init__`) | `unknown dialect 'Jena': use one of generic, allegrograph, jena` |
+| `script()` on a rule base whose `srul:ToFixpoint` set holds a cascade (RB-5.8) [since vNEXT, F-16] | `<set>: holds a cascade (a later rule feeds an earlier one), which only repeating the whole pass until nothing changes computes; a script cannot, so run it with the runner` |
 | `script()` reaches an archiving rule with `now=None` | `<label>: an archiving rule names its copy from the run's time; pass script(..., now=)` |
 | `archive_text`/`script` given a naive datetime | `the run's time must say its time zone (a naive datetime is ambiguous)` |
 | item errors (`compile`/`script` with an item) | as EMIT-1 Errors (`the item does not bind [...]`, `the item binds ...`) |

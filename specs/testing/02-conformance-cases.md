@@ -39,7 +39,7 @@ it; the `sparqlrules` compiler runs it on every backend.
   | `[sparql11]` | table with `expect_error` (string) | no | [since vNEXT] under the `sparql11` target the case expects that refusal instead (CONF-2.15) |
 
   Any other key is ignored without a message (see CONF-2.B1).
-- **CONF-2.4** `[since v0.1.0]` `[known_failures]` keys are backend names exactly as passed to
+- **CONF-2.4** `[since v0.1.0]` `[changed vNEXT: the first entry, F-5]` `[known_failures]` keys are backend names exactly as passed to
   `run_case` (`oxigraph`, `rdflib`, `fuseki`). The dialect is not part of the key. Keys that name
   no backend are ignored. As of 2026-10-29 **no case has a `[known_failures]` table**. Since 2026-11-30 (F-5, CONF-3.3) one has:
   `bindExpression/roundHalfAwayFromZero` on `rdflib`, which types `-ROUND(x)` as `xsd:integer`.

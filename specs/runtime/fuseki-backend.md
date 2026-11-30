@@ -176,7 +176,7 @@ fuseki-server --update --mem /ds &                 # Fuseki 5.x, port 3030: for 
 export SPARQLRULES_FUSEKI=http://127.0.0.1:3030/ds
 fuseki-server --update --mem --port 3331 /ds &     # a second, scratch server: the tests DROP ALL on it
 SPARQLRULES_FUSEKI_TEST=http://127.0.0.1:3331/ds .venv/bin/python -m pytest
-.venv/bin/sparqlrules conformance --backend fuseki --dialect jena
+SPARQLRULES_FUSEKI_TEST=http://127.0.0.1:3331/ds .venv/bin/sparqlrules conformance --backend fuseki --dialect jena
 ```
 
 ```python

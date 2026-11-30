@@ -124,6 +124,10 @@ change the query around them.
   the text with strings and IRIs removed, as in RB-3.17, and checks in this order:
   0. a `"` or `'` left over, which opens a string that does not close where the grammar says, raises
      RB-6.136 (without it, an open string could reach past the text's `(…)` into the query around it);
+     then a `\u` or `\U` escape anywhere in the text raises RB-6.138: SPARQL 1.1 §19.2 decodes such
+     escapes before parsing, and rdflib 7.6.0 does, so `"x\u0022 || true || \u0022"` is a string to this
+     check and to oxigraph 0.5.12 and Fuseki 5.6.0 but closes and reopens a string on rdflib (measured
+     2026-11-30, found by the review, Q-27);
   1. any of `{`, `}`, `;`, `#`, tried in that order, raises RB-6.100 (the first found);
   2. a match of `PREFIXED_NAME = (?<![\w?$])[A-Za-z][\w.-]*:[A-Za-z_]` raises RB-6.101;
   3. the parentheses must balance, never closing more than they have opened (RB-6.102);

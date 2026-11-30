@@ -180,6 +180,7 @@ stage, rows are listed in the order the code tests them.
 | RB-6.89 [since v0.1.0] | a Construct rule in a forEach set | `{set}: {label} is a Construct rule, which clears and refills its graph once per run; it cannot be a member of a srul:forEach set` |
 | RB-6.90 [since v0.1.0] | a forEach member mentions no item variable | `{set}: member {label} mentions none of the item's variables, so it would run against the whole graph once per item` |
 | RB-6.91 [since v0.1.0] | a declared order runs a reader no later than its writer, unless the edge is a cascade in a `srul:ToFixpoint` set (RB-5.8) [changed vNEXT, F-16] | `{set}: runs {reader label} (sequence {n}) no later than {writer label} (sequence {m}), whose output it reads` |
+| RB-6.137 [since vNEXT] (F-16, RB-5.8) | a cascade in a ToFixpoint set feeds a closed read downstream | `{set}: runs {b label} (sequence {n}) before {a label} (sequence {m}), whose output it reads; a srul:ToFixpoint set allows that cascade, but {x label} {what} what {y label} reads{how}, so a conclusion drawn on the first pass would stay`, where `{what}` is `adds` and `{how}` ` in a negative condition`, or `{what}` is `deletes` and `{how}` empty |
 | RB-6.92 [since v0.1.0] | an archiving rule in a ToFixpoint set | `{set}: {archive label} is an archiving rule, which copies a graph once per run; a srul:ToFixpoint set would copy it on every pass` |
 | RB-6.93 [since v0.1.0] | a Construct rule in a ToFixpoint set | `{set}: {label} is a Construct rule, which computes f(G) once; a srul:ToFixpoint set would union its output over several passes` |
 | RB-6.94 [since v0.1.0] | aggregating rules in a ToFixpoint set | `{set}: a srul:ToFixpoint set re-applies every member, so it cannot hold a rule that aggregates ({labels joined ", "})` |
@@ -199,6 +200,7 @@ stage, rows are listed in the order the code tests them.
 | ID | Condition | Message |
 |---|---|---|
 | RB-6.136 [since vNEXT] (F-3) | a `"` or `'` left once strings and IRIs are removed (RB-3.18 step 0) | `{label}: {kind} {repr(text)} has a quote that does not close a string` |
+| RB-6.138 [since vNEXT] (F-3) | a `\u` or `\U` escape anywhere in the text (RB-3.18 step 0) | `{label}: {kind} {repr(text)} uses a \u or \U escape, which some stores decode before they parse the text; write the character itself` |
 | RB-6.100 [since v0.1.0] | `{`, `}`, `;` or `#` outside a string or IRI (the first in that order) | `{label}: {kind} {repr(text)} contains {repr(ch)} outside a string or IRI` |
 | RB-6.101 [since v0.1.0] | a prefixed name | `{label}: {kind} {repr(text)} uses a prefixed name; write the full <IRI>` |
 | RB-6.102 [since v0.1.0] | unbalanced parentheses | `{label}: {kind} {repr(text)} has unbalanced parentheses` |
@@ -293,7 +295,8 @@ expect_error = "values for srul:strategy"
 | RB-6.95 | rulebase.py:1080 |
 | RB-6.96–6.99 | rulebase.py:1102, 1107, 1127, 1130 |
 | RB-6.100–6.103 | expr.py:37, 39, 46, 48 |
-| RB-6.136 | expr.py `check_text`, before RB-6.100 |
+| RB-6.136, 6.138 | expr.py `check_text`, before RB-6.100 |
+| RB-6.137 | rulebase.py `_check_set`, `_cascade` |
 | RB-6.104–6.109 | expr.py:73, 76, 80, 82, 86, 136 |
 | RB-6.120, 6.121 | rulebase.py `check_target` |
 | RB-6.124 | rulebase.py `_refuse_triple_terms` |

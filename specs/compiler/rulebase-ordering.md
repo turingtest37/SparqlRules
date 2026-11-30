@@ -50,7 +50,11 @@ use the same properties in different graphs do not depend on each other.
 
   Before vNEXT key matching was plain equality, so `rdf:type` did not meet `(rdf:type, C)` and the
   dependency was missed (RB-5.B1). With the edge, the derived order changes (RB-5.7), and a declared
-  order that runs the reader first is refused like any other (RB-5.8, the developer's D3, Q-27).
+  order that runs the reader first is refused like any other (RB-5.8, the developer's D3, Q-27). A rule
+  base with no rule set can also become cyclic and be refused (RB-6.95), when the edge closes a real
+  cycle: `?t a ?c . ?c rdfs:subClassOf ?d` → `?t a ?d` beside `?t a ex:Person` → `?t a ex:Agent`. Such
+  rules need a `srul:ToFixpoint` set, where the cycle is a cascade (RB-5.8). None of the examples, the
+  suite, lab-safety, or the three applications that pin this repository changed (checked 2026-11-30).
 - **RB-5.6** [since v0.1.0] `dependency_edges()` is every ordered pair `(a, b)` of distinct
   rules in `self.rules` with `_feeds(a, b)`. It iterates `a` in rule order, then `b`. A rule
   that feeds itself makes no edge. Archiving rules take no part.
@@ -70,14 +74,22 @@ use the same properties in different graphs do not depend on each other.
   - the set's strategy is `srul:ToFixpoint`; and
   - `b` reads `a`'s output only through its match patterns: no key `a` *adds* (the keys of its construct
     patterns) meets a key of `b`'s negative conditions, and no key `a` *deletes* (a rewrite's deleted
-    groups, RB-4.1) meets any key `b` reads, graphs and keys meeting as in RB-5.5.
+    groups, RB-4.1) meets any key `b` reads, graphs and keys meeting as in RB-5.5; and
+  - no rule fed by `b`, directly or through others (every rule reachable from `b` by dependency edges,
+    `b` included), feeds another rule through a *closed* read: what it adds meeting a key of the other's
+    negative conditions, or what it deletes meeting any key the other reads. Otherwise RB-6.137 is
+    raised for the first such pair, in `dependency_edges()` order.
 
   Why: the set repeats its whole ordered pass until a pass changes nothing (RUN-1.10), so a rule that
   runs before the rule feeding it sees that rule's additions on the next pass, and the fixpoint is the one
   the other order would reach. That is what the `srul:strategy` scope note promises ("a later rule feeds
   an earlier one"). It does not hold for what a negative condition reads, or for what a rewrite deletes:
   the earlier rule's first conclusion, drawn before the later rule ran, would stay. Those edges are
-  refused as before. (SPARQL-RL draws the same line: a cycle may pass through open dependencies only,
+  refused as before. Nor does it hold one step further: every rule downstream of `b` keeps adding over
+  the passes, so a rule reading its output in a negative condition, or a rewrite deleting what another
+  read, can draw a first conclusion too early. Found by the review of 2026-11-30 (Q-27): the order B, C,
+  A, with A feeding B and C reading B's output in a negative condition, gave C a conclusion the
+  dependency order does not. (SPARQL-RL draws the same line: a cycle may pass through open dependencies only,
   SRL §4.3.) A ToFixpoint set already refuses archiving, Construct and aggregating rules (RB-6.92 to 6.94), and a
   set that does not converge raises RUN-1-E2 at run time. The `srl` target's own order check (SRL-1.10)
   is unchanged, so it still refuses such a set.
