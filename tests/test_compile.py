@@ -383,3 +383,60 @@ def test_indent_sparql_leaves_long_strings_alone(text, want):
     """EMIT-2.19 (F-2): only a line that begins inside a long string is left unindented."""
     from sparqlrules.emit import indent_sparql
     assert indent_sparql(text, "  ") == want
+
+
+#  RB-5.5 (F-1): a class read or written through a variable meets a class written or read as a constant.
+CLASS_RULES = HEAD + """
+v:c a spat:SparqlVariable ; spat:variableText "?c" .
+:A_Read a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :A_Read_L ; srul:hasConstructPattern :A_Read_R .
+:A_Read_L a spat:SparqlPattern .
+:A_Read_R a spat:SparqlPattern .
+:A_Read_L {{ {read} }}
+:A_Read_R {{ v:t ex:hadClass {read_class} . }}
+:B_Write a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :B_Write_L ; srul:hasConstructPattern :B_Write_R .
+:B_Write_L a spat:SparqlPattern .
+:B_Write_R a spat:SparqlPattern .
+:B_Write_L {{ v:t ex:flagged true . {write_match} }}
+:B_Write_R {{ {write} }}
+"""
+
+
+@pytest.mark.parametrize("read, read_class, write, write_match, feeds", [
+    ("v:t a v:c .", "v:c", "v:t a ex:Flagged .", "", True),               # RB-5.B1's scenario
+    ("v:t a ex:Flagged .", "ex:Flagged", "v:t a v:c .", "v:t ex:kind v:c .", True),   # the other way
+    ("v:t a ex:Flagged .", "ex:Flagged", "v:t a ex:Other .", "", False),  # two constant classes
+    ("v:t a v:c .", "v:c", "v:t a v:c .", "v:t ex:kind v:c .", True),     # both through variables
+])
+def test_a_class_through_a_variable_meets_a_constant_class(tmp_path, read, read_class, write, write_match, feeds):
+    """RB-5.5 (F-1): the edge B_Write -> A_Read exists whenever the classes could be the same."""
+    rb = rules(tmp_path, CLASS_RULES.format(read=read, read_class=read_class, write=write, write_match=write_match))
+    edges = {(a.iri.split("/")[-1], b.iri.split("/")[-1]) for a, b in rb.dependency_edges()}
+    assert (("B_Write", "A_Read") in edges) == feeds
+    if feeds:
+        assert [r.iri.split("/")[-1] for r in rb.rules] == ["B_Write", "A_Read"]       # derived order (RB-5.7)
+
+
+def test_a_declared_order_reading_a_class_first_is_refused(tmp_path):
+    """RB-5.8 with RB-5.5 (F-1, D3): A_Read declared before B_Write, whose types it reads."""
+    text = CLASS_RULES.format(read="v:t a v:c .", read_class="v:c", write="v:t a ex:Flagged .", write_match="") + """
+@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
+:Set a srul:RuleSet .
+:Set_1 a gist:OrderedMember ; gist:isMemberOf :Set ; gist:providesOrderFor :A_Read ; gist:sequence 1 .
+:Set_2 a gist:OrderedMember ; gist:isMemberOf :Set ; gist:providesOrderFor :B_Write ; gist:sequence 2 .
+"""
+    with pytest.raises(RuleError, match=r"runs .*A_Read.* \(sequence 1\) no later than .*B_Write.* \(sequence 2\), whose output it reads"):
+        rules(tmp_path, text)
+
+
+@pytest.mark.parametrize("backend", runnable())
+def test_a_reader_of_classes_sees_the_written_class(tmp_path, backend):
+    """RB-5.5 (F-1): run in the derived order, A_Read records the class B_Write adds."""
+    rb = rules(tmp_path, CLASS_RULES.format(read="v:t a v:c .", read_class="v:c", write="v:t a ex:Flagged .",
+                                            write_match=""))
+    run = Runner(rb, backend)
+    run.load("@prefix ex: <https://example.org/t/> .\nex:a ex:flagged true .")
+    run.run()
+    had = {str(o) for s, p, o in run.backend.dataset().triples((None, URIRef("https://example.org/t/hadClass"), None))}
+    assert had == {"https://example.org/t/Flagged"}

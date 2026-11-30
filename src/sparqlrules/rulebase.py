@@ -1210,7 +1210,8 @@ class RuleBase(Emitter):
             return True
 
         def same_key(x, y):
-            return x == y or ANY in (x, y)
+            # RB-5.5 (F-1): rdf:type, a class through a variable, meets every (rdf:type, C)
+            return x == y or ANY in (x, y) or (RDF.type in (x, y) and isinstance(x if y == RDF.type else y, tuple))
         return any(graphs_meet(gw, gr) and same_key(kw, kr) for gw, kw in a.writes for gr, kr in b.reads)
 
     def dependency_edges(self) -> list:

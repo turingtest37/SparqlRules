@@ -212,7 +212,8 @@ has none). The text is therefore checked against expected text written by hand, 
     In both languages each rule then runs on the complete output of everything it reads. A self-loop runs
     to its fixpoint in both, and a srul:ToFixpoint set's later passes add nothing. srul:'s own order
     (RB-5) may differ from SPARQL-RL's dependencies, so this check is needed:
-    - RB-5 compares predicate keys, so F-1 is missed (`?t a ?c` read, `?t a ex:C` written);
+    - RB-5 compared predicate keys, so until vNEXT it missed F-1 (`?t a ?c` read, `?t a ex:C` written); with
+      RB-5.5 changed (F-1 fixed) srul: orders that case as SPARQL-RL does;
     - RB-5 resolves variable predicates against reference data.
 - **SRL-1.11** [since vNEXT] **What is refused.** A step can be refused for any of these, each a row of
   RB-6:
@@ -343,7 +344,7 @@ elements (4,782 texts compared).
 |---|---|---|
 | SRL-1.3, 1.4, 1.13 | `tests/test_srl.py`: `test_the_listing_of_one_rule`, `test_compile_one_rule_with_and_without_the_prologue`, `test_a_rule_set_is_named_and_its_order_listed` | H (the whole text, by hand) |
 | SRL-1.5 to 1.9 | `tests/test_srl.py`: `test_a_binding_and_a_mint_are_sets_and_a_filter_is_a_filter`, `test_a_oneof_constraint_is_a_filter_in_placed_when_bound`, `test_a_pattern_identifier_is_a_set_at_the_start`, `test_negative_conditions_rename_their_locals_apart`, `test_after_a_group_each_element_waits_for_what_it_reads`, `test_without_keys_the_group_counts_its_matches`, `test_a_triple_term_in_head_and_body`; the 14 `expected.srl` files of the suite (CONF-3.18), equal to the listing comments included: `assert/basic`, `aggregation` (keys, every function, AVG), `aggregation/ungrouped`, `bindExpression/compare-and-if`, `filterExpression`, `mint/iriTemplate`, `nac/shared-local-name` (two conditions sharing a local name), `oneOf/constrain`, `oneOf/constrain-aggregation`, `oneOf/nac-only`, `requiresDatatype/nac-only`, `ToFixpoint/converges`, `tripleTerms/nac`, `aggregation/outer-nac-folded` (a folded variable renamed in an outer `NOT`, SRL-1.8) | H |
-| SRL-1.10 | `test_matching_a_template`, `test_a_reader_of_any_type_after_a_writer_of_one` (F-1), `test_a_closed_dependency_on_itself` (all three `{where}`), `test_an_open_dependency_on_itself` (once: refused; the rule's or the set's fixpoint: accepted), `test_a_refused_step_is_left_out_of_the_order_check`; `nac/minted`'s `[srl] refuses` | A / H |
+| SRL-1.10 | `test_matching_a_template`, `test_a_reader_of_any_type_after_a_writer_of_one` (F-1: since its fix, compiled in srul:'s order), `test_a_predicate_known_from_the_reference_data_only` (RB-6.133), `test_a_closed_dependency_on_itself` (all three `{where}`), `test_an_open_dependency_on_itself` (once: refused; the rule's or the set's fixpoint: accepted), `test_a_refused_step_is_left_out_of_the_order_check`; `nac/minted`'s `[srl] refuses` | A / H |
 | SRL-1.11, 1.12 | `test_the_spec_example_refusal`, `test_construct_mode_and_a_graph_variable`, `test_an_archiving_rule`, `test_a_for_each_set_comes_first`, `test_a_oneof_generator_and_sparql_text`, `test_an_aggregation_over_a_negative_condition`; `[srl] refuses` in 52 cases (25 more are `compiles = true`) | A / H |
 | SRL-1.15, 1.16 | `test_the_header_says_what_sparql_rl_does_not_check` | A |
 

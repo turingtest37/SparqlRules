@@ -334,13 +334,15 @@ def test_matching_a_template(tmp_path):
 
 
 def test_a_reader_of_any_type_after_a_writer_of_one(tmp_path):
-    """RB-6.133 on F-1: srul's order runs the reader of ?x a ?c first (its key is rdf:type alone), so
-    SPARQL-RL, which would give it the types written after, refuses."""
+    """SRL-1.10 on F-1: before its fix, srul's order ran the reader of ?x a ?c first (its key was rdf:type
+    alone) and the order check refused (RB-6.133). Now RB-5.5 orders the writer first, as SPARQL-RL does,
+    and the rule base compiles."""
     reader = rule("A_Read", "Record each type", "v:x a v:c .", "v:x ex:typed v:c .")
     writer = rule("B_Write", "Type each item", "v:x ex:kind ex:k .", "v:x a ex:Item .")
-    msg = refusal(tmp_path, reader, writer)
-    assert msg.splitlines()[1:] == ["  - Record each type reads what Type each item writes but runs before it, so "
-                                    "SPARQL-RL would give it more to read"]
+    base = rb(tmp_path, reader, writer)
+    assert [s.label for s in base.steps] == ["Type each item", "Record each type"]
+    assert base.listing().index("RULE <https://example.org/rules/B_Write>") < \
+        base.listing().index("RULE <https://example.org/rules/A_Read>")
 
 
 def test_a_closed_dependency_on_itself(tmp_path):
@@ -398,3 +400,18 @@ def test_every_expected_srl_is_the_whole_listing():
         first, rest = f.read_text().split("\n", 1)
         assert first.startswith("# Written by hand"), f
         assert rest == RuleBase([f.parent / "rules.trig"], target="srl").listing(), f
+
+
+def test_a_predicate_known_from_the_reference_data_only(tmp_path):
+    """RB-6.133 (SRL-1.10): srul: resolves ?p from the reference data (RB-5.4) to ex:likes alone, so it sees
+    no dependency on a rule writing ex:knows and runs the reader first (IRI order); SPARQL-RL matches
+    ?x ?p ?y against that head, so the order check refuses."""
+    from rdflib import Graph
+    ref = Graph().parse(data="@prefix ex: <https://example.org/> . ex:likes ex:kindOf ex:Rel .", format="turtle")
+    reader = rule("A_Read", "Record each relation", "v:x v:p v:y . v:p ex:kindOf ex:Rel .", "v:x ex:related v:y .",
+                  strategy="ToFixpoint")         # ?x ?p ?y also reads its own output
+    writer = rule("B_Write", "Know each colleague", "v:x ex:colleague v:y .", "v:x ex:knows v:y .")
+    with pytest.raises(RuleError) as e:
+        rb(tmp_path, reader, writer, 'v:p a spat:SparqlVariable ; spat:variableText "?p" .\n', reference=ref)
+    assert str(e.value).splitlines()[1:] == ["  - Record each relation reads what Know each colleague writes but runs "
+                                             "before it, so SPARQL-RL would give it more to read"]

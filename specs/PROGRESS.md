@@ -22,8 +22,8 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 | 3 | F-2 | indent the generic INSERT only outside multi-line literals; every other text byte-identical | done (`5d9cf2c`, `411527e`): EMIT-2.19, `emit.indent_sparql`; failed before on in-store oxigraph and Fuseki; 3708 texts byte-identical |
 | 4 | F-3 | `check_text` skips single-quoted and long strings, so `filterText` cannot close its FILTER | done (`623fd55`, `d2064f9`): RB-3.17, 3.18, RB-6.136 (an unclosed quote); 3708 texts and refusals unchanged |
 | 5 | F-5 | numbers compared by datatype and value; `aggregation` and `bindExpression/roundHalfAwayFromZero` re-worked by hand (both engines give `xsd:decimal`, measured 2026-11-30) | done (`66d89af`, `d591fcf`): CONF-3.3; two references re-worked by hand; rdflib's `-ROUND(x)` as `xsd:integer` a `[known_failures]` entry |
-| 6 | F-4 | refuse `--script` on a forEach set without `--item` | done (`e9edcbe`, next commit): CLI-1.16; `RuleBase.script({})` unchanged |
-| 7 | F-1 | a class read through a variable meets a class written as a constant, both ways; measure order changes first | |
+| 6 | F-4 | refuse `--script` on a forEach set without `--item` | done (`e9edcbe`, `aadc0f0`): CLI-1.16; `RuleBase.script({})` unchanged |
+| 7 | F-1 | a class read through a variable meets a class written as a constant, both ways; measure order changes first | done (`a15ee5a`, next commit): RB-5.5; none of 163 rule bases (examples, suite, lab-safety) changed order, edges or acceptance; srl's F-1 test now compiles, RB-6.133 tested through reference data |
 | 8 | F-16 | later-feeds-earlier edges allowed inside a `ToFixpoint` set; F-31 looked at, not fixed | |
 
 ## Handoff, 2026-11-30: the SPARQL 1.2 work (done, merged)
