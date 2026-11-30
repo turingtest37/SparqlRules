@@ -90,13 +90,19 @@ are SHP-4.9–4.15; the core rule terms are VOC-1.
   read whole and in order. An IRI argument is always a declared `spat:SparqlVariable`; a constant is
   written as a literal (`100`, `0.5`, `"P"`); an IRI that is not a declared variable is refused
   rather than taken as a constant (a misspelt variable must not silently become a constant).
-- **VOC-2.12** `[since v0.1.0]` `srul:Function` (`subClassOf gist:Specification`) is a closed
+- **VOC-2.12** `[since v0.1.0]` `[changed vNEXT: the numeric model, B-11, Q-29]` `srul:Function` (`subClassOf gist:Specification`) is a closed
   enumeration of 10 members (table below). Members are added when a rule needs one and an engine
   can compile it. Each member's definition fixes its meaning independently of any target; where
   SPARQL's built-in differs (ROUND on negative halves) the definition wins.
 
 ### Aggregations
 
+  A scope note on `srul:Function` gives the numeric model: values follow SPARQL's numeric types (integer,
+  decimal, float, double, with XPath's promotions), but how many digits a decimal keeps, how far an integer
+  reaches, and some result datatypes depend on the store (BE-1.19, `documentation/numeric-model.md`); an
+  error, such as a division by zero, leaves the value unbound, and the rule then writes R without the
+  triples that hold it (RUN-2.6). `_Function_divide`'s definition no longer says "exactly": integer
+  arguments give a decimal, never a truncated integer, kept to the store's precision.
 - **VOC-2.13** `[since v0.1.0]` `srul:hasAggregation` (domain `srul:Rule`, range
   `srul:Aggregation`): "A value the rule folds across all its matches -- a sum, a count, a minimum
   -- and names. Compiles to a GROUP BY subquery around the match pattern and the negative
@@ -150,7 +156,7 @@ Arity is from the definitions and from the compiler's `ns.ARITY` (fewest, most);
 | `_Function_add` | add | The sum of two or more numeric arguments. | 2..∞ | `(a + b + …)` |
 | `_Function_subtract` | subtract | The first of two numeric arguments minus the second. | 2 | `(a - b)` |
 | `_Function_multiply` | multiply | The product of two or more numeric arguments. | 2..∞ | `(a * b * …)` |
-| `_Function_divide` | divide | The first of two numeric arguments divided by the second, exactly: integer arguments give a decimal, never a truncated integer. | 2 | `(a / b)` |
+| `_Function_divide` | divide | The first of two numeric arguments divided by the second: integer arguments give a decimal, never a truncated integer. [changed vNEXT: "exactly" removed, B-11] | 2 | `(a / b)` |
 | `_Function_lessThan` | less than | True when the first of two arguments is less than the second. Both are numbers, compared numerically, or both are strings, compared by code point; mixing the two is an error. | 2 | `(a < b)` |
 | `_Function_lessThanOrEqual` | less than or equal | True when the first of two arguments is less than or equal to the second, compared as srul:_Function_lessThan compares them. | 2 | `(a <= b)` |
 | `_Function_and` | and | True when every one of two or more boolean arguments is true. | 2..∞ | `(a && b && …)` |

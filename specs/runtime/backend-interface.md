@@ -126,6 +126,29 @@ that can change results. The individual backends are BE-2 (oxigraph, rdflib) and
   (TGT-1-E1), and a `sparql12` rule base is refused on rdflib, given by name or as an `RdflibBackend`
   instance (TGT-1-E2), because rdflib 7.6.0 parses no SPARQL 1.2 (measured 2026-11-13). oxigraph and
   fuseki run `sparql12` (TGT-1.9; the Fuseki 5.6.0 server measured 2026-11-14, BE-3.16).
+- **BE-1.19** [since vNEXT] (B-11, Q-29) **The numeric model.** What each backend computes at the edges,
+  measured 2026-11-30 on pyoxigraph 0.5.12 and rdflib 7.6.0; the Fuseki 5.6.0 column holds only what was
+  measured before (the README's backends table, BE-1.12) and says "not measured" elsewhere.
+  `tests/test_numeric_model.py` pins every measured cell, so an upgrade that changes one fails there.
+
+  | Expression | oxigraph | rdflib | Fuseki | SPARQL 1.1 |
+  |---|---|---|---|---|
+  | `1 / 3` (integers) | `0.333333333333333333` (18 fraction digits) | `0.3333333333333333333333333333` (28 significant) | 24 fraction digits | `xsd:decimal`, precision the store's |
+  | `2 / 3` | `0.666666666666666666` (truncated) | `0.6666666666666666666666666667` (rounded) | rounded | |
+  | `4 / 2`, `0.1 + 0.2` | `2`, `0.3` (`xsd:decimal`) | the same | not measured | exact decimals |
+  | integer or decimal `/ 0` | error | error | not measured | error |
+  | `1e0 / 0` | `INF` (`xsd:double`) | error (F-36) | not measured | `INF` |
+  | an integer past 64 bits, a decimal with more than 18 fraction digits | error | exact | not measured | arbitrary precision |
+  | `10000000000000000000 * 10` | error | `xsd:decimal` (F-36) | not measured | `xsd:integer` |
+  | `"1.5"^^xsd:float * 2` | `xsd:float` | `xsd:decimal` (F-36) | not measured | `xsd:float` |
+  | `ROUND` of halves | toward positive infinity | the same | the same | toward positive infinity |
+  | `ROUND(-0.5e0)` | `-0` | `0` | `0` | |
+  | `-ROUND(x)`, `x` decimal | `xsd:decimal` | `xsd:integer` (F-5) | `xsd:decimal` | `xsd:decimal` |
+  | `1 = 1.0`, `1 = 1e0`, `"01"^^xsd:integer = 1` | true | true | not measured | true |
+
+  An error leaves the value unbound (SPARQL 1.1 §18.6), on every backend: the rule still fires and writes
+  R without the triples that hold the value (RUN-2.6). So an overflow on oxigraph silently drops a triple
+  that rdflib writes. `documentation/numeric-model.md` says this for rule authors.
 
 ## Specifications
 
@@ -197,4 +220,9 @@ Runner(rb, be)                                # or Runner(rb, "oxigraph")
    before parsing (SPARQL 1.1 §19.2) and reads `x"y`, oxigraph 0.5.12 reads it as written. So on rdflib
    such a constant matches or writes another string. No way out of the string was found (the decoded
    quote stays escaped). Measured 2026-11-30, found by the review of `fix/high-findings` (Q-27); not
+   fixed. Severity: low.
+6. **F-36 — rdflib's numeric datatypes.** Measured 2026-11-30 (BE-1.19): rdflib 7.6.0 gives an error for
+   `1e0 / 0` (SPARQL: `INF`), `xsd:decimal` for `"1.5"^^xsd:float * 2` (SPARQL: `xsd:float`) and for an
+   integer product past 64 bits (SPARQL: `xsd:integer`), besides `-ROUND(x)` as `xsd:integer` (F-5). A
+   rule computing such a value writes another datatype on rdflib, or nothing. Engine behaviour, not
    fixed. Severity: low.

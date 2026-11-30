@@ -383,6 +383,14 @@ Accepted "for now": a rule base with no rule set whose rules feed each other thr
 cyclic (RB-6.95, RB-5.5) since F-1; its rules need a `srul:ToFixpoint` set. The alternative offered, a
 warning while running as before, may be revisited.
 
+## Q-29. 2026-11-30, B-7 and B-11
+
+> Start with B-7 and B-11. You can shut down Fuseki for now
+
+On `docs/datalog-and-closed-world` in both repositories (R-20). The wording of the page, the README and
+the scope notes is the developer's (R-19), to read before the merge. Fuseki was stopped, so its column of
+the numeric model holds only what was measured before.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -416,3 +424,4 @@ warning while running as before, may be revisited.
 | Q-26 | R-8, R-10, R-19 | `specs/BACKLOG.md` (B-5 merged, B-13); the merge of `feature/sparql12-targets` |
 | Q-27 | R-3, R-7, R-19 | B-6 (F-1 to F-6, F-16, F-29) on `fix/high-findings`; `CLAUDE.md`, `specs/runtime/fuseki-backend.md` (starting the test server) |
 | Q-28 | R-8, R-19 | RB-5.5 (the cycle refusal, accepted for now); the merge of `fix/high-findings` |
+| Q-29 | R-1, R-11, R-12, R-19, R-20 | SRL-1.17; VOC-1.10, VOC-2.12 (changed); BE-1.19; F-36; `documentation/datalog-fragment.md`, `documentation/numeric-model.md`; README; SparqlPatterns README |

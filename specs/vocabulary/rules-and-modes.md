@@ -84,7 +84,7 @@ specified under `specs/compiler/`.
   VOC-1.21, Q-9]; "A pattern instantiated into the result graph. One or more; R in the rewrite span is their union." A
   pattern carrying `spat:instructionText` must not be used as R. Enforced: at least one,
   IRI-valued — SHP-4.3, SHP-4.6. (The compiler refuses `spat:instructionText` on any node.)
-- **VOC-1.10** `[since v0.1.0]` `srul:hasNegativeCondition` (domain `srul:Rule`, range
+- **VOC-1.10** `[since v0.1.0]` `[changed vNEXT: the closed-world scope note, B-11, Q-29]` `srul:hasNegativeCondition` (domain `srul:Rule`, range
   `spat:SparqlPattern`): zero or more; each is a pattern that must NOT match (a negative
   application condition). It is a Basic Graph Pattern — no FILTER, OPTIONAL or UNION, hence no
   `spat:instructionText` (SHP-4.7). Each compiles to its own `FILTER NOT EXISTS`, so several are
@@ -93,6 +93,11 @@ specified under `specs/compiler/`.
   existentially quantified there. It may mention a **minted** variable, because the condition is
   emitted after the BIND that mints it ("only create this if it does not already exist").
   Inequality ("no OTHER person…") is not expressible in a NAC; that is `hasFilterCondition`'s job.
+  A scope note says it is **negation as failure** over the dataset the rule runs on: "does not match"
+  means "is not in the store now", a closed-world reading that OWL's open world does not share. A
+  reasoner adding entailed triples later can make a condition match that did not; to read entailments,
+  materialise them before the rules run. (The scope note's sentence "unlike hasConstructPattern which is
+  exactly one" is corrected: VOC-1.21 allows several.)
 - **VOC-1.11** `[since v0.1.0]` A pattern IS its named graph: the pattern's IRI names a TriG named
   graph holding exactly the pattern's triples and nothing else. Descriptions — the rule, the
   pattern's `rdf:type spat:SparqlPattern`, its `srul:inGraph`, and every variable declaration —

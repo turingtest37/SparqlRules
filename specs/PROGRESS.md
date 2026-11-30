@@ -2,7 +2,23 @@
 
 After any interruption, read this file and `git log --oneline -20` first (R-13).
 
-## Current: B-6, the High findings (fix/high-findings), Q-26, Q-27
+## Current: B-7 and B-11 (docs/datalog-and-closed-world), Q-29
+
+- **Branch:** `docs/datalog-and-closed-world` from `develop` `5b10ee2`, in SparqlRules and in SparqlPatterns
+  (from `develop` `f32ba6e`: its README's "similar to Datalog" points to the new page). Fuseki stopped at
+  the developer's word.
+- **B-7:** `documentation/datalog-fragment.md` (SRL-1.17), checked against RB-6.125 to 6.135 by a test;
+  a README section. Not done: a `check` line saying whether a ruleset is inside (a CLI change, R-19).
+- **B-11:** scope notes on `srul:hasNegativeCondition` (closed world, VOC-1.10) and `srul:Function`
+  (numeric model, VOC-2.12; `divide` no longer "exactly"); BE-1.19, the numeric model per backend,
+  measured on oxigraph and rdflib, pinned by tests; `documentation/numeric-model.md`; conformance cases
+  where every backend agrees; a README paragraph on running rules beside OWL reasoning. Found: F-36
+  (rdflib's numeric datatypes). `spat:SparqlPattern` unchanged: SparqlPatterns' CLAUDE.md puts what a
+  pattern does when it fires in SparqlRules.
+- **Measured 2026-11-30:** a computed value that errors (division by zero, an oxigraph overflow) leaves the
+  value unbound and the rule writes R without its triples (RUN-2.6), on oxigraph and rdflib alike.
+
+## Earlier: B-6, the High findings (fix/high-findings), Q-26, Q-27
 
 - **Branch:** `fix/high-findings` from `develop` `b07de9d` (`feature/sparql12-targets` merged, 2026-11-30,
   nothing pushed). SparqlPatterns: not touched so far, no branch (R-20); check at each fix.

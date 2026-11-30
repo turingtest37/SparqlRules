@@ -71,7 +71,9 @@ Listed in the specs' "Suspected bugs" sections; in short:
 - **Generation** (EMIT-): `"5"^^xsd:decimal` written as `5` (result typed `xsd:integer`); unused `construct()`
   writes GRAPH in a CONSTRUCT template; `script()` ignores a ToFixpoint rule set; `ADD SILENT` merges into an
   existing archive copy.
-- **Runtime** (RUN-, BE-): **F-35**: rdflib decodes a `\u` escape inside a constant's literal before parsing,
+- **Runtime** (RUN-, BE-): **F-36**: rdflib's numeric datatypes differ from SPARQL's at the edges: `1e0 / 0`
+  is an error (not `INF`), a float times an integer and an integer product past 64 bits are decimals
+  (BE-1 suspected bug 6, BE-1.19, found 2026-11-30, not fixed); **F-35**: rdflib decodes a `\u` escape inside a constant's literal before parsing,
   so a constant holding a backslash and `u0022` means `"` on rdflib only (BE-1 suspected bug 5, found
   2026-11-30, not fixed); `maxIterations N` needs N+1 for N changes (maybe intended); Construct counts ignore
   the clear; literal results differ per backend with no documented tolerance; counts reported `None`;

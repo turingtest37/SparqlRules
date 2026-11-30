@@ -273,6 +273,20 @@ has none). The text is therefore checked against expected text written by hand, 
     `# srul:maxIterations {N} is not enforced: SPARQL-RL applies the rule until nothing new is added`.
   - For a rule set applied to a fixpoint, the header line names the set's limit and goes on every member.
 
+- **SRL-1.17** [since vNEXT] (B-7, Q-29) **Where the fragment ends, for readers.**
+  `documentation/datalog-fragment.md` states which rule bases mean what SPARQL-RL means (SRL-1.2) and which
+  do not, and why:
+  - one row per refusal of SRL-1.11, citing its RB-6 row, so the page lists exactly RB-6.125 to RB-6.135;
+    `tests/test_documentation.py` checks that, so the page and the refusals cannot drift apart;
+  - inside the line, which rule bases are Datalog proper and which go beyond it: assert rules over match
+    patterns are positive Datalog; negative conditions make it stratified Datalog with negation (SRL §4.4);
+    aggregation, stratified aggregation; computed values and minting invent new terms, so evaluation
+    to a fixpoint may not end (the `srul:ToFixpoint` scope note, `srul:maxIterations`);
+  - outside the line, `srul:` is a graph-transformation language whose meaning is its own specs (RB-, EMIT-,
+    RUN-).
+  The README links it. `sparqlrules check` does not report the line: whether it should is the developer's
+  (B-7, R-19).
+
 ## Specifications
 
 ### An example
