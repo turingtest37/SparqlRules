@@ -55,8 +55,8 @@ python3.12 -m venv .venv && .venv/bin/pip install -e '.[test]'
 .venv/bin/python -m pytest tests/test_compile.py -k rewrite  # one test
 .venv/bin/python -m pytest 'tests/test_conformance.py::test_case[nac-rdflib]'   # one conformance case
 .venv/bin/sparqlrules conformance [--backend oxigraph|rdflib|fuseki] [--dialect generic|jena]
-# Fuseki too: first start a scratch server (DROP ALL is run on it), e.g. Fuseki 5.6.0 in memory:
-#   java -jar ~/dev/apache-jena-fuseki-5.6.0/fuseki-server.jar --update --mem --port 3331 /ds &
+# Fuseki too: first start a scratch server (DROP ALL is run on it), e.g. Fuseki 6.3.0 in memory:
+#   java -jar ~/dev/apache-jena-fuseki/fuseki-server.jar --update --mem --port 3331 /ds &
 SPARQLRULES_FUSEKI_TEST=http://127.0.0.1:3331/ds .venv/bin/python -m pytest
 .venv/bin/python validation/verify.py                       # vocabulary, shapes, examples
 .venv/bin/python examples/lab-safety/run.py                 # the worked job, end to end

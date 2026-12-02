@@ -40,6 +40,11 @@ description: What SparqlRules knows about SPARQL 1.1 and 1.2 semantics, SPARQL 1
 Jena here is the Jena 5.6.0 command line (`~/apache-jena-5.6.0/bin`: `riot`, `arq`, `update`), the engine
 Fuseki 5.6.0 runs, **not** a Fuseki server; the server is measured below the table.
 
+The measurements in this skill were taken on Jena/Fuseki 5.6.0. The installs are now 6.3.0
+(`~/apache-jena`, `~/dev/apache-jena-fuseki`); on 2026-12-02 the pytest suite with Fuseki 6.3.0 gave the
+same result as on 5.6.0 (1680 passed, the same 3 `divide-by-zero` Fuseki failures). Re-measure a
+row before relying on a 5.6.0-specific detail.
+
 | Fact | oxigraph 0.5.12 | rdflib 7.6.0 | Jena 5.6.0 ARQ (CLI) |
 |---|---|---|---|
 | parses TriG 1.2: `:s :p <<( :a :b :c )>>` and `<< :a :b :c ~ :r >> :q 1` | yes (3 quads: the reifier form is `:r rdf:reifies <<( … )>>` plus `:r :q 1`) | **no**: `BadSyntax` | yes (`riot --validate`) |
