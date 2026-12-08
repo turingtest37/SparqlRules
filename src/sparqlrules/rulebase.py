@@ -44,6 +44,7 @@ SLOT_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 ENCODED = re.compile(r"[A-Za-z0-9._~%-]*")
 ABSOLUTE = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:[^\x00-\x20<>\"{}|^`\\]*")
 LOCAL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*")
+DISPLAY_LOCAL = re.compile(r"[A-Za-z0-9_](?:[A-Za-z0-9_:.-]*[A-Za-z0-9_:-])?")   # RB-2.26
 ANY = "*"          # a dependency key: writes (or reads) a property nothing could pin down
 DEFAULT_OUTPUT_PREFIXES = ("rdf", "rdfs", "owl", "xsd")
 #  A character an encoded slot value can contain (ENCODED, one character at a time).
@@ -175,6 +176,7 @@ class Rule:
     # variables that take a pattern's gist:idText (VOC-1.22): text -> the identifier, a plain
     # Literal; the identifier triples themselves are gone from match
     pattern_ids: dict = field(default_factory=dict)
+    pattern_id_sources: dict = field(default_factory=dict)   # text -> the pattern whose identifier it takes
     reads: set = field(default_factory=set)
     writes: set = field(default_factory=set)
 
@@ -511,7 +513,7 @@ class RuleBase(Emitter):
 
     def _resolve_pattern_ids(self, label, match: list, negatives: list) -> tuple:
         """RB-3.24: answer the identifier triples of L from the rule base. Returns L without
-        them, and {variable text: identifier}."""
+        them, {variable text: identifier} and {variable text: the pattern it names}."""
         for n in negatives:
             for t in n.triples:
                 if self._id_triple(t):
@@ -557,7 +559,7 @@ class RuleBase(Emitter):
                 kept.append(Part(part.iri, part.scope, rest))
         if not kept:
             raise RuleError(f"{label}: its match patterns read only pattern identifiers; L must also read the data")
-        return kept, ids
+        return kept, ids, source
 
     # -- variables and minting --------------------------------------------------------
 
@@ -871,10 +873,10 @@ class RuleBase(Emitter):
         if aggs and strategy != SRUL.Once:
             raise RuleError(f"{label}: a rule that aggregates must be applied srul:Once")
         negatives = [self._part(p) for p in sorted(m.objects(iri, SRUL.hasNegativeCondition))]
-        match, ids = self._resolve_pattern_ids(label, match, negatives)
+        match, ids, id_sources = self._resolve_pattern_ids(label, match, negatives)
         return Rule(iri, label, match, negatives,
                     [self._part(p) for p in constructs], binds, filters, aggs, modes[0], strategy, limit,
-                    pattern_ids=ids)
+                    pattern_ids=ids, pattern_id_sources=id_sources)
 
     def _load_for_each(self):
         rs, m = self.rule_set, self.meta
@@ -942,7 +944,7 @@ class RuleBase(Emitter):
                 if value not in matched:
                     raise RuleError(f"{r.label}: the match reads {self.var_text[v]}, which is minted from a "
                                     f"template, so each match is checked against it; but slot {name} reads "
-                                    f"{value}, which the match does not bind")
+                                    f"{value}, which the match does not bind\n" + self._unbound_slot(r, v, matched))
             r.verified.append(v)
         self._roles(r, matched)
         matched |= r.enum_generators
@@ -1040,6 +1042,73 @@ class RuleBase(Emitter):
                 if lits:
                     raise RuleError(f"{r.label}: {name} stands for a property or a graph, so it can only "
                                     f"be an IRI, but its spat:oneOf lists {', '.join(lits)}")
+
+    # -- diagnostics (RB-2.26) ---------------------------------------------------------
+
+    def display(self, t) -> str:
+        """A term as a person reads it: a variable's text, an IRI under the longest declared
+        namespace that leaves a plain local part, else <iri>; a literal in N3."""
+        if self.is_var(t):
+            return self.term(t)
+        if isinstance(t, URIRef):
+            names = sorted((-len(ns), p, str(ns)) for p, ns in self.meta.namespace_manager.namespaces()
+                           if t.startswith(str(ns)) and DISPLAY_LOCAL.fullmatch(t[len(ns):]))
+            return f"{names[0][1]}:{t[len(names[0][2]):]}" if names else f"<{t}>"
+        return t.n3() if hasattr(t, "n3") else str(t)
+
+    def _sources(self, r: Rule, text: str, visible: bool = False) -> list:
+        """What binds the variable text in rule r: as matched (RB-2.20) or, with visible, as
+        RB-2.21's visible (bindings, aggregations and spat:oneOf generators too)."""
+        out = [self.display(p.iri) for p in r.match if text in self.part_vars(p)]
+        if text in r.pattern_ids:
+            out.append(f"the gist:idText of {self.display(r.pattern_id_sources[text])} ({r.pattern_ids[text].n3()})")
+        if text in self.item_vars:
+            out.append("the srul:forEach item")
+        if visible:
+            out += ["a binding" if isinstance(b.iri, BNode) else f"binding {self.display(b.iri)}"
+                    for b in r.bindings if self.var_text.get(b.var) == text]
+            if any(self.var_text.get(a) == text for _, _, a in r.aggregations):
+                out.append("an aggregation")
+            if text in self.enum_text and not any(text in self.part_vars(p) for p in r.match):
+                out.append("its spat:oneOf")
+        return out
+
+    def _holds(self, part: Part, v) -> bool:
+        return part.scope == v or any(v in rdfio.atoms(tr) for tr in part.triples)
+
+    def _unbound_slot(self, r: Rule, v, matched: set) -> str:
+        """RB-2.26: the lines after RB-6.70's message."""
+        template, slots = self.templates[v]
+        text = self.var_text[v]
+        unbound = [x for _, x in sorted(slots.items()) if x not in matched]
+        lines = [f"rule {self.display(r.iri)}"]
+        for p in r.match:
+            if self._holds(p, v):
+                g = "the default graph" if p.scope is None else self.display(p.scope)
+                lines.append(f"read by match pattern {self.display(p.iri)} in {g}")
+        lines.append(f"template {template}")
+        wn, wt = max(len(n) for n in slots), max(len(x) for x in slots.values())
+        for name, x in sorted(slots.items()):
+            src = self._sources(r, x)
+            lines.append(f"slot {name:<{wn}} {x:<{wt}} " + (f"bound by {', '.join(src)}" if src else "NOT BOUND"))
+        minters, used = [r2 for r2 in self.rules if r2 is not r and any(self._holds(p, v) for p in r2.construct_patterns)
+                         and not any(self._holds(p, v) for p in r2.match)], set()
+        for r2 in minters:
+            writes = ", ".join(self.display(p.iri) for p in r2.construct_patterns if self._holds(p, v))
+            lines.append(f"minted by {r2.label} ({self.display(r2.iri)}) in {writes}")
+            for x in unbound:
+                src = self._sources(r2, x, visible=True)
+                lines.append(f"  where {x} comes from {', '.join(src)}" if src else f"  where nothing binds {x}")
+                used |= {self.display(p.iri) for p in r2.match if x in self.part_vars(p)}
+                if x in r2.pattern_ids:
+                    used.add(self.display(r2.pattern_id_sources[x]))
+        if not minters:
+            lines.append(f"no rule here mints {text}, so it must already be in the data")
+        hint = f"hint: add to the match a pattern that binds {', '.join(unbound)}"
+        if used:
+            hint += f"; the rules that mint {text} use {', '.join(sorted(used))}"
+        lines.append(hint)
+        return "\n".join("  " + line for line in lines)
 
     def _mint_candidates(self, r: Rule, bound: set) -> list:
         """The variables with a template that R or a negative condition use, in a triple or as

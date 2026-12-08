@@ -140,7 +140,8 @@ decides, per rule, whether a template variable is minted (written) or verified (
 - **RB-2.26** [since vNEXT] The refusal RB-6.70 says where the slots come from (Q-29). Its first
   line is RB-6.70's message, unchanged. Each line after it starts with two spaces; terms are shown as
   *display names*: a variable by its text; an IRI as `prefix:local` under the longest namespace the
-  rule base's prefixes declare whose remainder matches `[A-Za-z0-9_][A-Za-z0-9_:.-]*` not ending in
+  rule base's prefixes declare (the empty prefix included; on a tie, the first prefix in
+  alphabetical order) whose remainder matches `[A-Za-z0-9_][A-Za-z0-9_:.-]*` not ending in
   `.`, otherwise `<iri>`; a literal in N3. The lines, in this order:
   1. `rule {rule IRI}`.
   2. For each match pattern of the rule that reads the variable (in a triple or as its
@@ -156,7 +157,7 @@ decides, per rule, whether a template variable is minted (written) or verified (
      that holds the variable (in a triple or as its `srul:inGraph`) and no match pattern that does.
      For each, one line: `minted by {label} ({rule IRI}) in {construct patterns joined ", "}`, then,
      per unbound slot text, `    where {text} comes from {sources}`, sources as in 4 plus
-     `binding {node}`, `an aggregation` and `its spat:oneOf` (RB-2.21's *visible*), or
+     `binding {node}` (`a binding` when the node is blank), `an aggregation` and `its spat:oneOf` (RB-2.21's *visible*), or
      `    where nothing binds {text}`. With no minting rule, one line instead:
      `no rule here mints {var text}, so it must already be in the data`.
   6. `hint: add to the match a pattern that binds {unbound texts joined ", "}`, followed, when the

@@ -12,7 +12,7 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 | # | Step | State |
 |---|---|---|
 | 1 | Specs: Q-29, RB-2.26, RB-6.70 (changed) | done |
-| 2 | `rulebase.py`; tests; skill (R-11); changelog | pending |
+| 2 | `rulebase.py`; tests; skill (R-11); changelog | done: pytest 1151 passed, 9 skipped, 1 xfailed; verify.py ALL CHECKS PASSED; on prx's Vaccines rules the refusal names `CDI:master`'s identifier as where the minting rules find `?pattern_id` |
 | 3 | Reviewer (R-10), before any merge is proposed | pending |
 
 ## Earlier: B-6, the High findings (fix/high-findings), Q-26, Q-27

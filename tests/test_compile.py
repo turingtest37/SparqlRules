@@ -448,3 +448,79 @@ def test_indent_sparql_splits_lines_at_newlines_only(sep):
     from sparqlrules.emit import indent_sparql
     text = '?a ?b "x' + chr(sep) + 'y" .\n?c ?d ?e .'
     assert indent_sparql(text, "  ") == '  ?a ?b "x' + chr(sep) + 'y" .\n  ?c ?d ?e .'
+
+
+#  RB-2.26 (Q-29): RB-6.70 says where a minted variable's slots come from. Three rules: :A_Mint mints ?card
+#  from ?name and :People's identifier; :B_Mint2 mints it from ?name and a binding; :C_Read reads ?card but
+#  binds only ?name. The expected text is worked out by hand from RB-2.26.
+SLOT_SOURCES = HEAD + """
+@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+v:name a spat:SparqlVariable , spat:LiteralVariable ; spat:variableText "?name" ; spat:requiresDatatype xsd:string .
+v:src a spat:SparqlVariable , spat:LiteralVariable ; spat:variableText "?src" ; spat:requiresDatatype xsd:string .
+v:card a spat:SparqlVariable ; spat:variableText "?card" ;
+    spat:iriTemplate "https://example.org/t/card/{name}/{src}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "name" ; spat:hasSlotValue v:name ] ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "src" ; spat:hasSlotValue v:src ] .
+:A_Mint a srul:Rule ; skos:prefLabel "Mint" ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :People ; srul:hasConstructPattern :Cards .
+:People a spat:SparqlPattern ; gist:idText "people" ; srul:inGraph ex:in .
+:People { :People gist:idText "?src"^^spat:var . v:t ex:name "?name"^^spat:var . }
+:Cards a spat:SparqlPattern ; srul:inGraph ex:cards .
+:Cards { v:card ex:of v:t . }
+:B_Mint2 a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :Staff ; srul:hasBinding :SrcBinding ; srul:hasConstructPattern :Cards2 .
+:SrcBinding a srul:Binding ; srul:bindsVariable v:src ; srul:bindText "\\"staff\\"" .
+:Staff a spat:SparqlPattern ; srul:inGraph ex:in .
+:Staff { v:t ex:staffName "?name"^^spat:var . }
+:Cards2 a spat:SparqlPattern ; srul:inGraph ex:cards .
+:Cards2 { v:card ex:of v:t ; a ex:Card . }
+:C_Read a srul:Rule ; skos:prefLabel "Reader" ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :Cards , :Names ; srul:hasConstructPattern :Out .
+:Names a spat:SparqlPattern ; srul:inGraph ex:in .
+:Names { v:t ex:name "?name"^^spat:var . }
+:Out a spat:SparqlPattern ; srul:inGraph ex:out .
+:Out { v:t ex:flag ex:Yes . }
+"""
+
+
+def test_an_unbound_slot_says_where_it_comes_from(tmp_path):
+    """RB-2.26, RB-6.70: the first line unchanged, then the rule, the reading pattern, the template, each
+    slot with what binds it, each minting rule with where it finds the missing slot, and a hint."""
+    with pytest.raises(RuleError) as e:
+        rules(tmp_path, SLOT_SOURCES)
+    assert str(e.value) == (
+        "Reader: the match reads ?card, which is minted from a template, so each match is checked against it; "
+        "but slot src reads ?src, which the match does not bind\n"
+        "  rule :C_Read\n"
+        "  read by match pattern :Cards in ex:cards\n"
+        "  template https://example.org/t/card/{name}/{src}\n"
+        "  slot name ?name bound by :Names\n"
+        "  slot src  ?src  NOT BOUND\n"
+        "  minted by Mint (:A_Mint) in :Cards\n"
+        '    where ?src comes from the gist:idText of :People ("people")\n'
+        "  minted by https://example.org/t/rules/B_Mint2 (:B_Mint2) in :Cards2\n"
+        "    where ?src comes from binding :SrcBinding\n"
+        "  hint: add to the match a pattern that binds ?src; the rules that mint ?card use :People")
+
+
+def test_an_unbound_slot_with_no_minting_rule(tmp_path):
+    """RB-2.26: with no rule minting the variable, say it must come from the data; the hint names no
+    pattern. The reading pattern's graph is the variable itself."""
+    text = MINTED_GRAPHS.split(":W a srul:Rule")[0] + """
+:R a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :R_L ; srul:hasConstructPattern :R_R .
+:R_L a spat:SparqlPattern ; srul:inGraph v:m .
+:R_R a spat:SparqlPattern ; srul:inGraph ex:out .
+:R_L { ex:a ex:status ex:Open . }
+:R_R { ex:a ex:flag ex:Open . }
+"""
+    with pytest.raises(RuleError) as e:
+        rules(tmp_path, text)
+    assert str(e.value).split("\n")[1:] == [
+        "  rule :R",
+        "  read by match pattern :R_L in ?m",
+        "  template https://example.org/t/m/{t}",
+        "  slot t ?t NOT BOUND",
+        "  no rule here mints ?m, so it must already be in the data",
+        "  hint: add to the match a pattern that binds ?t"]
