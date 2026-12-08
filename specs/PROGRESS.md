@@ -2,7 +2,20 @@
 
 After any interruption, read this file and `git log --oneline -20` first (R-13).
 
-## Current: B-6, the High findings (fix/high-findings), Q-26, Q-27
+## Current: say where a minted variable's slots come from (feature/minted-slot-diagnostics), Q-29
+
+- **Branch:** `feature/minted-slot-diagnostics` from `develop` `5b10ee2`, worked in an application's
+  `.deps/SparqlRules`. SparqlPatterns not implicated: a message only, no `spat:` term or shape (R-20).
+- **Task:** RB-6.70 explains itself (RB-2.26): first line unchanged, then the rule, the reading patterns, the
+  template, each slot's sources, the minting rules and where they find the missing slot, a hint.
+
+| # | Step | State |
+|---|---|---|
+| 1 | Specs: Q-29, RB-2.26, RB-6.70 (changed) | done |
+| 2 | `rulebase.py`; tests; skill (R-11); changelog | pending |
+| 3 | Reviewer (R-10), before any merge is proposed | pending |
+
+## Earlier: B-6, the High findings (fix/high-findings), Q-26, Q-27
 
 - **Branch:** `fix/high-findings` from `develop` `b07de9d` (`feature/sparql12-targets` merged, 2026-11-30,
   nothing pushed). SparqlPatterns: not touched so far, no branch (R-20); check at each fix.

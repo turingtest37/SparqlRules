@@ -383,6 +383,24 @@ Accepted "for now": a rule base with no rule set whose rules feed each other thr
 cyclic (RB-6.95, RB-5.5) since F-1; its rules need a `srul:ToFixpoint` set. The alternative offered, a
 warning while running as before, may be revisited.
 
+## Q-29. 2026-12-08, say where a minted variable's slots come from
+
+> I want better rule debugging output from the SparqlRules compiler. I am encountering an error with my
+> vaccine_drug_list rules. I have right-side minted variables that need to bind with something on the left
+> side, but sometimes it's hard to know where to find the match data. The compiler currently prints the
+> variable names, but these are often shared across many patterns and rules. What can you propose?
+
+The agent proposed four steps: (1) the refusal RB-6.70 explains itself (the rule's IRI, the match patterns
+that read the minted variable, its template, each slot and what binds it, the rules that mint the variable
+and where they find the missing slot, a hint); (2) a `sparqlrules explain` command; (3) structured errors;
+(4) per-pattern row counts at run time. The developer chose the first:
+
+> start on 1 in a SparqlRules feature branch
+
+The agent's defaults (R-19, conventional): the refusal's first line stays word for word, so every
+`expect_error`, negative and `pytest.raises(match=)` that quotes it still matches; the detail follows on
+indented lines (RB-2.26). No source line numbers: the rule base is a parsed dataset and keeps none.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -416,3 +434,4 @@ warning while running as before, may be revisited.
 | Q-26 | R-8, R-10, R-19 | `specs/BACKLOG.md` (B-5 merged, B-13); the merge of `feature/sparql12-targets` |
 | Q-27 | R-3, R-7, R-19 | B-6 (F-1 to F-6, F-16, F-29) on `fix/high-findings`; `CLAUDE.md`, `specs/runtime/fuseki-backend.md` (starting the test server) |
 | Q-28 | R-8, R-19 | RB-5.5 (the cycle refusal, accepted for now); the merge of `fix/high-findings` |
+| Q-29 | R-1, R-2, R-3, R-7, R-11, R-19 | RB-2.26, RB-6.70 (changed); `tests/test_compile.py`; `skills/sparqlrules-add-rule` |
