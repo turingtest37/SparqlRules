@@ -401,6 +401,13 @@ The agent's defaults (R-19, conventional): the refusal's first line stays word f
 `expect_error`, negative and `pytest.raises(match=)` that quotes it still matches; the detail follows on
 indented lines (RB-2.26). No source line numbers: the rule base is a parsed dataset and keeps none.
 
+## Q-30. 2026-12-08, merge the minted-slot diagnostics
+
+> merge feature/minted-slot-diagnostics into develop
+
+`feature/minted-slot-diagnostics` (Q-29; reviewed: APPROVE on the second round) fast-forwarded into
+`develop`, locally (R-9: no push asked). The reviewer's four non-blocking points stay open (`specs/PROGRESS.md`).
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -435,3 +442,4 @@ indented lines (RB-2.26). No source line numbers: the rule base is a parsed data
 | Q-27 | R-3, R-7, R-19 | B-6 (F-1 to F-6, F-16, F-29) on `fix/high-findings`; `CLAUDE.md`, `specs/runtime/fuseki-backend.md` (starting the test server) |
 | Q-28 | R-8, R-19 | RB-5.5 (the cycle refusal, accepted for now); the merge of `fix/high-findings` |
 | Q-29 | R-1, R-2, R-3, R-7, R-11, R-19 | RB-2.26, RB-6.70 (changed); `tests/test_compile.py`; `skills/sparqlrules-add-rule` |
+| Q-30 | R-8, R-9 | the merge of `feature/minted-slot-diagnostics` |

@@ -4,6 +4,8 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 
 ## Current: say where a minted variable's slots come from (feature/minted-slot-diagnostics), Q-29
 
+- **Merged into `develop` (2026-12-08)**, by fast-forward, at the developer's request (Q-30). Not pushed.
+
 - **Branch:** `feature/minted-slot-diagnostics` from `develop` `5b10ee2`, worked in an application's
   `.deps/SparqlRules`. SparqlPatterns not implicated: a message only, no `spat:` term or shape (R-20).
 - **Task:** RB-6.70 explains itself (RB-2.26): first line unchanged, then the rule, the reading patterns, the
