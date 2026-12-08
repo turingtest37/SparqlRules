@@ -13,7 +13,7 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 |---|---|---|
 | 1 | Specs: Q-29, RB-2.26, RB-6.70 (changed) | done |
 | 2 | `rulebase.py`; tests; skill (R-11); changelog | done: pytest 1151 passed, 9 skipped, 1 xfailed; verify.py ALL CHECKS PASSED; on prx's Vaccines rules the refusal names `CDI:master`'s identifier as where the minting rules find `?pattern_id` |
-| 3 | Reviewer (R-10), before any merge is proposed | review 1: CHANGES REQUESTED (blocking: `display` used rdflib's bindings, which add prefixes and rename a colliding one, against RB-2.26); fixed with the files' own declarations; also the oneOf source (RB-2.13's generator test), tests for every source, RB-2.26 moved after RB-2.25, F-36 recorded (the same rdflib exposure in `output_prefixes`, pre-existing). Re-review pending |
+| 3 | Reviewer (R-10), before any merge is proposed | review 1: CHANGES REQUESTED (blocking: `display` used rdflib's bindings, which add prefixes and rename a colliding one, against RB-2.26); fixed with the files' own declarations; also the oneOf source (RB-2.13's generator test), tests for every source, RB-2.26 moved after RB-2.25, F-36 recorded (the same rdflib exposure in `output_prefixes`, pre-existing). Re-review: APPROVE (2026-12-08); non-blocking, left open: one prefix bound to two namespaces in two files shows both under it, a second `@prefix` on one line is not read, a `prefix` line inside a long literal is read; RB-2.26's display sentence could be split |
 
 ## Earlier: B-6, the High findings (fix/high-findings), Q-26, Q-27
 
