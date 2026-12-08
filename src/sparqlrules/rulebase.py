@@ -296,12 +296,15 @@ class RuleBase(Emitter):
         self.paths = _paths(paths)
         self.ds = Dataset()
         self.declared_prefixes = set()
+        self.declared_namespaces = set()     # (prefix, namespace) as the files write them (RB-2.26)
         for p in self.paths:
             try:
                 rdfio.parse(self.ds, str(p), format="trig")  # TT-1.9
             except Exception as e:
                 raise RuleError(f"{p}: not valid TriG: {e}") from e
-            self.declared_prefixes |= set(re.findall(r"(?mi)^\s*@?prefix\s+([\w.-]*):", p.read_text()))
+            text = p.read_text()
+            self.declared_prefixes |= set(re.findall(r"(?mi)^\s*@?prefix\s+([\w.-]*):", text))
+            self.declared_namespaces |= set(re.findall(r"(?mi)^\s*@?prefix\s+([\w.-]*):\s*<([^<>\s]*)>", text))
         self.meta = default_graph(self.ds)
         self.reference = reference if isinstance(reference, Graph) else load_reference(reference)
         self.require_in_graph = require_in_graph
@@ -1046,13 +1049,14 @@ class RuleBase(Emitter):
     # -- diagnostics (RB-2.26) ---------------------------------------------------------
 
     def display(self, t) -> str:
-        """A term as a person reads it: a variable's text, an IRI under the longest declared
-        namespace that leaves a plain local part, else <iri>; a literal in N3."""
+        """A term as a person reads it: a variable's text, an IRI under the longest namespace the
+        rule files declare (their own text, not rdflib's bindings, which add prefixes and rename
+        colliding ones) that leaves a plain local part, else <iri>; a literal in N3."""
         if self.is_var(t):
             return self.term(t)
         if isinstance(t, URIRef):
-            names = sorted((-len(ns), p, str(ns)) for p, ns in self.meta.namespace_manager.namespaces()
-                           if t.startswith(str(ns)) and DISPLAY_LOCAL.fullmatch(t[len(ns):]))
+            names = sorted((-len(ns), p, ns) for p, ns in self.declared_namespaces
+                           if ns and t.startswith(ns) and DISPLAY_LOCAL.fullmatch(t[len(ns):]))
             return f"{names[0][1]}:{t[len(names[0][2]):]}" if names else f"<{t}>"
         return t.n3() if hasattr(t, "n3") else str(t)
 
@@ -1069,7 +1073,8 @@ class RuleBase(Emitter):
                     for b in r.bindings if self.var_text.get(b.var) == text]
             if any(self.var_text.get(a) == text for _, _, a in r.aggregations):
                 out.append("an aggregation")
-            if text in self.enum_text and not any(text in self.part_vars(p) for p in r.match):
+            matched = set(self.item_vars) | set(r.pattern_ids) | {x for p in r.match for x in self.part_vars(p)}
+            if text in self.enum_text and text not in matched:      # a generator, as _roles says (RB-2.13)
                 out.append("its spat:oneOf")
         return out
 

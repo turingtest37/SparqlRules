@@ -133,7 +133,8 @@ before this file was started (2026-10-28) are not listed; the published history 
   compiles differently.
 
 ### Changed
-- The refusal of a match that reads a minted variable without binding its slots (RB-6.70) now says where they come from: the rule's IRI, the match patterns that read it, its template, each slot and what binds it, the rules that mint it and where they find the missing slot, and a hint (RB-2.26, Q-29). Its first line is unchanged.
+- The refusal of a match that reads a minted variable without binding its slots (RB-6.70) now says where they come from: the rule's IRI, the match patterns that read it, its template, each slot and what binds it, the rules that mint it and where they find the missing slot, and a hint (RB-2.26, Q-29). Its first line is unchanged; IRIs are
+  shown under the prefixes the rule files declare.
 - A rule with two or more construct patterns now loads, where it was refused (RB-6.56 now reads `needs at least
   one srul:hasConstructPattern`); `sruls:RuleShape` drops its `maxCount 1`, and `sruls:ConstructModeShape` checks
   every construct pattern of a Construct rule, with the message `each of its construct patterns needs a

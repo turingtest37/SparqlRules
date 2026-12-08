@@ -301,3 +301,9 @@ implements on a rule; it would be ignored`.
 - **RB-1.B6** With several `skos:prefLabel` values, `_label` takes an arbitrary one
   (rulebase.py:655). Messages and the listing header may then name a rule differently between
   runs or rdflib versions. Low.
+- **RB-1.B7** `self.prefixes` (RB-1.8) is read from rdflib's namespace manager, which binds about 28
+  prefixes of its own and renames a file's prefix that collides with one (`org` becomes `org1`). Scenario:
+  a rule file declares `@prefix org: <https://mock.com/org/>` and lists `org` in `output_prefixes`: the
+  compiled SPARQL has `PREFIX org: <http://www.w3.org/ns/org#>`, and the file's `org:` IRIs are written in
+  full. The SPARQL is still correct. RB-2.26 reads the files' own declarations instead. Found 2026-12-08
+  (F-36), not fixed.

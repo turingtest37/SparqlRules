@@ -137,33 +137,6 @@ decides, per rule, whether a template variable is minted (written) or verified (
 - **RB-2.22** [since v0.1.0] A template variable bound only by a `srul:forEach` item, and not
   read by a match pattern, is neither minted nor verified (it is in *matched*).
 
-- **RB-2.26** [since vNEXT] The refusal RB-6.70 says where the slots come from (Q-29). Its first
-  line is RB-6.70's message, unchanged. Each line after it starts with two spaces; terms are shown as
-  *display names*: a variable by its text; an IRI as `prefix:local` under the longest namespace the
-  rule base's prefixes declare (the empty prefix included; on a tie, the first prefix in
-  alphabetical order) whose remainder matches `[A-Za-z0-9_][A-Za-z0-9_:.-]*` not ending in
-  `.`, otherwise `<iri>`; a literal in N3. The lines, in this order:
-  1. `rule {rule IRI}`.
-  2. For each match pattern of the rule that reads the variable (in a triple or as its
-     `srul:inGraph`), in the rule's order: `read by match pattern {pattern} in {graph}`, where
-     *graph* is the constant graph's name, the graph variable's text, or `the default graph`.
-  3. `template {template}`: the expanded template of RB-2.19.
-  4. One line per slot, in slot-name order, the names and texts left-aligned in columns:
-     `slot {name} {text} bound by {sources}`, or `slot {name} {text} NOT BOUND`. A source, here, is
-     what puts the text in *matched* (RB-2.20): a match pattern that binds it (`{pattern}`), a
-     pattern identifier (`the gist:idText of {pattern} ("{identifier}")`, RB-3.24), or the
-     `srul:forEach` item (`the srul:forEach item`); several are joined with `, `.
-  5. The *minting rules*: every other rule of the rule base, in load order, with a construct pattern
-     that holds the variable (in a triple or as its `srul:inGraph`) and no match pattern that does.
-     For each, one line: `minted by {label} ({rule IRI}) in {construct patterns joined ", "}`, then,
-     per unbound slot text, `    where {text} comes from {sources}`, sources as in 4 plus
-     `binding {node}` (`a binding` when the node is blank), `an aggregation` and `its spat:oneOf` (RB-2.21's *visible*), or
-     `    where nothing binds {text}`. With no minting rule, one line instead:
-     `no rule here mints {var text}, so it must already be in the data`.
-  6. `hint: add to the match a pattern that binds {unbound texts joined ", "}`, followed, when the
-     minting rules name patterns as sources of those texts (match patterns or pattern identifiers),
-     by `; the rules that mint {var text} use {those patterns, sorted, joined ", "}`.
-
 ### Minted graphs (for dependencies and guarding)
 
 - **RB-2.23** [since v0.1.0] `Minted(template)` is a frozen dataclass with equality by
@@ -180,6 +153,37 @@ decides, per rule, whether a template variable is minted (written) or verified (
   graph, `ANY`, or a `Minted`). It is True if `x == y`. It is False if either is `None`
   (otherwise). It is True if either is `ANY`. For two `Minted`, it is `overlaps`. For a
   `Minted` and a constant, it is `could_be`. Two different constants give False.
+
+### Diagnostics
+
+- **RB-2.26** [since vNEXT] The refusal RB-6.70 says where the slots come from (Q-29). Its first
+  line is RB-6.70's message, unchanged. Each line after it starts with two spaces; terms are shown as
+  *display names*: a variable by its text; an IRI as `prefix:local` under the longest namespace the
+  rule files declare in their own `@prefix`/`PREFIX` lines, read from the files' text (rdflib's own
+  bindings, and its renaming of a prefix that collides with one of them, play no part; the empty prefix included; on a tie, the first prefix in
+  alphabetical order) whose remainder matches `[A-Za-z0-9_][A-Za-z0-9_:.-]*` not ending in
+  `.`, otherwise `<iri>`; a literal in N3. The lines, in this order:
+  1. `rule {rule IRI}`.
+  2. For each match pattern of the rule that reads the variable (in a triple or as its
+     `srul:inGraph`), in the rule's order: `read by match pattern {pattern} in {graph}`, where
+     *graph* is the constant graph's name, the graph variable's text, or `the default graph`.
+  3. `template {template}`: the expanded template of RB-2.19.
+  4. One line per slot, in slot-name order, the names and texts left-aligned in columns:
+     `slot {name} {text} bound by {sources}`, or `slot {name} {text} NOT BOUND`. A source, here, is
+     what puts the text in *matched* (RB-2.20): a match pattern that binds it (`{pattern}`), a
+     pattern identifier (`the gist:idText of {pattern} ("{identifier}")`, RB-3.24), or the
+     `srul:forEach` item (`the srul:forEach item`); several are joined with `, `.
+  5. The *minting rules*: every other rule of the rule base, in load order, with a construct pattern
+     that holds the variable (in a triple or as its `srul:inGraph`) and no match pattern that does.
+     For each, one line: `minted by {label} ({rule IRI}) in {construct patterns joined ", "}`, then,
+     per unbound slot text, `    where {text} comes from {sources}`, sources as in 4 plus
+     `binding {node}` (`a binding` when the node is blank), `an aggregation` and, when the minting rule
+     does not match the text, `its spat:oneOf` (a generator, RB-2.13) (RB-2.21's *visible*), or
+     `    where nothing binds {text}`. With no minting rule, one line instead:
+     `no rule here mints {var text}, so it must already be in the data`.
+  6. `hint: add to the match a pattern that binds {unbound texts joined ", "}`, followed, when the
+     minting rules name patterns as sources of those texts (match patterns or pattern identifiers),
+     by `; the rules that mint {var text} use {those patterns, sorted, joined ", "}`.
 
 ## Specifications
 
@@ -221,7 +225,7 @@ A rule whose match reads `v:node` verifies it instead, and must also bind `?id`.
 | RB-2.13, 2.14 | rulebase.py:865–890 | `_roles` |
 | RB-2.15–2.19 | rulebase.py:538–604 | `_templates`, `check_template`, `_slots` |
 | RB-2.20 | rulebase.py:781–795 | `_check` |
-| RB-2.26 | rulebase.py | `_unbound_slot`, `_sources`, `display` |
+| RB-2.26 | rulebase.py:298–308, 1049–1116 | `declared_namespaces`, `display`, `_sources`, `_holds`, `_unbound_slot` |
 | RB-2.21 | rulebase.py:838–846, 892–898 | `_check`, `_mint_candidates` |
 | RB-2.23, 2.24 | rulebase.py:52–100 | `Minted` |
 | RB-2.25 | rulebase.py:103–118 | `graphs_meet` |
@@ -249,7 +253,7 @@ A rule whose match reads `v:node` verifies it instead, and must also bind `?id`.
 | RB-2.20 | conformance `mint/read`, `mint/graph`, `mint/refuse-read-unbound-slot`; `tests/test_compile.py::test_a_minted_graph_is_read_with_a_check_and_written_without_one` |
 | RB-2.21 | conformance `mint/iriTemplate`, `nac/minted`, `filterText/reads-minted`; RB-6.79: none |
 | RB-2.22 | none |
-| RB-2.26 | `tests/test_compile.py::test_an_unbound_slot_says_where_it_comes_from` (worked by hand), `::test_an_unbound_slot_with_no_minting_rule`; conformance `mint/refuse-read-unbound-slot` (first line) |
+| RB-2.26 | `tests/test_compile.py::test_an_unbound_slot_says_where_it_comes_from`, `::test_an_unbound_slot_names_every_kind_of_source` (both worked by hand), `::test_an_unbound_slot_with_no_minting_rule`, `::test_a_refusal_names_iris_by_the_prefixes_the_files_declare`; conformance `mint/refuse-read-unbound-slot` (first line); the `srul:forEach` item as a source: none |
 | RB-2.23, 2.24, 2.25 | `tests/test_compile.py::test_what_a_template_could_mint` |
 
 ## Suspected bugs

@@ -67,7 +67,10 @@ Listed in the specs' "Suspected bugs" sections; in short:
   `orderBy` raises `TypeError`; variable IRIs without `/` or `#` are refused; literal `oneOf` members in
   subject position dropped; an archive forces a rule set needlessly; the forEach pattern skips per-pattern
   checks; misleading messages; `bare()` doesn't escape newlines; **F-34**: which bad rule-set membership a
-  refusal names changes between processes (RB-4.B8, found 2026-11-30, not fixed).
+  refusal names changes between processes (RB-4.B8, found 2026-11-30, not fixed); **F-36**: `output_prefixes` takes
+  rdflib's bindings, not the files', so a file's own `org:` (or any prefix rdflib binds by default) is
+  renamed `org1:` and `PREFIX org:` names the W3C namespace; the SPARQL stays correct, the file's IRIs
+  are written in full (RB-1.B7, found by the reviewer of Q-29 on 2026-12-08, not fixed).
 - **Generation** (EMIT-): `"5"^^xsd:decimal` written as `5` (result typed `xsd:integer`); unused `construct()`
   writes GRAPH in a CONSTRUCT template; `script()` ignores a ToFixpoint rule set; `ADD SILENT` merges into an
   existing archive copy.
