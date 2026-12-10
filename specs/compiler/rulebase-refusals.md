@@ -151,7 +151,7 @@ stage, rows are listed in the order the code tests them.
 | RB-6.67 [since v0.1.0] | the IRI of a `spat:LiteralVariable` used in a pattern | `{label}: {iri} is a declaration; inside a pattern write {text}^^spat:var` |
 | RB-6.68 [since v0.1.0] | `require_in_graph` and a pattern with no `srul:inGraph` | `{label}: pattern {iri} has no srul:inGraph; every pattern here is read from or written to a named graph` |
 | RB-6.69 [since v0.1.0] | the pattern's scope is a blank node | `{label}: pattern {iri} is in a blank-node graph` |
-| RB-6.70 [since v0.1.0] | the match reads a template variable whose slot is not matched | `{label}: the match reads {var text}, which is minted from a template, so each match is checked against it; but slot {name} reads {slot text}, which the match does not bind` |
+| RB-6.70 [since v0.1.0] [changed vNEXT: followed by the detail lines of RB-2.26, Q-31] | the match reads a template variable whose slot is not matched | `{label}: the match reads {var text}, which is minted from a template, so each match is checked against it; but slot {name} reads {slot text}, which the match does not bind`, then RB-2.26's lines |
 | RB-6.83 [since v0.1.0] | (raised next, in `_roles`) a `oneOf` variable in predicate or graph position has literal members | `{label}: {text} stands for a property or a graph, so it can only be an IRI, but its spat:oneOf lists {literal N3s joined ", "}` |
 | RB-6.71 [since v0.1.0] | an aggregation's folded or bound variable is undeclared | `{label}: aggregation names {term}, which is not a declared variable` |
 | RB-6.72 [since v0.1.0] | the folded variable is not matched | `{label}: aggregation folds {text}, which the match pattern does not bind` |

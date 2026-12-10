@@ -2,7 +2,15 @@
 
 After any interruption, read this file and `git log --oneline -20` first (R-13).
 
-## Current: B-7 and B-11 (docs/datalog-and-closed-world), Q-29
+## Current: merge both branches back into develop (Q-33)
+
+- `develop` (with `feature/minted-slot-diagnostics`) merged into `deps/jena-6.3` (with
+  `docs/datalog-and-closed-world` and Fuseki 6.3.0). Both lines had used Q-29 and F-36: the minted-slot
+  work's became Q-31, Q-32 and F-38 (`specs/rules/requests.md`, Q-33).
+- Then `develop` moves to the merge, and SparqlPatterns' `develop` to `docs/datalog-and-closed-world`
+  (`0dab1ae`). Nothing pushed (R-9).
+
+## Earlier: B-7 and B-11 (docs/datalog-and-closed-world), Q-29
 
 - **Branch:** `docs/datalog-and-closed-world` from `develop` `5b10ee2`, in SparqlRules and in SparqlPatterns
   (from `develop` `f32ba6e`: its README's "similar to Datalog" points to the new page). Fuseki stopped at
@@ -31,8 +39,22 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
   guard written as a tree, the README's rerun sentence, the changelog. Open for the developer (R-19): how
   to resolve F-37; `divide`'s definition deferring to the store; a `check` line (B-7).
 - **Re-review: APPROVE** (`551c718`); its three nits fixed in the next commit (the sign of `ROUND(-0.5e0)`
-  now pinned, the precision wording, these counts). Ready to merge on the developer's word, in both
-  repositories, after the developer reads the wording (R-19).
+  now pinned, the precision wording, these counts). Merged (Q-33), in both repositories, through `deps/jena-6.3`.
+
+## Earlier: say where a minted variable's slots come from (feature/minted-slot-diagnostics), Q-31 (was Q-29)
+
+- **Merged into `develop` (2026-12-08)**, by fast-forward, at the developer's request (Q-32, was Q-30). Not pushed.
+
+- **Branch:** `feature/minted-slot-diagnostics` from `develop` `5b10ee2`, worked in an application's
+  `.deps/SparqlRules`. SparqlPatterns not implicated: a message only, no `spat:` term or shape (R-20).
+- **Task:** RB-6.70 explains itself (RB-2.26): first line unchanged, then the rule, the reading patterns, the
+  template, each slot's sources, the minting rules and where they find the missing slot, a hint.
+
+| # | Step | State |
+|---|---|---|
+| 1 | Specs: Q-31, RB-2.26, RB-6.70 (changed) | done |
+| 2 | `rulebase.py`; tests; skill (R-11); changelog | done: pytest 1151 passed, 9 skipped, 1 xfailed; verify.py ALL CHECKS PASSED; on prx's Vaccines rules the refusal names `CDI:master`'s identifier as where the minting rules find `?pattern_id` |
+| 3 | Reviewer (R-10), before any merge is proposed | review 1: CHANGES REQUESTED (blocking: `display` used rdflib's bindings, which add prefixes and rename a colliding one, against RB-2.26); fixed with the files' own declarations; also the oneOf source (RB-2.13's generator test), tests for every source, RB-2.26 moved after RB-2.25, F-38 (was F-36) recorded (the same rdflib exposure in `output_prefixes`, pre-existing). Re-review: APPROVE (2026-12-08); non-blocking, left open: one prefix bound to two namespaces in two files shows both under it, a second `@prefix` on one line is not read, a `prefix` line inside a long literal is read; RB-2.26's display sentence could be split |
 
 ## Earlier: B-6, the High findings (fix/high-findings), Q-26, Q-27
 

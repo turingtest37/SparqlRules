@@ -391,6 +391,42 @@ On `docs/datalog-and-closed-world` in both repositories (R-20). The wording of t
 the scope notes is the developer's (R-19), to read before the merge. Fuseki was stopped, so its column of
 the numeric model holds only what was measured before.
 
+## Q-31. 2026-12-08, say where a minted variable's slots come from
+
+> I want better rule debugging output from the SparqlRules compiler. I am encountering an error with my
+> vaccine_drug_list rules. I have right-side minted variables that need to bind with something on the left
+> side, but sometimes it's hard to know where to find the match data. The compiler currently prints the
+> variable names, but these are often shared across many patterns and rules. What can you propose?
+
+The agent proposed four steps: (1) the refusal RB-6.70 explains itself (the rule's IRI, the match patterns
+that read the minted variable, its template, each slot and what binds it, the rules that mint the variable
+and where they find the missing slot, a hint); (2) a `sparqlrules explain` command; (3) structured errors;
+(4) per-pattern row counts at run time. The developer chose the first:
+
+> start on 1 in a SparqlRules feature branch
+
+The agent's defaults (R-19, conventional): the refusal's first line stays word for word, so every
+`expect_error`, negative and `pytest.raises(match=)` that quotes it still matches; the detail follows on
+indented lines (RB-2.26). No source line numbers: the rule base is a parsed dataset and keeps none.
+
+## Q-32. 2026-12-08, merge the minted-slot diagnostics
+
+> merge feature/minted-slot-diagnostics into develop
+
+`feature/minted-slot-diagnostics` (Q-31; reviewed: APPROVE on the second round) fast-forwarded into
+`develop`, locally (R-9: no push asked). The reviewer's four non-blocking points stay open (`specs/PROGRESS.md`).
+
+## Q-33. 2026-12-09, merge both branches back into develop
+
+> There are two branches that I want merged to get back on develop. I started to resolve some merge conflicts
+> but stopped. You'll need to pick up that work.
+
+The two branches: `deps/jena-6.3` (which holds `docs/datalog-and-closed-world`, B-7 and B-11, Q-29, reviewed:
+APPROVE; and the move of the Fuseki tests to 6.3.0) and `develop` (which holds `feature/minted-slot-diagnostics`).
+Both had used Q-29 and F-36, each for its own work. The merge keeps the earlier numbers for B-7 and B-11 and
+renumbers the minted-slot work: its request Q-29 is now Q-31, its merge Q-30 is Q-32, its finding F-36 (rdflib's
+prefix bindings in `output_prefixes`) is F-38. Commit messages before the merge keep the old numbers.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
@@ -425,3 +461,6 @@ the numeric model holds only what was measured before.
 | Q-27 | R-3, R-7, R-19 | B-6 (F-1 to F-6, F-16, F-29) on `fix/high-findings`; `CLAUDE.md`, `specs/runtime/fuseki-backend.md` (starting the test server) |
 | Q-28 | R-8, R-19 | RB-5.5 (the cycle refusal, accepted for now); the merge of `fix/high-findings` |
 | Q-29 | R-1, R-11, R-12, R-19, R-20 | SRL-1.17; VOC-1.10, VOC-2.12 (changed); BE-1.19; F-36; `documentation/datalog-fragment.md`, `documentation/numeric-model.md`; README; SparqlPatterns README |
+| Q-31 | R-1, R-2, R-3, R-7, R-11, R-19 | RB-2.26, RB-6.70 (changed); `tests/test_compile.py`; `skills/sparqlrules-add-rule` |
+| Q-32 | R-8, R-9 | the merge of `feature/minted-slot-diagnostics` |
+| Q-33 | R-8, R-9, R-20 | the merge of `develop` into `deps/jena-6.3`; Q-31, Q-32, F-38 renumbered; `develop` moved to it, in both repositories |

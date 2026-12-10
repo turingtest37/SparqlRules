@@ -448,3 +448,172 @@ def test_indent_sparql_splits_lines_at_newlines_only(sep):
     from sparqlrules.emit import indent_sparql
     text = '?a ?b "x' + chr(sep) + 'y" .\n?c ?d ?e .'
     assert indent_sparql(text, "  ") == '  ?a ?b "x' + chr(sep) + 'y" .\n  ?c ?d ?e .'
+
+
+#  RB-2.26 (Q-31): RB-6.70 says where a minted variable's slots come from. Three rules: :A_Mint mints ?card
+#  from ?name and :People's identifier; :B_Mint2 mints it from ?name and a binding; :C_Read reads ?card but
+#  binds only ?name. The expected text is worked out by hand from RB-2.26.
+SLOT_SOURCES = HEAD + """
+@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+v:name a spat:SparqlVariable , spat:LiteralVariable ; spat:variableText "?name" ; spat:requiresDatatype xsd:string .
+v:src a spat:SparqlVariable , spat:LiteralVariable ; spat:variableText "?src" ; spat:requiresDatatype xsd:string .
+v:card a spat:SparqlVariable ; spat:variableText "?card" ;
+    spat:iriTemplate "https://example.org/t/card/{name}/{src}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "name" ; spat:hasSlotValue v:name ] ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "src" ; spat:hasSlotValue v:src ] .
+:A_Mint a srul:Rule ; skos:prefLabel "Mint" ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :People ; srul:hasConstructPattern :Cards .
+:People a spat:SparqlPattern ; gist:idText "people" ; srul:inGraph ex:in .
+:People { :People gist:idText "?src"^^spat:var . v:t ex:name "?name"^^spat:var . }
+:Cards a spat:SparqlPattern ; srul:inGraph ex:cards .
+:Cards { v:card ex:of v:t . }
+:B_Mint2 a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :Staff ; srul:hasBinding :SrcBinding ; srul:hasConstructPattern :Cards2 .
+:SrcBinding a srul:Binding ; srul:bindsVariable v:src ; srul:bindText "\\"staff\\"" .
+:Staff a spat:SparqlPattern ; srul:inGraph ex:in .
+:Staff { v:t ex:staffName "?name"^^spat:var . }
+:Cards2 a spat:SparqlPattern ; srul:inGraph ex:cards .
+:Cards2 { v:card ex:of v:t ; a ex:Card . }
+:C_Read a srul:Rule ; skos:prefLabel "Reader" ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :Cards , :Names ; srul:hasConstructPattern :Out .
+:Names a spat:SparqlPattern ; srul:inGraph ex:in .
+:Names { v:t ex:name "?name"^^spat:var . }
+:Out a spat:SparqlPattern ; srul:inGraph ex:out .
+:Out { v:t ex:flag ex:Yes . }
+"""
+
+
+def test_an_unbound_slot_says_where_it_comes_from(tmp_path):
+    """RB-2.26, RB-6.70: the first line unchanged, then the rule, the reading pattern, the template, each
+    slot with what binds it, each minting rule with where it finds the missing slot, and a hint."""
+    with pytest.raises(RuleError) as e:
+        rules(tmp_path, SLOT_SOURCES)
+    assert str(e.value) == (
+        "Reader: the match reads ?card, which is minted from a template, so each match is checked against it; "
+        "but slot src reads ?src, which the match does not bind\n"
+        "  rule :C_Read\n"
+        "  read by match pattern :Cards in ex:cards\n"
+        "  template https://example.org/t/card/{name}/{src}\n"
+        "  slot name ?name bound by :Names\n"
+        "  slot src  ?src  NOT BOUND\n"
+        "  minted by Mint (:A_Mint) in :Cards\n"
+        '    where ?src comes from the gist:idText of :People ("people")\n'
+        "  minted by https://example.org/t/rules/B_Mint2 (:B_Mint2) in :Cards2\n"
+        "    where ?src comes from binding :SrcBinding\n"
+        "  hint: add to the match a pattern that binds ?src; the rules that mint ?card use :People")
+
+
+def test_an_unbound_slot_with_no_minting_rule(tmp_path):
+    """RB-2.26: with no rule minting the variable, say it must come from the data; the hint names no
+    pattern. The reading pattern's graph is the variable itself."""
+    text = MINTED_GRAPHS.split(":W a srul:Rule")[0] + """
+:R a srul:Rule ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :R_L ; srul:hasConstructPattern :R_R .
+:R_L a spat:SparqlPattern ; srul:inGraph v:m .
+:R_R a spat:SparqlPattern ; srul:inGraph ex:out .
+:R_L { ex:a ex:status ex:Open . }
+:R_R { ex:a ex:flag ex:Open . }
+"""
+    with pytest.raises(RuleError) as e:
+        rules(tmp_path, text)
+    assert str(e.value).split("\n")[1:] == [
+        "  rule :R",
+        "  read by match pattern :R_L in ?m",
+        "  template https://example.org/t/m/{t}",
+        "  slot t ?t NOT BOUND",
+        "  no rule here mints ?m, so it must already be in the data",
+        "  hint: add to the match a pattern that binds ?t"]
+
+
+#  RB-2.26: the other sources. :A_Read binds ?id through a pattern identifier and leaves ?c, ?n and ?w
+#  unbound. In :B_Mint and :C_Mint2, ?c is a slot nothing matches, so its spat:oneOf generates it (RB-2.13);
+#  :B_Mint finds ?n through an aggregation, :C_Mint2 through a blank-node binding; neither binds ?w.
+#  :D_Mint3 takes ?c from a pattern identifier, so its spat:oneOf only constrains it there and is not a
+#  source. Worked out by hand from RB-2.26.
+SLOT_VARIANTS = HEAD + """
+@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+v:id a spat:SparqlVariable , spat:LiteralVariable ; spat:variableText "?id" ; spat:requiresDatatype xsd:string .
+v:n a spat:SparqlVariable , spat:LiteralVariable ; spat:variableText "?n" .
+v:amt a spat:SparqlVariable , spat:LiteralVariable ; spat:variableText "?amt" ; spat:requiresDatatype xsd:integer .
+v:c a spat:SparqlVariable , spat:LiteralVariable ; spat:variableText "?c" ; spat:oneOf ( "x" "y" ) .
+v:w a spat:SparqlVariable , spat:LiteralVariable ; spat:variableText "?w" .
+v:card a spat:SparqlVariable ; spat:variableText "?card" ;
+    spat:iriTemplate "https://example.org/t/card/{id}/{n}/{c}/{w}" ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "id" ; spat:hasSlotValue v:id ] ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "n" ; spat:hasSlotValue v:n ] ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "c" ; spat:hasSlotValue v:c ] ;
+    spat:hasSlot [ a spat:TemplateSlot ; spat:slotName "w" ; spat:hasSlotValue v:w ] .
+:A_Read a srul:Rule ; skos:prefLabel "Reader" ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :Cards , :Ids ; srul:hasConstructPattern :Out .
+:Cards a spat:SparqlPattern ; srul:inGraph ex:cards .
+:Cards { v:card ex:of v:t . }
+:Ids a spat:SparqlPattern ; gist:idText "ids" ; srul:inGraph ex:in .
+:Ids { :Ids gist:idText "?id"^^spat:var . v:t ex:p ex:q . }
+:Out a spat:SparqlPattern ; srul:inGraph ex:out .
+:Out { v:t ex:flag ex:Yes . }
+:B_Mint a srul:Rule ; skos:prefLabel "Totals" ; srul:rewriteMode srul:_RewriteMode_assert ; srul:strategy srul:Once ;
+    srul:hasMatchPattern :Items ;
+    srul:hasAggregation [ a srul:Aggregation ; srul:aggregateFunction srul:_Aggregate_sum ;
+                          srul:aggregatesVariable v:amt ; srul:bindsVariable v:n ] ;
+    srul:hasConstructPattern :Cards1 .
+:Items a spat:SparqlPattern ; srul:inGraph ex:in .
+:Items { v:t ex:amount "?amt"^^spat:var . }
+:Cards1 a spat:SparqlPattern ; srul:inGraph ex:cards .
+:Cards1 { v:card ex:of v:t ; ex:kind ex:Total . }
+:C_Mint2 a srul:Rule ; skos:prefLabel "Kinds" ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :Things ;
+    srul:hasBinding [ a srul:Binding ; srul:bindsVariable v:n ; srul:bindText "\\"N\\"" ] ;
+    srul:hasConstructPattern :Cards2 .
+:Things a spat:SparqlPattern ; srul:inGraph ex:in .
+:Things { v:t ex:kind ex:K . }
+:Cards2 a spat:SparqlPattern ; srul:inGraph ex:cards .
+:Cards2 { v:card ex:of v:t ; a ex:Card . }
+:D_Mint3 a srul:Rule ; skos:prefLabel "Named" ; srul:rewriteMode srul:_RewriteMode_assert ;
+    srul:hasMatchPattern :Cs ; srul:hasConstructPattern :Cards3 .
+:Cs a spat:SparqlPattern ; gist:idText "x" ; srul:inGraph ex:in .
+:Cs { :Cs gist:idText "?c"^^spat:var . v:t ex:n "?n"^^spat:var ; ex:w "?w"^^spat:var . }
+:Cards3 a spat:SparqlPattern ; srul:inGraph ex:cards .
+:Cards3 { v:card ex:of v:t ; ex:named ex:Yes . }
+"""
+
+
+def test_an_unbound_slot_names_every_kind_of_source(tmp_path):
+    """RB-2.26: several unbound slots; a slot the reader binds through a pattern identifier; a minting
+    rule's aggregation, blank-node binding and spat:oneOf generator; nothing; and a spat:oneOf that only
+    constrains a pattern identifier, which is not named as a source (RB-2.13)."""
+    with pytest.raises(RuleError) as e:
+        rules(tmp_path, SLOT_VARIANTS)
+    assert str(e.value).split("\n")[1:] == [
+        "  rule :A_Read",
+        "  read by match pattern :Cards in ex:cards",
+        "  template https://example.org/t/card/{id}/{n}/{c}/{w}",
+        "  slot c  ?c  NOT BOUND",
+        '  slot id ?id bound by the gist:idText of :Ids ("ids")',
+        "  slot n  ?n  NOT BOUND",
+        "  slot w  ?w  NOT BOUND",
+        "  minted by Totals (:B_Mint) in :Cards1",
+        "    where ?c comes from its spat:oneOf",
+        "    where ?n comes from an aggregation",
+        "    where nothing binds ?w",
+        "  minted by Kinds (:C_Mint2) in :Cards2",
+        "    where ?c comes from its spat:oneOf",
+        "    where ?n comes from a binding",
+        "    where nothing binds ?w",
+        "  minted by Named (:D_Mint3) in :Cards3",
+        '    where ?c comes from the gist:idText of :Cs ("x")',
+        "    where ?n comes from :Cs",
+        "    where ?w comes from :Cs",
+        "  hint: add to the match a pattern that binds ?c, ?n, ?w; the rules that mint ?card use :Cs"]
+
+
+def test_a_refusal_names_iris_by_the_prefixes_the_files_declare(tmp_path):
+    """RB-2.26: a file's own org: is shown as org:, though rdflib binds org: to the W3C namespace and renames
+    the file's; IRIs under prefixes only rdflib binds are written in full."""
+    text = MINTED_GRAPHS.replace("{read}", "v:m").replace("{mode}", "_RewriteMode_assert")
+    rb = rules(tmp_path, text + "@prefix org: <https://example.org/org/> .\n")
+    assert rb.display(URIRef("https://example.org/org/X")) == "org:X"
+    assert rb.display(URIRef("http://www.w3.org/ns/org#Y")) == "<http://www.w3.org/ns/org#Y>"
+    assert rb.display(URIRef("http://schema.org/Z")) == "<http://schema.org/Z>"
+    assert rb.display(URIRef("https://example.org/t/rules/W")) == ":W"
