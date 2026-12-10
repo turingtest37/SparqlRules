@@ -7,6 +7,8 @@ After any interruption, read this file and `git log --oneline -20` first (R-13).
 - `develop` (with `feature/minted-slot-diagnostics`) merged into `deps/jena-6.3` (with
   `docs/datalog-and-closed-world` and Fuseki 6.3.0). Both lines had used Q-29 and F-36: the minted-slot
   work's became Q-31, Q-32 and F-38 (`specs/rules/requests.md`, Q-33).
+- `run/`, the files a Fuseki server writes in the folder it starts from (committed in `de52b40`), is no
+  longer tracked and is ignored, at the developer's word; the files stay on disk.
 - Then `develop` moves to the merge, and SparqlPatterns' `develop` to `docs/datalog-and-closed-world`
   (`0dab1ae`). Nothing pushed (R-9).
 

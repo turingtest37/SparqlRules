@@ -427,6 +427,9 @@ Both had used Q-29 and F-36, each for its own work. The merge keeps the earlier 
 renumbers the minted-slot work: its request Q-29 is now Q-31, its merge Q-30 is Q-32, its finding F-36 (rdflib's
 prefix bindings in `output_prefixes`) is F-38. Commit messages before the merge keep the old numbers.
 
+Asked, the developer chose to untrack and ignore `run/` (Fuseki's own files, committed in `de52b40`), and to
+move `develop` in place where it is checked out, prx's `.deps/SparqlRules`, which changes that app's working copy.
+
 ## Traceability
 
 | Request | Rules | Specs and files |
